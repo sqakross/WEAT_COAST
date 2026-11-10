@@ -1312,6 +1312,119 @@ def receiving_delete(batch_id: int):
                 detached_count,
             )
 
+            # WCCR_RECEIVING_PDF_DELETE_FIX_V1
+            # Archive the exact original PDF before removing its DB row.
+            # PDF deletion and batch deletion share the same DB transaction.
+            from sqlalchemy import text as _pdf_sql
+            from pathlib import Path as _PdfPath
+            import hashlib as _pdf_hashlib
+            import zlib as _pdf_zlib
+            import uuid as _pdf_uuid
+            import json as _pdf_json
+            from datetime import datetime as _PdfDateTime
+
+            _pdf_row = db.session.execute(
+                _pdf_sql(
+                    "SELECT filename, data, compression, sha256, "
+                    "original_size FROM receiving_invoice_document "
+                    "WHERE receipt_id = :rid"
+                ),
+                {"rid": batch_id},
+            ).mappings().first()
+
+            if _pdf_row is not None:
+                _stored = bytes(_pdf_row["data"])
+                _compression = _pdf_row["compression"]
+
+                if _compression == "zlib":
+                    _original_pdf = _pdf_zlib.decompress(_stored)
+                elif _compression == "none":
+                    _original_pdf = _stored
+                else:
+                    raise RuntimeError(
+                        "Unknown receiving PDF compression"
+                    )
+
+                _digest = _pdf_hashlib.sha256(
+                    _original_pdf
+                ).hexdigest()
+
+                if (
+                    _digest.lower()
+                    != str(_pdf_row["sha256"]).lower()
+                    or len(_original_pdf)
+                    != int(_pdf_row["original_size"])
+                    or not _original_pdf.startswith(b"%PDF-")
+                ):
+                    raise RuntimeError(
+                        "Receiving PDF integrity check failed"
+                    )
+
+                _archive_dir = (
+                    _PdfPath(current_app.root_path).parent
+                    / "_patch_backups"
+                    / "receiving_deleted_pdfs"
+                )
+                _archive_dir.mkdir(
+                    parents=True, exist_ok=True
+                )
+
+                _archive_name = (
+                    "receipt_" + str(batch_id) + "_"
+                    + _PdfDateTime.utcnow().strftime(
+                        "%Y%m%d_%H%M%S_%f"
+                    )
+                    + "_" + _pdf_uuid.uuid4().hex[:12]
+                )
+
+                _archive_file = (
+                    _archive_dir / (_archive_name + ".pdf")
+                )
+                _archive_meta = (
+                    _archive_dir / (_archive_name + ".json")
+                )
+
+                with _archive_file.open("xb") as _f:
+                    _f.write(_original_pdf)
+
+                if _pdf_hashlib.sha256(
+                    _archive_file.read_bytes()
+                ).hexdigest() != _digest:
+                    raise RuntimeError(
+                        "Receiving PDF archive verification failed"
+                    )
+
+                _archive_meta.write_text(
+                    _pdf_json.dumps(
+                        {
+                            "receipt_id": batch_id,
+                            "filename": _pdf_row["filename"],
+                            "sha256": _digest,
+                            "size": len(_original_pdf),
+                        },
+                        indent=2,
+                    ),
+                    encoding="utf-8",
+                )
+
+                _deleted_pdf = db.session.execute(
+                    _pdf_sql(
+                        "DELETE FROM receiving_invoice_document "
+                        "WHERE receipt_id = :rid AND sha256 = :sha"
+                    ),
+                    {"rid": batch_id, "sha": _pdf_row["sha256"]},
+                )
+
+                if _deleted_pdf.rowcount != 1:
+                    raise RuntimeError(
+                        "Receiving PDF deletion failed"
+                    )
+
+                current_app.logger.info(
+                    "[DELETE RECEIVING] PDF archived: batch=%s file=%s",
+                    batch_id, str(_archive_file),
+                )
+
             db.session.delete(batch)
 
         db.session.commit()
@@ -2709,8 +2822,13 @@ def api_stock_hint():
         qty_available += part_qty
 
         loc = (p.location or "").strip().upper()
-        if part_qty > 0 and loc and loc not in locations:
-            locations.append(loc)
+        if part_qty > 0 and loc:
+            for token in loc.split("/"):
+                token = token.strip()
+                if token == "AMAZ":
+                    token = "AMAZON"
+                if token and token not in locations:
+                    locations.append(token)
 
         if unit_cost is None and p.unit_cost is not None:
             unit_cost = float(p.unit_cost)
@@ -2804,8 +2922,13 @@ def api_stock_hint_bulk():
             qty_available += part_qty
 
             loc = (p.location or "").strip().upper()
-            if part_qty > 0 and loc and loc not in locations:
-                locations.append(loc)
+            if part_qty > 0 and loc:
+                for token in loc.split("/"):
+                    token = token.strip()
+                    if token == "AMAZ":
+                        token = "AMAZON"
+                    if token and token not in locations:
+                        locations.append(token)
 
             if unit_cost is None and p.unit_cost is not None:
                 unit_cost = float(p.unit_cost)
@@ -9474,15 +9597,65 @@ def wo_save():
         # ==================================================
         actor_id = getattr(current_user, "id", None)
 
-        edit_lock_owner = (
-            db.session.query(
-                WorkOrderEditSession.user_id
-            )
-            .filter(
-                WorkOrderEditSession.work_order_id == wo.id
-            )
-            .scalar()
+        # WCCR_WO_LOCK_V24_ATOMIC_SAVE_GUARD
+        # Conditional UPDATE acquires SQLite writer ownership.
+        # Keep this transaction open until the main WO commit.
+        from sqlalchemy.exc import OperationalError as _WOLockOperationalError
+
+        _wo_lock_now = datetime.utcnow()
+        _wo_lock_cutoff = _wo_lock_now - timedelta(
+            seconds=WORK_ORDER_EDIT_LOCK_TIMEOUT_SECONDS
         )
+
+        try:
+            if actor_id is None:
+                _wo_lock_updated = 0
+            else:
+                _wo_lock_updated = (
+                    WorkOrderEditSession.query
+                    .filter(
+                        WorkOrderEditSession.work_order_id == wo.id,
+                        WorkOrderEditSession.user_id == actor_id,
+                        WorkOrderEditSession.last_seen_at >= _wo_lock_cutoff,
+                    )
+                    .update(
+                        {
+                            WorkOrderEditSession.last_seen_at:
+                                _wo_lock_now
+                        },
+                        synchronize_session=False,
+                    )
+                )
+        except _WOLockOperationalError as _wo_lock_exc:
+            db.session.rollback()
+            _wo_lock_error = str(_wo_lock_exc).lower()
+            _wo_lock_busy = any(
+                token in _wo_lock_error
+                for token in (
+                    "database is locked",
+                    "database is busy",
+                    "sqlite_busy",
+                    "sqlite_locked",
+                )
+            )
+            if not _wo_lock_busy:
+                raise
+
+            return (
+                jsonify({
+                    "ok": False,
+                    "lost_lock": False,
+                    "temporary_error": True,
+                    "message": (
+                        "Work Order is temporarily busy. "
+                        "Please retry saving."
+                    ),
+                }),
+                503,
+                {"Retry-After": "3"},
+            )
+
+        edit_lock_owner = actor_id if _wo_lock_updated == 1 else None
 
         if edit_lock_owner != actor_id:
             db.session.rollback()
@@ -13779,81 +13952,116 @@ def tools_tech_report_pdf():
 WORK_ORDER_EDIT_LOCK_TIMEOUT_SECONDS = 150
 
 
+# WCCR_WO_LOCK_STABILITY_V2
+class WCCRWorkOrderLockBusy(Exception):
+    """Temporary SQLite write contention."""
+    pass
+
+
 def _acquire_work_order_edit_lock(work_order_id: int):
-    from datetime import datetime, timedelta
-    from sqlalchemy.exc import IntegrityError
+    import time
+    import logging
+    from datetime import datetime, timedelta, timezone
+
     from flask_login import current_user
+    from sqlalchemy import or_, case
+    from sqlalchemy.exc import OperationalError, IntegrityError
+    from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
     from extensions import db
     from models import WorkOrderEditSession
 
-    now = datetime.utcnow()
-    cutoff = now - timedelta(
-        seconds=WORK_ORDER_EDIT_LOCK_TIMEOUT_SECONDS
-    )
-
     user_id = getattr(current_user, "id", None)
     username = (
         getattr(current_user, "username", None) or ""
-    ).strip()
+    ).strip() or "Unknown user"
 
     if not user_id:
         return False, None
 
-    row = (
-        WorkOrderEditSession.query
-        .filter_by(work_order_id=work_order_id)
-        .first()
-    )
-
-    # Ð£Ð¶Ðµ Ð½Ð°Ñˆ ÑÐ¾Ð±ÑÑ‚Ð²ÐµÐ½Ð½Ñ‹Ð¹ lock â€” Ð¿Ñ€Ð¾ÑÑ‚Ð¾ Ð¾Ð±Ð½Ð¾Ð²Ð»ÑÐµÐ¼ Ð°ÐºÑ‚Ð¸Ð²Ð½Ð¾ÑÑ‚ÑŒ.
-    if row and row.user_id == user_id:
-        row.username = username or row.username
-        row.last_seen_at = now
-        db.session.commit()
-        return True, row
-
-    # Ð”Ñ€ÑƒÐ³Ð¾Ð¹ Ð¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ñ‚ÐµÐ»ÑŒ Ð²ÑÑ‘ ÐµÑ‰Ñ‘ Ð°ÐºÑ‚Ð¸Ð²ÐµÐ½.
-    if (
-        row
-        and row.last_seen_at
-        and row.last_seen_at >= cutoff
-    ):
-        return False, row
-
-    # Ð¡Ñ‚Ð°Ñ€Ñ‹Ð¹ lock ÑƒÐ¼ÐµÑ€ â€” Ð¾ÑÐ²Ð¾Ð±Ð¾Ð¶Ð´Ð°ÐµÐ¼.
-    if row:
-        db.session.delete(row)
-        db.session.flush()
-
-    new_row = WorkOrderEditSession(
-        work_order_id=work_order_id,
-        user_id=user_id,
-        username=username or "Unknown user",
-        opened_at=now,
-        last_seen_at=now,
-    )
-
-    db.session.add(new_row)
-
-    try:
-        db.session.commit()
-        return True, new_row
-
-    except IntegrityError:
-        # Ð”Ð²Ð° Ð¿Ð¾Ð»ÑŒÐ·Ð¾Ð²Ð°Ñ‚ÐµÐ»Ñ Ð¼Ð¾Ð³Ð»Ð¸ Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚ÑŒ WO Ð¿Ñ€Ð°ÐºÑ‚Ð¸Ñ‡ÐµÑÐºÐ¸ Ð¾Ð´Ð½Ð¾Ð²Ñ€ÐµÐ¼ÐµÐ½Ð½Ð¾.
-        db.session.rollback()
-
-        winner = (
-            WorkOrderEditSession.query
-            .filter_by(work_order_id=work_order_id)
-            .first()
+    for attempt in range(3):
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        cutoff = now - timedelta(
+            seconds=WORK_ORDER_EDIT_LOCK_TIMEOUT_SECONDS
         )
 
-        if winner and winner.user_id == user_id:
-            return True, winner
+        table = WorkOrderEditSession.__table__
 
-        return False, winner
+        stmt = sqlite_insert(table).values(
+            work_order_id=work_order_id,
+            user_id=user_id,
+            username=username,
+            opened_at=now,
+            last_seen_at=now,
+        )
+
+        stmt = stmt.on_conflict_do_update(
+            index_elements=[table.c.work_order_id],
+            set_={
+                "user_id": user_id,
+                "username": username,
+                "opened_at": case(
+                    (table.c.user_id == user_id, table.c.opened_at),
+                    else_=now,
+                ),
+                "last_seen_at": now,
+            },
+            where=or_(
+                table.c.user_id == user_id,
+                table.c.last_seen_at < cutoff,
+            ),
+        )
+
+        try:
+            result = db.session.execute(stmt)
+            acquired = result.rowcount > 0
+            db.session.commit()
+
+            row = (
+                WorkOrderEditSession.query
+                .filter_by(work_order_id=work_order_id)
+                .first()
+            )
+
+            if acquired and row and row.user_id == user_id:
+                return True, row
+
+            return False, row
+
+        except IntegrityError:
+            db.session.rollback()
+            raise
+
+        except OperationalError as exc:
+            db.session.rollback()
+
+            message = str(exc).lower()
+            busy = (
+                "database is locked" in message
+                or "database is busy" in message
+                or "sqlite_busy" in message
+            )
+
+            if not busy:
+                raise
+
+            logging.warning(
+                "WCCR WO LOCK BUSY wo=%s attempt=%s",
+                work_order_id,
+                attempt + 1,
+            )
+
+            if attempt == 2:
+                raise WCCRWorkOrderLockBusy(
+                    "Work Order temporarily unavailable"
+                ) from exc
+
+            time.sleep(0.15 * (attempt + 1))
+
+    raise WCCRWorkOrderLockBusy(
+        "Work Order temporarily unavailable"
+    )
+
 
 @inventory_bp.get("/work_orders/<int:wo_id>/edit", endpoint="wo_edit")
 @login_required
@@ -13923,7 +14131,18 @@ def wo_edit(wo_id: int):
     # ==================================================
 
     if not readonly:
-        lock_ok, lock_row = _acquire_work_order_edit_lock(wo_id)
+        try:
+            lock_ok, lock_row = _acquire_work_order_edit_lock(wo_id)
+        except WCCRWorkOrderLockBusy:
+            current_app.logger.warning(
+                "WO edit temporarily busy: wo=%s", wo_id
+            )
+            return (
+                "Work Order is temporarily busy. "
+                "Please try again shortly.",
+                503,
+                {"Retry-After": "3"},
+            )
 
         if not lock_ok:
             wo_locked = (
@@ -14191,48 +14410,79 @@ def wo_edit(wo_id: int):
 )
 @login_required
 def wo_edit_heartbeat(wo_id: int):
-    from datetime import datetime
-    from flask import jsonify
+    # WCCR_WO_LOCK_V22B_HEARTBEAT
+    import time
+    from datetime import datetime, timezone, timedelta
+    from flask import jsonify, current_app
     from flask_login import current_user
-
+    from sqlalchemy.exc import OperationalError
     from extensions import db
     from models import WorkOrderEditSession
 
     user_id = getattr(current_user, "id", None)
-
     if not user_id:
-        return jsonify({
-            "ok": False,
-            "lost_lock": True,
-        }), 401
+        return jsonify({"ok": False, "lost_lock": True}), 401
 
-    updated = (
-        WorkOrderEditSession.query
-        .filter(
-            WorkOrderEditSession.work_order_id == wo_id,
-            WorkOrderEditSession.user_id == user_id,
+    for attempt in range(3):
+        _wo_now = datetime.now(timezone.utc).replace(tzinfo=None)
+        _wo_cutoff = _wo_now - timedelta(
+            seconds=WORK_ORDER_EDIT_LOCK_TIMEOUT_SECONDS
         )
-        .update(
-            {
-                WorkOrderEditSession.last_seen_at: datetime.utcnow(),
-            },
-            synchronize_session=False,
-        )
-    )
+        try:
+            updated = (
+                WorkOrderEditSession.query
+                .filter(
+                    WorkOrderEditSession.work_order_id == wo_id,
+                    WorkOrderEditSession.user_id == user_id,
+                    # WCCR_WO_LOCK_V24_HEARTBEAT_TTL
+                    WorkOrderEditSession.last_seen_at >= _wo_cutoff,
+                )
+                .update(
+                    {
+                        WorkOrderEditSession.last_seen_at:
+                            datetime.now(timezone.utc).replace(tzinfo=None),
+                    },
+                    synchronize_session=False,
+                )
+            )
 
-    if not updated:
-        db.session.rollback()
+            if not updated:
+                db.session.rollback()
+                return jsonify({
+                    "ok": False,
+                    "lost_lock": True,
+                }), 409
 
-        return jsonify({
-            "ok": False,
-            "lost_lock": True,
-        }), 409
+            db.session.commit()
+            return jsonify({"ok": True})
 
-    db.session.commit()
+        except OperationalError as exc:
+            db.session.rollback()
+            message = str(exc).lower()
+            busy = any(token in message for token in (
+                "database is locked",
+                "database is busy",
+                "sqlite_busy",
+                "sqlite_locked",
+            ))
+
+            if not busy:
+                raise
+
+            current_app.logger.warning(
+                "WO heartbeat SQLite busy: wo=%s attempt=%s",
+                wo_id, attempt + 1,
+            )
+
+            if attempt < 2:
+                time.sleep(0.15 * (attempt + 1))
 
     return jsonify({
-        "ok": True,
-    })
+        "ok": False,
+        "lost_lock": False,
+        "temporary_error": True,
+        "message": "Database temporarily busy. Retry heartbeat.",
+    }), 503, {"Retry-After": "3"}
 
 @inventory_bp.post(
     "/work_orders/<int:wo_id>/edit-release",
@@ -14240,35 +14490,62 @@ def wo_edit_heartbeat(wo_id: int):
 )
 @login_required
 def wo_edit_release(wo_id: int):
-    from flask import jsonify
+    # WCCR_WO_LOCK_V22B_RELEASE
+    import time
+    from flask import jsonify, current_app
     from flask_login import current_user
-
+    from sqlalchemy.exc import OperationalError
     from extensions import db
     from models import WorkOrderEditSession
 
     user_id = getattr(current_user, "id", None)
-
     if not user_id:
-        return jsonify({
-            "ok": False,
-        }), 401
+        return jsonify({"ok": False}), 401
 
-    (
-        WorkOrderEditSession.query
-        .filter(
-            WorkOrderEditSession.work_order_id == wo_id,
-            WorkOrderEditSession.user_id == user_id,
-        )
-        .delete(
-            synchronize_session=False
-        )
-    )
+    for attempt in range(3):
+        try:
+            deleted = (
+                WorkOrderEditSession.query
+                .filter(
+                    WorkOrderEditSession.work_order_id == wo_id,
+                    WorkOrderEditSession.user_id == user_id,
+                )
+                .delete(synchronize_session=False)
+            )
 
-    db.session.commit()
+            db.session.commit()
+
+            return jsonify({
+                "ok": True,
+                "released": bool(deleted),
+            })
+
+        except OperationalError as exc:
+            db.session.rollback()
+            message = str(exc).lower()
+            busy = any(token in message for token in (
+                "database is locked",
+                "database is busy",
+                "sqlite_busy",
+                "sqlite_locked",
+            ))
+
+            if not busy:
+                raise
+
+            current_app.logger.warning(
+                "WO release SQLite busy: wo=%s attempt=%s",
+                wo_id, attempt + 1,
+            )
+
+            if attempt < 2:
+                time.sleep(0.15 * (attempt + 1))
 
     return jsonify({
-        "ok": True,
-    })
+        "ok": False,
+        "temporary_error": True,
+        "message": "Database temporarily busy. Release not confirmed.",
+    }), 503, {"Retry-After": "3"}
 
 @inventory_bp.post("/work_orders/<int:wo_id>/delete", endpoint="wo_delete")
 @login_required
@@ -23044,24 +23321,69 @@ def import_parts_upload():
             }
 
         ext = os.path.splitext(path)[1].lower()
+        # WCCR WCP PARSER V1.3
+        from .wcp_parser_v1 import is_wcp_pdf, parse_wcp_pdf
+        is_wcp = False
+        wcp_invoice = ""
+        wcp_shipping = 0.0
         # WCCR COAST PARSER V1
+        from .miele_parser_v1 import is_miele_pdf, parse_miele_pdf
         from .coast_parser_v1 import is_coast_pdf, parse_coast_pdf
         coast_invoice = ""
         coast_freight = 0.0
-        is_coast = ext == ".pdf" and is_coast_pdf(path)
-        if is_coast:
-            df, coast_invoice, coast_freight = parse_coast_pdf(path)
+        is_miele = ext == ".pdf" and is_miele_pdf(path)
+        miele_invoice = ''
+        miele_freight = 0.0
+        if is_miele:
+            df, miele_invoice, miele_freight = parse_miele_pdf(path)
         else:
-            df = dataframe_from_pdf(path, try_ocr=False) if ext == ".pdf" else load_table(path)
+            is_coast = ext == ".pdf" and is_coast_pdf(path)
+            if is_coast:
+                df, coast_invoice, coast_freight = parse_coast_pdf(path)
+            else:
+                is_wcp = ext == ".pdf" and is_wcp_pdf(path)
+                if is_wcp:
+                    df, wcp_invoice, wcp_shipping = parse_wcp_pdf(path)
+                else:
+                    df = dataframe_from_pdf(path, try_ocr=False) if ext == ".pdf" else load_table(path)
 
-        supplier_hint = "Coast Appliance Parts" if is_coast else _detect_supplier_from_content(path, df)
+        supplier_hint = (
+            "Miele" if is_miele else
+        "Coast Appliance Parts" if is_coast else
+            "West Coast Parts Distributing" if is_wcp else
+            _detect_supplier_from_content(path, df)
+        )
+
+        # WCCR_RELIABLE_METADATA_V1
+        reliable_meta = None
+        if (
+            ext == ".pdf"
+            and not (is_miele or is_coast or is_wcp)
+            and supplier_hint
+            and "reliable" in supplier_hint.lower()
+        ):
+            from .reliable_metadata_v1 import parse_reliable_metadata
+            reliable_meta = parse_reliable_metadata(path)
+
+
+        # WCCR_MARCONE_METADATA_V1
+        marcone_meta = None
+        if (
+            ext == ".pdf"
+            and not (is_miele or is_coast or is_wcp)
+            and supplier_hint
+            and "marcone" in supplier_hint.lower()
+        ):
+            from .marcone_metadata_v1 import parse_marcone_metadata
+            marcone_meta = parse_marcone_metadata(path)
+
         default_loc   = _supplier_to_default_location(supplier_hint)
         flash(
             f"Supplier hint: {supplier_hint or 'None'}, default location: {default_loc}",
             "info"
         )
 
-        if not is_coast:
+        if not (is_miele or is_coast or is_wcp):
             df = drop_vendor_noise_rows(df)
         df = fix_pn_and_description_in_df(df)
 
@@ -23077,7 +23399,7 @@ def import_parts_upload():
                 grand_total=0.0,
             )
 
-        if is_coast:
+        if is_miele or is_coast or is_wcp:
             norm, issues = df.copy(), []
         else:
             norm, issues = normalize_table(
@@ -23118,7 +23440,13 @@ def import_parts_upload():
             return redirect(request.referrer or url_for("inventory.import_parts_upload"))
 
         norm, subtotal_base, grand_total = _distribute_extra_and_adjust_costs(
-            norm, coast_freight if is_coast else 0.0
+            norm, (
+                miele_freight if is_miele else
+                coast_freight if is_coast else
+                wcp_shipping if is_wcp else
+                float(reliable_meta["freight"]) if reliable_meta else
+                float(marcone_meta["extra"]) if marcone_meta else 0.0
+            )
         )
 
         import pandas as pd
@@ -23132,14 +23460,27 @@ def import_parts_upload():
         rows = fix_norm_records(rows, default_loc)
 
         # ÐÐžÐ’ÐžÐ•: Ð°Ð²Ñ‚Ð¾-Ð´Ð¾Ð³Ð°Ð´ÐºÐ° Invoice #
-        invoice_guess = coast_invoice if is_coast else (_infer_invoice_number(norm, path, supplier_hint) or "")
+        invoice_guess = (
+            miele_invoice if is_miele else
+            coast_invoice if is_coast else
+            wcp_invoice if is_wcp else
+            reliable_meta["invoice"] if reliable_meta else
+            marcone_meta["invoice"] if marcone_meta else
+            (_infer_invoice_number(norm, path, supplier_hint) or "")
+        )
 
         return render_template(
             "import_preview.html",
             rows=rows,
             saved_path=path,
             supplier_hint=supplier_hint or "",
-            extra_expenses=coast_freight if is_coast else 0.0,
+            extra_expenses=(
+                miele_freight if is_miele else
+                coast_freight if is_coast else
+                wcp_shipping if is_wcp else
+                float(reliable_meta["freight"]) if reliable_meta else
+                float(marcone_meta["extra"]) if marcone_meta else 0.0
+            ),
             subtotal_base=subtotal_base,
             grand_total=grand_total,
             invoice_number=invoice_guess,

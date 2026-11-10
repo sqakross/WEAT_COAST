@@ -466,6 +466,10 @@ app.register_blueprint(auth_bp)
 app.register_blueprint(inventory_bp)
 app.register_blueprint(appliance_bp)
 app.register_blueprint(accounting_bp)
+# WCCR_MOBILE_V32_2_BLUEPRINT
+from mobile_api.enrollment_api_v1 import mobile_enrollment_bp
+app.register_blueprint(mobile_enrollment_bp)
+# END_WCCR_MOBILE_V32_2_BLUEPRINT
 
 # Supplier Returns — используем один blueprint из routes, префикс задаём здесь
 from supplier_returns.routes import supplier_returns_bp
@@ -581,6 +585,12 @@ def tech_session_activity():
 
 @app.before_request
 def enforce_technician_inactivity_timeout():
+    # WCCR_ANDROID_JSON_GUARD_V29_12
+    # Enrollment Blueprint enforces superadmin authorization.
+    # Avoid web redirects on mobile administration endpoints.
+    if request.path.startswith("/api/mobile/admin/"):
+        return
+
     ep = (request.endpoint or "").strip()
 
     if ep in {
@@ -628,6 +638,12 @@ def enforce_technician_inactivity_timeout():
 
 @app.before_request
 def restrict_role_routes():
+    # WCCR_ANDROID_JSON_GUARD_V29_12
+    # Enrollment Blueprint enforces superadmin authorization.
+    # Avoid web redirects on mobile administration endpoints.
+    if request.path.startswith("/api/mobile/admin/"):
+        return
+
     """
     Ограничиваем доступ по ролям technician/viewer.
     TEMP PERF: измеряем загрузку current_user.

@@ -79,13 +79,13 @@ def approve_revision(
                     "Correction request is no longer pending."
                 )
 
-        if shift.status != "pending_review":
-            if not (
-                correction_mode and shift.status == "closed"
-            ):
-                raise AttendanceReviewError(
-                    "Shift is not pending review."
-                )
+        # WCCR_ATTENDANCE_APPROVE_CLOSED_V73F1
+        # A saved revision may be approved for a completed shift.
+        # The revision, source fingerprint and permissions remain protected.
+        if shift.status not in ("pending_review", "closed"):
+            raise AttendanceReviewError(
+                "Shift is not eligible for attendance approval."
+            )
 
         events = db.session.execute(
             select(EmployeeTimeEvent)

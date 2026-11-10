@@ -144,7 +144,24 @@
     <div class="d-flex justify-content-between align-items-center mb-2">
 
         <div>
-            <h5 class="mb-0">
+            <!-- WCCR_ACCOUNTING_PRINT_V1 -->
+<div class="d-flex gap-2 flex-wrap mb-3 mt-2">
+  <a class="btn btn-outline-primary btn-sm"
+     target="_blank" rel="noopener"
+     href="{{ url_for('accounting.statement_print_detail',
+                      statement_id=view.statement.id,
+                      kind='invoices') }}">
+    Print Invoices
+  </a>
+  <a class="btn btn-outline-success btn-sm"
+     target="_blank" rel="noopener"
+     href="{{ url_for('accounting.statement_print_detail',
+                      statement_id=view.statement.id,
+                      kind='credits') }}">
+    Print Credits
+  </a>
+</div>
+<h5 class="mb-0">
                 Credits & Returns
             </h5>
 
@@ -592,5 +609,8 @@
     </div>
 
 </div>
+
+
+
 
 {% endblock %}

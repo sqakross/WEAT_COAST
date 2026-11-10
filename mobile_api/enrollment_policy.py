@@ -1,0 +1,59 @@
+"""WCCR mobile enrollment authorization policy.
+
+This module only evaluates authorization. It does not authenticate
+sessions, verify CSRF, attest devices or perform database writes.
+"""
+
+
+class EnrollmentAccessDenied(PermissionError):
+    pass
+
+
+ALLOWED_ACTIONS = frozenset({
+    "register",
+    "revoke",
+    "replace",
+})
+
+
+def require_enrollment_admin(actor, action):
+    """Fail closed unless an authenticated superadmin is acting."""
+    if not isinstance(action, str) or action not in ALLOWED_ACTIONS:
+        raise EnrollmentAccessDenied("Unsupported enrollment action")
+
+    if actor is None:
+        raise EnrollmentAccessDenied("Authentication required")
+
+    try:
+        authenticated = getattr(actor, "is_authenticated", False)
+        role = getattr(actor, "role", None)
+        actor_id = getattr(actor, "id", None)
+    except Exception:
+        raise EnrollmentAccessDenied("Invalid actor") from None
+
+    if authenticated is not True:
+        raise EnrollmentAccessDenied("Authentication required")
+
+    if not isinstance(role, str) or role.strip().lower() != "superadmin":
+        raise EnrollmentAccessDenied("Superadmin required")
+
+    if type(actor_id) is not int or actor_id <= 0:
+        raise EnrollmentAccessDenied("Invalid actor ID")
+
+    return actor_id
+
+
+def require_distinct_target(actor_id, target_user_id):
+    """Disallow implicit self-enrollment through admin operations."""
+    if type(actor_id) is not int or actor_id <= 0:
+        raise EnrollmentAccessDenied("Invalid actor ID")
+
+    if type(target_user_id) is not int or target_user_id <= 0:
+        raise EnrollmentAccessDenied("Invalid target employee")
+
+    if actor_id == target_user_id:
+        raise EnrollmentAccessDenied(
+            "Self-enrollment requires separate approval workflow"
+        )
+
+    return target_user_id

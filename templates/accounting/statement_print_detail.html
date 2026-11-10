@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WCCR {{ kind|upper }} - Statement #{{ view.statement.id }}</title>
+<style>
+@page { size: letter portrait; margin: 12mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  color: #182235;
+  margin: 24px auto;
+  max-width: 950px;
+}
+h1 { font-size: 19px; margin: 0 0 5px; }
+h2 { font-size: 15px; margin: 0 0 12px; }
+.meta { color: #555; margin-bottom: 18px; }
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  padding: 7px;
+  border-bottom: 1px solid #d9dee5;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: #edf1f6; }
+.money { text-align: right; white-space: nowrap; }
+.detail { font-size: 10px; line-height: 1.55; }
+.detail-line {
+  padding: 2px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.status { font-weight: bold; }
+.total {
+  background: #edf1f6;
+  font-weight: bold;
+}
+.toolbar { margin-bottom: 22px; }
+button {
+  padding: 9px 17px;
+  cursor: pointer;
+}
+tr { break-inside: avoid; page-break-inside: avoid; }
+@media print {
+  body { margin: 0; max-width: none; }
+  .toolbar { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<h1>WEST COAST CHIEF REPAIR</h1>
+<h2>{{ "Credits" if kind == "credits" else "Invoices" }}
+Detailed Matching Report</h2>
+
+<div class="meta">
+  Statement #{{ view.statement.id }}
+  | Supplier: {{ view.statement.supplier_name }}
+  | Period: {{ view.statement.statement_period }}
+</div>
+
+<table>
+<thead>
+<tr>
+  <th>Date / Document</th>
+  <th>Matching Details</th>
+  <th>Status</th>
+  <th class="money">Statement</th>
+  <th class="money">Matched Amount</th>
+  <th class="money">Difference</th>
+</tr>
+</thead>
+<tbody>
+{% for item in rows %}
+<tr>
+  <td>
+    {{ item.line.document_date or "" }}
+    <div><strong>{{ item.line.document_number }}</strong></div>
+  </td>
+  <td class="detail">
+    {% for detail in item.details %}
+      <div class="detail-line">{{ detail }}</div>
+    {% else %}
+      <div>No matching details available</div>
+    {% endfor %}
+  </td>
+  <td class="status">{{ item.status }}</td>
+  <td class="money">${{ "%.2f"|format(item.amount) }}</td>
+  <td class="money">${{ "%.2f"|format(item.system_amount) }}</td>
+  <td class="money">${{ "%.2f"|format(item.difference) }}</td>
+</tr>
+{% else %}
+<tr><td colspan="6">No records found.</td></tr>
+{% endfor %}
+<tr class="total">
+  <td>TOTAL</td>
+  <td>{{ rows|length }} documents</td>
+  <td></td>
+  <td class="money">${{ "%.2f"|format(total) }}</td>
+  <td class="money">${{ "%.2f"|format(system_total) }}</td>
+  <td class="money">${{ "%.2f"|format(difference_total) }}</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

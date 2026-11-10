@@ -1481,3 +1481,76 @@ def statement_line_invoice_match(
         "accounting/statement_line_invoice_match.html",
         view=view,
     )
+
+
+# WCCR_ACCOUNTING_PRINT_V1
+@accounting_bp.get("/statements/<int:statement_id>/print/<kind>")
+@login_required
+def statement_print_detail(statement_id, kind):
+    from flask import abort
+    from services.statement_matching_service import build_statement_view
+
+    if not _accounting_access_required():
+        abort(403)
+
+    kind = (kind or "").strip().lower()
+    if kind not in ("credits", "invoices"):
+        abort(404)
+
+    view = build_statement_view(statement_id)
+
+    selected = []
+    for row in view.rows:
+        line = row.statement_line
+        line_type = (line.line_type or "").strip().lower()
+
+        if kind == "credits":
+            if line_type not in ("credit", "return"):
+                continue
+            amount = abs(float(line.credit_amount or 0))
+            detail = row.technician_job or row.match_label or ""
+        else:
+            if line_type != "invoice":
+                continue
+            amount = abs(float(line.invoice_amount or 0))
+            detail = row.match_label or row.technician_job or ""
+
+        detail_lines = [
+            value.strip()
+            for value in str(detail).splitlines()
+            if value.strip()
+        ]
+
+        selected.append({
+            "line": line,
+            "amount": round(amount, 2),
+            "system_amount": round(
+                float(row.system_amount or 0), 2
+            ),
+            "difference": round(
+                float(row.difference or 0), 2
+            ),
+            "status": str(row.status or "UNMATCHED"),
+            "details": detail_lines,
+        })
+
+    total = round(
+        sum(item["amount"] for item in selected), 2
+    )
+    system_total = round(
+        sum(item["system_amount"] for item in selected), 2
+    )
+    difference_total = round(
+        sum(item["difference"] for item in selected), 2
+    )
+
+    return render_template(
+        "accounting/statement_print_detail.html",
+        view=view,
+        kind=kind,
+        rows=selected,
+        total=total,
+        system_total=system_total,
+        difference_total=difference_total,
+    )
+

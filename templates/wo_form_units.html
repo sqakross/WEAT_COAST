@@ -707,44 +707,199 @@
 
 {% if IS_EDIT and not RO %}
 <script>
+/* WCCR_WO_LOCK_V23_BROWSER_PROTECTION */
 (function () {
+    "use strict";
+
     const heartbeatUrl =
         "{{ url_for('inventory.wo_edit_heartbeat', wo_id=wo.id) }}";
 
+    const form = document.getElementById("woForm");
+    if (!form) return;
+
+    let lockLost = false;
+    let heartbeatRunning = false;
+    let retryTimer = null;
+    let intervalTimer = null;
+
+    const saveBtn = document.getElementById("saveBtn");
+    const issueBtn = document.getElementById("issueSelectedBtn");
+
+    function showLockLostWarning() {
+        if (document.getElementById("wccrWoLockLostBanner")) {
+            return;
+        }
+
+        const banner = document.createElement("div");
+        banner.id = "wccrWoLockLostBanner";
+        banner.className = "alert alert-danger mt-3";
+        banner.setAttribute("role", "alert");
+
+        const heading = document.createElement("strong");
+        heading.textContent = "Work Order edit lock lost";
+
+        const message = document.createElement("p");
+        message.className = "mb-0 mt-2";
+        message.textContent =
+            "Another session may now be editing this Work Order. " +
+            "Your unsaved changes are still visible on this page. " +
+            "Saving and issuing parts have been disabled. " +
+            "Copy any important changes before leaving this page.";
+
+        banner.appendChild(heading);
+        banner.appendChild(message);
+
+        form.parentNode.insertBefore(banner, form);
+    }
+
+    function markLockLost() {
+        if (lockLost) return;
+
+        lockLost = true;
+        window.WCCR_WO_EDIT_LOCK_LOST = true;
+
+        if (retryTimer !== null) {
+            clearTimeout(retryTimer);
+            retryTimer = null;
+        }
+
+        if (intervalTimer !== null) {
+            clearInterval(intervalTimer);
+            intervalTimer = null;
+        }
+
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.title = "Work Order edit lock lost";
+        }
+
+        if (issueBtn) {
+            issueBtn.disabled = true;
+            issueBtn.title = "Work Order edit lock lost";
+        }
+
+        showLockLostWarning();
+        console.error("WCCR: Work Order edit lock lost.");
+    }
+
+    // Capture phase prevents existing submit handlers from
+    // submitting the form after confirmed lock loss.
+    form.addEventListener("submit", function (event) {
+        if (!lockLost) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        showLockLostWarning();
+    }, true);
+
+    // Protect alternate save / issue button handlers.
+    document.addEventListener("click", function (event) {
+        if (!lockLost) return;
+
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+
+        const blocked = target.closest(
+            "#saveBtn, #issueSelectedBtn"
+        );
+
+        if (!blocked) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        showLockLostWarning();
+    }, true);
+
+    function scheduleRetry(delayMs) {
+        if (lockLost || retryTimer !== null) return;
+
+        retryTimer = setTimeout(function () {
+            retryTimer = null;
+            sendWorkOrderHeartbeat();
+        }, delayMs);
+    }
+
     async function sendWorkOrderHeartbeat() {
+        if (lockLost || heartbeatRunning) return;
+
+        heartbeatRunning = true;
+
         try {
             const response = await fetch(heartbeatUrl, {
                 method: "POST",
                 credentials: "same-origin",
+                cache: "no-store",
                 headers: {
                     "Accept": "application/json",
                     "X-Requested-With": "XMLHttpRequest"
                 }
             });
 
-            if (response.status === 409) {
-                console.warn("Work Order edit lock was lost.");
+            if (response.status === 409 ||
+                response.status === 401) {
+                markLockLost();
+                return;
+            }
+
+            if (response.status === 503) {
+                console.warn(
+                    "WCCR: temporary heartbeat database error."
+                );
+                scheduleRetry(3000);
+                return;
+            }
+
+            if (!response.ok) {
+                console.warn(
+                    "WCCR: heartbeat HTTP " + response.status
+                );
+                scheduleRetry(5000);
+                return;
+            }
+
+            const data = await response.json();
+
+            if (data && data.lost_lock === true) {
+                markLockLost();
+                return;
+            }
+
+            if (!data || data.ok !== true) {
+                console.warn("WCCR: unexpected heartbeat response.");
+                scheduleRetry(5000);
             }
 
         } catch (err) {
-            console.warn(
-                "Work Order heartbeat failed:",
-                err
-            );
+            console.warn("WCCR: heartbeat failed:", err);
+            scheduleRetry(5000);
+
+        } finally {
+            heartbeatRunning = false;
         }
     }
 
-    // Первый heartbeat через 5 секунд.
-    setTimeout(
+    // First heartbeat shortly after opening the edit page.
+    setTimeout(sendWorkOrderHeartbeat, 1000);
+
+    // Regular heartbeat every 30 seconds.
+    intervalTimer = setInterval(
         sendWorkOrderHeartbeat,
-        1000
+        30000
     );
 
-    // Потом каждые 30 секунд.
-    setInterval(
-        sendWorkOrderHeartbeat,
-        60000
-    );
+    // Recheck immediately after returning to this tab.
+    document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && !lockLost) {
+            sendWorkOrderHeartbeat();
+        }
+    });
+
+    window.addEventListener("focus", function () {
+        if (!lockLost) {
+            sendWorkOrderHeartbeat();
+        }
+    });
+
 })();
 </script>
 {% endif %}
