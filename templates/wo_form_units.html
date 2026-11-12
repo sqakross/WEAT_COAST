@@ -284,7 +284,7 @@
 {% endif %}
 
   {% if IS_EDIT %}
-      <input type="hidden" id="woUpdatedAt" value="{{ wo.updated_at.isoformat() if wo.updated_at else '' }}">
+      <input type="hidden" id="woUpdatedAt" name="wo_updated_at" value="{{ wo.updated_at.isoformat() if wo.updated_at else '' }}">
     {% endif %}
 
   <div class="row g-3 mb-3">
@@ -1142,6 +1142,88 @@ function wccrToast(msg) {
     }
   }
 
+
+  // WCCR_WO_SAVE_409_MINIMAL_CLIENT
+  let woSave409Conflict = false;
+
+  function woSave409DownloadDraft() {
+    const fields = Array.from(
+      form.querySelectorAll('input, select, textarea')
+    ).filter(el => el.name).map(el => ({
+      name: el.name,
+      type: el.type,
+      value: el.value,
+      checked: el.checked,
+      disabled: el.disabled
+    }));
+
+    const payload = {
+      wo_id: CURRENT_WO_ID,
+      captured_at: new Date().toISOString(),
+      fields: fields
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(payload, null, 2)],
+      {type: 'application/json'}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = 'WO_' + CURRENT_WO_ID + '_DRAFT.json';
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  function woSave409ShowConflict(message) {
+    woSave409Conflict = true;
+    isDirty = true;
+    isSubmitting = false;
+
+    window.addEventListener(
+      'beforeunload', handleBeforeUnload
+    );
+
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Conflict';
+    }
+
+    if (issueBtn) {
+      issueBtn.disabled = true;
+    }
+
+    if (document.getElementById('woSave409Banner')) {
+      return;
+    }
+
+    const banner = document.createElement('div');
+    banner.id = 'woSave409Banner';
+    banner.className = 'alert alert-danger mt-2';
+
+    const text = document.createElement('p');
+    text.textContent = message ||
+      'Work Order conflict. Unsaved changes remain here.';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-sm btn-outline-danger';
+    button.textContent = 'Download unsaved draft';
+
+    button.addEventListener(
+      'click', woSave409DownloadDraft
+    );
+
+    banner.append(text, button);
+    form.parentNode.insertBefore(banner, form);
+  }
+
   const woUpdatedAtEl = document.getElementById('woUpdatedAt');
   let knownWOUpdatedAt = (woUpdatedAtEl?.value || '').trim();
   let woReloadPromptShown = false;
@@ -1173,6 +1255,17 @@ function wccrToast(msg) {
     }
 
     document.getElementById('woReloadNowBtn')?.addEventListener('click', () => {
+      if (isDirty) {
+        woSave409DownloadDraft();
+
+        if (!window.confirm(
+          'Draft download started. Verify the file exists. ' +
+          'Reload and discard unsaved changes?'
+        )) {
+          return;
+        }
+      }
+
       isSubmitting = true;
       isDirty = false;
       window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -1406,6 +1499,7 @@ function wccrToast(msg) {
     e.preventDefault();
 
     if (saveInProgress) return;
+    if (IS_EDIT && woSave409Conflict) return;
 
     /*
      * Для нового WO оставляем обычный submit.
@@ -1511,6 +1605,10 @@ function wccrToast(msg) {
       const result = await response.json();
 
       if (!response.ok) {
+        if (response.status === 409 &&
+            (result?.stale_version || result?.lost_lock)) {
+          woSave409ShowConflict(result?.message);
+        }
         throw new Error(
           result?.message ||
           result?.error ||
@@ -1564,7 +1662,11 @@ function wccrToast(msg) {
         handleBeforeUnload
       );
 
-      if (saveBtn) {
+      if (
+        saveBtn &&
+        !woSave409Conflict &&
+        !window.WCCR_WO_EDIT_LOCK_LOST
+      ) {
         saveBtn.disabled = false;
         saveBtn.textContent = 'Save';
       }
@@ -2526,6 +2628,10 @@ try {
   const result = await response.json();
 
   if (!response.ok) {
+    if (response.status === 409 &&
+        (result?.stale_version || result?.lost_lock)) {
+      woSave409ShowConflict(result?.message);
+    }
     throw new Error(
       result?.message ||
       result?.error ||
@@ -2575,8 +2681,13 @@ try {
     handleBeforeUnload
   );
 
-  issueBtn.disabled = false;
-  issueBtn.textContent = 'Issue selected';
+  if (
+    !woSave409Conflict &&
+    !window.WCCR_WO_EDIT_LOCK_LOST
+  ) {
+    issueBtn.disabled = false;
+    issueBtn.textContent = 'Issue selected';
+  }
 
   alert(
     error?.message

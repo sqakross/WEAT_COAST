@@ -9683,6 +9683,44 @@ def wo_save():
                 )
             )
 
+
+        # WCCR_WO_SAVE_409_MINIMAL
+        # The existing conditional lock UPDATE has acquired
+        # SQLite writer ownership. Check the current WO version.
+
+        _wo_client_version = (
+            f.get("wo_updated_at") or ""
+        ).strip()
+
+        db.session.expire(wo, ["updated_at", "units"])
+
+        _wo_server_version = (
+            wo.updated_at.isoformat()
+            if wo.updated_at else ""
+        )
+
+        if (
+            not _wo_client_version
+            or _wo_client_version != _wo_server_version
+        ):
+            db.session.rollback()
+
+            _wo_conflict_message = (
+                "This Work Order was changed in another session. "
+                "Your unsaved changes remain in the browser. "
+                "Download your draft before reloading."
+            )
+
+            if ajax_save:
+                return jsonify({
+                    "ok": False,
+                    "stale_version": True,
+                    "lost_lock": False,
+                    "message": _wo_conflict_message,
+                }), 409
+
+            return _wo_conflict_message, 409
+
         # We still own the lock.
         # Save itself also counts as activity.
 
@@ -13949,7 +13987,7 @@ def tools_tech_report_pdf():
         mimetype="application/pdf",
     )
 
-WORK_ORDER_EDIT_LOCK_TIMEOUT_SECONDS = 150
+WORK_ORDER_EDIT_LOCK_TIMEOUT_SECONDS = 7200
 
 
 # WCCR_WO_LOCK_STABILITY_V2
@@ -18377,6 +18415,18 @@ def update_invoice():
         delete_records = IssuedPartRecord.query.filter_by(
             invoice_number=target_invoice
         ).all()
+
+        # WCCR SAFE MULTI-LINE VENDOR RETURN DELETE V3
+        if len(delete_records) > 1:
+            from services.issue_safe_multi_vendor_return_delete import (
+                safe_delete_multi_vendor_return
+            )
+            success, message = safe_delete_multi_vendor_return(
+                target_invoice,
+                getattr(current_user, "username", "system")
+            )
+            flash(message, "success" if success else "warning")
+            return redirect(url_for("inventory.reports_grouped"))
 
         if len(delete_records) != 1:
             flash(
@@ -23331,6 +23381,13 @@ def import_parts_upload():
         from .coast_parser_v1 import is_coast_pdf, parse_coast_pdf
         coast_invoice = ""
         coast_freight = 0.0
+        # WCCR SUPPLYHOUSE PARSER V6
+        from .supplyhouse_parser_v1 import (
+            is_supplyhouse_pdf, parse_supplyhouse_pdf
+        )
+        is_supplyhouse = False
+        supplyhouse_invoice = ""
+        supplyhouse_extra = 0.0
         is_miele = ext == ".pdf" and is_miele_pdf(path)
         miele_invoice = ''
         miele_freight = 0.0
@@ -23345,12 +23402,21 @@ def import_parts_upload():
                 if is_wcp:
                     df, wcp_invoice, wcp_shipping = parse_wcp_pdf(path)
                 else:
-                    df = dataframe_from_pdf(path, try_ocr=False) if ext == ".pdf" else load_table(path)
+                    is_supplyhouse = (
+                        ext == ".pdf" and is_supplyhouse_pdf(path)
+                    )
+                    if is_supplyhouse:
+                        df, supplyhouse_invoice, supplyhouse_extra = (
+                            parse_supplyhouse_pdf(path)
+                        )
+                    else:
+                        df = dataframe_from_pdf(path, try_ocr=False) if ext == ".pdf" else load_table(path)
 
         supplier_hint = (
             "Miele" if is_miele else
         "Coast Appliance Parts" if is_coast else
             "West Coast Parts Distributing" if is_wcp else
+            "SupplyHouse.com" if is_supplyhouse else
             _detect_supplier_from_content(path, df)
         )
 
@@ -23358,7 +23424,7 @@ def import_parts_upload():
         reliable_meta = None
         if (
             ext == ".pdf"
-            and not (is_miele or is_coast or is_wcp)
+            and not (is_miele or is_coast or is_wcp or is_supplyhouse)
             and supplier_hint
             and "reliable" in supplier_hint.lower()
         ):
@@ -23370,7 +23436,7 @@ def import_parts_upload():
         marcone_meta = None
         if (
             ext == ".pdf"
-            and not (is_miele or is_coast or is_wcp)
+            and not (is_miele or is_coast or is_wcp or is_supplyhouse)
             and supplier_hint
             and "marcone" in supplier_hint.lower()
         ):
@@ -23383,7 +23449,7 @@ def import_parts_upload():
             "info"
         )
 
-        if not (is_miele or is_coast or is_wcp):
+        if not (is_miele or is_coast or is_wcp or is_supplyhouse):
             df = drop_vendor_noise_rows(df)
         df = fix_pn_and_description_in_df(df)
 
@@ -23399,7 +23465,7 @@ def import_parts_upload():
                 grand_total=0.0,
             )
 
-        if is_miele or is_coast or is_wcp:
+        if is_miele or is_coast or is_wcp or is_supplyhouse:
             norm, issues = df.copy(), []
         else:
             norm, issues = normalize_table(
@@ -23444,6 +23510,7 @@ def import_parts_upload():
                 miele_freight if is_miele else
                 coast_freight if is_coast else
                 wcp_shipping if is_wcp else
+                supplyhouse_extra if is_supplyhouse else
                 float(reliable_meta["freight"]) if reliable_meta else
                 float(marcone_meta["extra"]) if marcone_meta else 0.0
             )
@@ -23464,6 +23531,7 @@ def import_parts_upload():
             miele_invoice if is_miele else
             coast_invoice if is_coast else
             wcp_invoice if is_wcp else
+            supplyhouse_invoice if is_supplyhouse else
             reliable_meta["invoice"] if reliable_meta else
             marcone_meta["invoice"] if marcone_meta else
             (_infer_invoice_number(norm, path, supplier_hint) or "")
@@ -23478,6 +23546,7 @@ def import_parts_upload():
                 miele_freight if is_miele else
                 coast_freight if is_coast else
                 wcp_shipping if is_wcp else
+                supplyhouse_extra if is_supplyhouse else
                 float(reliable_meta["freight"]) if reliable_meta else
                 float(marcone_meta["extra"]) if marcone_meta else 0.0
             ),
