@@ -9,9 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = ROOT / "instance" / "inventory.db"
 LOG_PATH = ROOT / "WCCR_WO_LOCK_MAINTENANCE.log"
 
-LOCK_TIMEOUT_SECONDS = 150
-
-
+LOCK_TIMEOUT_SECONDS = 1800
 def utc_now():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 

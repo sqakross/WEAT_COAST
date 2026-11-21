@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4" style="max-width:800px">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Mobile Geofence Settings</h3>
+    <a class="btn btn-outline-secondary btn-sm"
+       href="{{ url_for('auth.my_time') }}">My Time</a>
+  </div>
+
+  <div class="alert alert-info">
+    Fixed workplace location for WCCR My Time Android.
+    This configuration does not change existing web time tracking.
+    Mobile enforcement is integrated in a later step.
+  </div>
+
+  <div class="card shadow-sm rounded-4">
+    <div class="card-body p-4">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="form-check form-switch mb-4">
+          <input class="form-check-input" type="checkbox"
+                 id="enabled" name="enabled"
+                 {% if policy.enabled %}checked{% endif %}>
+          <label class="form-check-label" for="enabled">
+            Enable fixed workplace geofence
+          </label>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="latitude">Latitude</label>
+            <input class="form-control" id="latitude" name="latitude"
+                   type="number" step="any" min="-90" max="90"
+                   value="{{ policy.latitude if policy.latitude is not none else '' }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="longitude">Longitude</label>
+            <input class="form-control" id="longitude" name="longitude"
+                   type="number" step="any" min="-180" max="180"
+                   value="{{ policy.longitude if policy.longitude is not none else '' }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="radius_m">
+              Geofence radius (meters)
+            </label>
+            <input class="form-control" id="radius_m" name="radius_m"
+                   type="number" min="25" max="1000" required
+                   value="{{ policy.radius_m }}">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="accuracy_max_m">
+              Maximum GPS accuracy error (meters)
+            </label>
+            <input class="form-control" id="accuracy_max_m"
+                   name="accuracy_max_m" type="number"
+                   min="1" max="100" required
+                   value="{{ policy.accuracy_max_m }}">
+          </div>
+        </div>
+
+        <hr class="my-4">
+        <button class="btn btn-primary" type="submit">
+          Save Mobile Geofence
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

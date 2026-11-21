@@ -114,6 +114,18 @@
       <a class="btn btn-outline-primary btn-sm"
          href="{{ url_for('auth.time_tracking_settings') }}">Time Tracking Settings</a>
       {% endif %}
+      {# WCCR_V37_STEP333S7H_WORK_LOCATION #}
+      {% if current_user.is_authenticated
+            and erp_access_allowed(
+                current_user,
+                'erp.time_tracking.manage_geofence',
+                false
+            ) %}
+      <a class="btn btn-outline-primary btn-sm"
+         href="{{ url_for('auth.mobile_geofence_settings_v37') }}">
+        Work Location
+      </a>
+      {% endif %}
       <a class="btn btn-outline-secondary btn-sm"
          href="{{ url_for('auth.my_time') }}">Refresh</a>
     </div>

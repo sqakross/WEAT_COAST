@@ -1,0 +1,6 @@
+PASS: Client authorization flags rejected
+PASS: Clock In blocked without hardware proof
+PASS: Clock Out blocked without hardware proof
+PASS: Isolated security tests
+PRODUCTION DATABASE MODIFIED: NO
+RESULT: PASS

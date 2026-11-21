@@ -171,6 +171,18 @@ APPLIANCE_PERMISSIONS = [
         "group_name": "Access Administration",
         "sort_order": 190,
     },
+    # WCCR MOBILE V34.6.8 PERMISSION
+    {
+        "code": "mobile_device_enrollment_manage",
+        "name": "Manage Device Enrollment",
+        "description": (
+            "Register, replace and revoke employee mobile devices "
+            "for My Time attendance. Does not permit self-enrollment "
+            "or management of user permissions."
+        ),
+        "group_name": "Mobile Time Tracking",
+        "sort_order": 200,
+    },
 ]
 
 

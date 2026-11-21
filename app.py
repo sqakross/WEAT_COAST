@@ -1,3 +1,6 @@
+from mobile_api.employee_http_v25 import mobile_employee_v25_bp
+from mobile_api.enrollment_http_v27 import mobile_enrollment_v27_bp, mobile_enrollment_admin_v27_bp
+
 from dotenv import load_dotenv
 load_dotenv(override=False)
 from flask import (
@@ -474,6 +477,16 @@ app.register_blueprint(mobile_enrollment_bp)
 # Supplier Returns — используем один blueprint из routes, префикс задаём здесь
 from supplier_returns.routes import supplier_returns_bp
 app.register_blueprint(supplier_returns_bp, url_prefix="/supplier_returns")
+
+app.register_blueprint(mobile_employee_v25_bp)
+app.register_blueprint(mobile_enrollment_v27_bp)
+app.register_blueprint(mobile_enrollment_admin_v27_bp)
+# WCCR_V38_9_4_ATTESTATION_BLUEPRINT
+from mobile_api.mobile_clock_attestation_http_v37 import attestation_v37_bp
+app.register_blueprint(attestation_v37_bp)
+from mobile_api.mobile_clock_api_v37 import mobile_clock_v37_bp
+app.register_blueprint(mobile_clock_v37_bp)
+
 
 # -------------------------------------------------------------------
 # TEMP: измерение каждого template context processor

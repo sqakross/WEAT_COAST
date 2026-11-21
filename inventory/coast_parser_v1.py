@@ -62,7 +62,8 @@ def parse_coast_text(text, source_file=""):
     i = 0
 
     continuation_rx = re.compile(
-        r"^\s*([A-Z0-9][A-Z0-9./-]*)\s{2,}(.+?)"
+        r"^\s{2,}([A-Z0-9][A-Z0-9./-]*)"
+        r"(?:\s+(.+?))?"
         r"(?:\s{2,}Hist)?\s*$",
         re.I
     )
@@ -102,7 +103,7 @@ def parse_coast_text(text, source_file=""):
             pn += continuation.group(1)
             desc = (
                 desc.strip() + " " +
-                continuation.group(2).strip()
+                (continuation.group(2) or "").strip()
             )
             i = j
 

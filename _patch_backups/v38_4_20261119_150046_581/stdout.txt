@@ -1,0 +1,7 @@
+PASS: Missing authorization rejected
+PASS: Production disabled by default
+PASS: Missing transaction rejected
+PASS: Authorized transaction reaches adapter
+PASS: Isolated tests
+PRODUCTION DATABASE MODIFIED: NO
+RESULT: PASS

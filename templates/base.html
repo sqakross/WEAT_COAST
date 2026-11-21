@@ -609,7 +609,22 @@
             </li>
             {% endif %}
 
-          {# ERP ACCESS USERS STEP 1 FINAL FIX02 - NAVBAR #}
+          {# WCCR_PHONE_MANAGEMENT_STEP1 #}
+{% if current_user.is_authenticated
+      and (current_user.role or '')|lower in ['superadmin', 'admin']
+      and erp_access_allowed(
+          current_user,
+          'erp.time_tracking.manage_device_enrollment',
+          false
+      ) %}
+<li class="nav-item">
+  <a class="nav-link"
+     href="/api/mobile/admin/v2/enrollment/devices">
+    PHONE MANAGEMENT
+  </a>
+</li>
+{% endif %}
+{# ERP ACCESS USERS STEP 1 FINAL FIX02 - NAVBAR #}
           {% if current_user.is_authenticated
                 and (current_user.role or '')|lower in ['superadmin', 'admin']
                 and erp_access_allowed(

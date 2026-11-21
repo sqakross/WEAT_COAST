@@ -17,7 +17,7 @@ ALLOWED_ACTIONS = frozenset({
 
 
 def require_enrollment_admin(actor, action):
-    """Fail closed unless an authenticated superadmin is acting."""
+    """Require superadmin or explicit ERP enrollment ALLOW."""
     if not isinstance(action, str) or action not in ALLOWED_ACTIONS:
         raise EnrollmentAccessDenied("Unsupported enrollment action")
 
@@ -34,11 +34,35 @@ def require_enrollment_admin(actor, action):
     if authenticated is not True:
         raise EnrollmentAccessDenied("Authentication required")
 
-    if not isinstance(role, str) or role.strip().lower() != "superadmin":
-        raise EnrollmentAccessDenied("Superadmin required")
-
     if type(actor_id) is not int or actor_id <= 0:
         raise EnrollmentAccessDenied("Invalid actor ID")
+
+    if not isinstance(role, str) or not role.strip():
+        raise EnrollmentAccessDenied("Invalid actor role")
+
+    if role.strip().lower() == "superadmin":
+        return actor_id
+
+    # WCCR MOBILE V34.6.14:
+    # ERP Access is the sole authorization source for delegated
+    # mobile device enrollment. Legacy Appliance grants do not apply.
+    # DEFAULT and DENY must both fail closed.
+    try:
+        from services.erp_access_service import ErpAccessService
+
+        allowed = ErpAccessService.get_override(
+            actor,
+            "erp.time_tracking.manage_device_enrollment",
+        ) == ErpAccessService.EFFECT_ALLOW
+    except Exception:
+        raise EnrollmentAccessDenied(
+            "Enrollment ERP permission check failed"
+        ) from None
+
+    if allowed is not True:
+        raise EnrollmentAccessDenied(
+            "Explicit ERP enrollment ALLOW required"
+        )
 
     return actor_id
 

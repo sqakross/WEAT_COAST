@@ -376,6 +376,20 @@ ERP_PERMISSION_GROUPS.append({
             "name": "Manage Settings",
             "description": "Change time tracking policy settings.",
         },
+        # WCCR MOBILE V34.6.14
+        {
+            "code": "erp.time_tracking.manage_device_enrollment",
+            "name": "Manage Device Enrollment",
+            "description": (
+                "Register, replace and revoke employee mobile devices. "
+                "Only explicit ALLOW grants access; DEFAULT and DENY block."
+            ),
+        },
+        {
+            "code": "erp.time_tracking.manage_geofence",
+            "name": "Manage Geofence",
+            "description": "Configure the fixed work location and geofence validation policy.",
+        },
     ],
 })
 

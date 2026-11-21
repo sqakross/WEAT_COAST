@@ -1,0 +1,11 @@
+{
+    "source":  "Google Android Key Attestation",
+    "downloaded_utc":  "2026-11-19T19:25:44.7540453Z",
+    "root_count":  2,
+    "revocation_count":  1789,
+    "root_sha256":  [
+                        "6d9db4ce6c5c0b293166d08986e05774a8776ceb525d9e4329520de12ba4bcc0",
+                        "cedb1cb6dc896ae5ec797348bce9286753c2b38ee71ce0fbe34a9a1248800dfc"
+                    ],
+    "authorization_enabled":  false
+}

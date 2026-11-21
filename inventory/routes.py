@@ -9602,6 +9602,15 @@ def wo_save():
         # Keep this transaction open until the main WO commit.
         from sqlalchemy.exc import OperationalError as _WOLockOperationalError
 
+        # WCCR_WO_LOCK_V4_2_STEP2_TOKEN: Save fencing
+        from datetime import datetime as _WCCRTokenDatetime
+        _wccr_raw_token = request.form.get("edit_lock_token", "")
+        try:
+            _wccr_token = _WCCRTokenDatetime.fromisoformat(_wccr_raw_token)
+            if _wccr_token.tzinfo is not None:
+                _wccr_token = _WCCRTokenDatetime.min
+        except (ValueError, TypeError):
+            _wccr_token = _WCCRTokenDatetime.min
         _wo_lock_now = datetime.utcnow()
         _wo_lock_cutoff = _wo_lock_now - timedelta(
             seconds=WORK_ORDER_EDIT_LOCK_TIMEOUT_SECONDS
@@ -9616,6 +9625,7 @@ def wo_save():
                     .filter(
                         WorkOrderEditSession.work_order_id == wo.id,
                         WorkOrderEditSession.user_id == actor_id,
+            WorkOrderEditSession.opened_at == _wccr_token,
                         WorkOrderEditSession.last_seen_at >= _wo_lock_cutoff,
                     )
                     .update(
@@ -11350,6 +11360,7 @@ def wo_issue_instock(wo_id):
             .filter(
                 WorkOrderEditSession.work_order_id == wo_id,
                 WorkOrderEditSession.user_id == uid,
+                *([WorkOrderEditSession.opened_at == _wccr_issue_token] if _wccr_issue_fenced else []),
             )
             .delete(
                 synchronize_session=False
@@ -11385,6 +11396,106 @@ def wo_issue_instock(wo_id):
         except Exception:
             pass
         db.session.add(wo)
+
+
+    # WCCR_WO_LOCK_V42_STEP5_V21
+    # Validate the editor's tab token before issuing inventory.
+
+    _wccr_issue_fenced = (
+        (request.form.get("_operation") or "").strip()
+        == "save_and_issue"
+    )
+
+    _wccr_issue_token = None
+
+    if _wccr_issue_fenced:
+        from datetime import timedelta as _wccr_issue_timedelta
+        from sqlalchemy.exc import OperationalError as _wccr_issue_db_error
+
+        _wccr_issue_raw = (
+            request.form.get("edit_lock_token") or ""
+        ).strip()
+
+        try:
+            _wccr_issue_token = datetime.fromisoformat(
+                _wccr_issue_raw
+            )
+
+            if _wccr_issue_token.tzinfo is not None:
+                raise ValueError("Timezone-aware token")
+
+        except (ValueError, TypeError):
+            db.session.rollback()
+
+            flash(
+                "Issue cancelled: invalid edit session. "
+                "Reopen the Work Order.",
+                "danger",
+            )
+
+            return redirect(
+                url_for("inventory.wo_detail", wo_id=wo_id)
+            )
+
+        _wccr_issue_now = datetime.utcnow()
+
+        _wccr_issue_cutoff = (
+            _wccr_issue_now
+            - _wccr_issue_timedelta(
+                seconds=WORK_ORDER_EDIT_LOCK_TIMEOUT_SECONDS
+            )
+        )
+
+        try:
+            _wccr_issue_updated = (
+                WorkOrderEditSession.query
+                .filter(
+                    WorkOrderEditSession.work_order_id == wo_id,
+                    WorkOrderEditSession.user_id ==
+                        getattr(current_user, "id", None),
+                    WorkOrderEditSession.opened_at ==
+                        _wccr_issue_token,
+                    WorkOrderEditSession.last_seen_at >=
+                        _wccr_issue_cutoff,
+                )
+                .update(
+                    {
+                        WorkOrderEditSession.last_seen_at:
+                            _wccr_issue_now
+                    },
+                    synchronize_session=False,
+                )
+            )
+
+        except _wccr_issue_db_error:
+            db.session.rollback()
+
+            current_app.logger.exception(
+                "WO Save & Issue lock check failed: wo=%s",
+                wo_id,
+            )
+
+            flash(
+                "Issue cancelled: database temporarily busy.",
+                "danger",
+            )
+
+            return redirect(
+                url_for("inventory.wo_detail", wo_id=wo_id)
+            )
+
+        if _wccr_issue_updated != 1:
+            db.session.rollback()
+
+            flash(
+                "Issue cancelled: this tab no longer owns "
+                "the Work Order edit lock.",
+                "danger",
+            )
+
+            return redirect(
+                url_for("inventory.wo_detail", wo_id=wo_id)
+            )
 
     set_status = (request.form.get("set_status") or "").strip().lower()
 
@@ -12102,6 +12213,11 @@ def wo_issue_instock(wo_id):
         },
     )
 
+    # WCCR_WO_LOCK_V42_STEP5_5_V3
+    # Release lock with mass issue commit.
+    if (request.form.get("_after_save") or "").strip() != "edit_auto_issue":
+        _release_edit_lock_in_transaction()
+
     db.session.commit()
 
     if set_status == "done":
@@ -12153,17 +12269,8 @@ def wo_issue_instock(wo_id):
             )
         )
 
-    # Mass issue path currently commits business data above.
-    # Release its lock here.
-    try:
-        _release_edit_lock_in_transaction()
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
-        current_app.logger.exception(
-            "Failed to release WO edit lock after mass issue: wo_id=%s",
-            wo.id,
-        )
+    # WCCR_WO_LOCK_V42_STEP5_5_V3
+    # Lock released in mass issue transaction above.
 
     return redirect(
         url_for(
@@ -13987,7 +14094,7 @@ def tools_tech_report_pdf():
         mimetype="application/pdf",
     )
 
-WORK_ORDER_EDIT_LOCK_TIMEOUT_SECONDS = 7200
+WORK_ORDER_EDIT_LOCK_TIMEOUT_SECONDS = 1800
 
 
 # WCCR_WO_LOCK_STABILITY_V2
@@ -14038,10 +14145,7 @@ def _acquire_work_order_edit_lock(work_order_id: int):
             set_={
                 "user_id": user_id,
                 "username": username,
-                "opened_at": case(
-                    (table.c.user_id == user_id, table.c.opened_at),
-                    else_=now,
-                ),
+                "opened_at": now,
                 "last_seen_at": now,
             },
             where=or_(
@@ -14433,6 +14537,13 @@ def wo_edit(wo_id: int):
 
     return render_template(
         "wo_form_units.html",
+        edit_lock_token=(
+            lock_row.opened_at.isoformat()
+            if locals().get("lock_ok")
+            and locals().get("lock_row")
+            and lock_row.opened_at
+            else ""
+        ),
         wo=wo,
         units=units,
         recent_suppliers=recent_suppliers,
@@ -14461,6 +14572,17 @@ def wo_edit_heartbeat(wo_id: int):
     if not user_id:
         return jsonify({"ok": False, "lost_lock": True}), 401
 
+    # WCCR_WO_LOCK_V4_2_STEP2_TOKEN: Heartbeat fencing
+    from flask import request
+    try:
+        _wccr_token = datetime.fromisoformat(
+            request.form.get("edit_lock_token", "")
+        )
+        if _wccr_token.tzinfo is not None:
+            raise ValueError("Timezone not allowed")
+    except (ValueError, TypeError):
+        return jsonify({"ok": False, "lost_lock": True}), 409
+
     for attempt in range(3):
         _wo_now = datetime.now(timezone.utc).replace(tzinfo=None)
         _wo_cutoff = _wo_now - timedelta(
@@ -14472,6 +14594,7 @@ def wo_edit_heartbeat(wo_id: int):
                 .filter(
                     WorkOrderEditSession.work_order_id == wo_id,
                     WorkOrderEditSession.user_id == user_id,
+                    WorkOrderEditSession.opened_at == _wccr_token,
                     # WCCR_WO_LOCK_V24_HEARTBEAT_TTL
                     WorkOrderEditSession.last_seen_at >= _wo_cutoff,
                 )
@@ -14540,6 +14663,18 @@ def wo_edit_release(wo_id: int):
     if not user_id:
         return jsonify({"ok": False}), 401
 
+    # WCCR_WO_LOCK_V4_2_STEP2_TOKEN: Release fencing
+    from flask import request
+    from datetime import datetime
+    try:
+        _wccr_token = datetime.fromisoformat(
+            request.form.get("edit_lock_token", "")
+        )
+        if _wccr_token.tzinfo is not None:
+            raise ValueError("Timezone not allowed")
+    except (ValueError, TypeError):
+        return jsonify({"ok": False, "released": False}), 409
+
     for attempt in range(3):
         try:
             deleted = (
@@ -14547,6 +14682,7 @@ def wo_edit_release(wo_id: int):
                 .filter(
                     WorkOrderEditSession.work_order_id == wo_id,
                     WorkOrderEditSession.user_id == user_id,
+                    WorkOrderEditSession.opened_at == _wccr_token,
                 )
                 .delete(synchronize_session=False)
             )

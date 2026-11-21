@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- WCCR_V37_STEP333S7E_WORK_LOCATION -->
+<style>
+.wl37{max-width:1120px;margin:auto;color:#24344b}
+.wl37 .card{border:1px solid #e1e7ef;border-radius:15px}
+.wl37 .card-body{padding:22px}
+.wl37 .muted{color:#65758b;font-size:.9rem}
+.wl37 #wl-map{height:410px;border-radius:12px;background:#e9eef4}
+.wl37 .status{padding:11px 15px;border-radius:10px;background:#f0f4fa}
+.wl37 .step{font-weight:700;color:#244d82}
+.wl37 .coords{font-variant-numeric:tabular-nums}
+@media(max-width:650px){
+ .wl37 #wl-map{height:300px}
+ .wl37 .card-body{padding:15px}
+}
+</style>
+
+<div class="container py-4 wl37">
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+    <div>
+      <h3 class="fw-bold mb-1">My Time — Work Location</h3>
+      <div class="muted">
+        Set the one approved location for employee Clock In and Clock Out.
+      </div>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm"
+       href="{{ url_for('auth.my_time') }}">My Time</a>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Warehouse location</h5>
+        {% if policy.enabled %}
+          <span class="badge bg-success">Enabled</span>
+        {% else %}
+          <span class="badge bg-warning text-dark">Not enabled</span>
+        {% endif %}
+      </div>
+
+      <p class="muted">
+        Search for the warehouse address, then click the map to position
+        the marker precisely. You can also drag the marker.
+      </p>
+
+      <div class="input-group mb-2">
+        <input id="wl-search" type="search" class="form-control"
+               placeholder="Enter warehouse address"
+               aria-label="Warehouse address">
+        <button id="wl-find" type="button"
+                class="btn btn-outline-primary">Find address</button>
+      </div>
+      <div id="wl-search-status" class="muted mb-2"
+           role="status" aria-live="polite"></div>
+
+      <div id="wl-map" role="region"
+           aria-label="Interactive warehouse location map"></div>
+      <div class="muted mt-2">
+        Map data © OpenStreetMap contributors.
+        Address lookup uses OpenStreetMap Nominatim.
+      </div>
+      <div id="wl-map-status" class="muted mt-2"
+           role="status" aria-live="polite">
+        Loading map...
+      </div>
+    </div>
+  </div>
+
+  <form id="wl-form" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="policy_revision"
+           value="{{ policy_revision }}">
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <div class="step mb-2">1. Confirm location</div>
+        <div id="wl-location-confirmation"
+             class="alert alert-info mb-3">
+          Select the warehouse on the map.
+        </div>
+
+        <button type="button" id="wl-advanced-toggle"
+                class="btn btn-outline-secondary btn-sm mb-3"
+                aria-expanded="false"
+                aria-controls="wl-advanced">
+          Advanced: Show coordinates
+        </button>
+
+        <div id="wl-advanced" hidden>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="latitude">Latitude</label>
+            <input class="form-control coords" id="latitude"
+                   name="latitude" type="number" step="any"
+                   min="-90" max="90"
+                   value="{{ policy.latitude if policy.latitude is not none else '' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="longitude">Longitude</label>
+            <input class="form-control coords" id="longitude"
+                   name="longitude" type="number" step="any"
+                   min="-180" max="180"
+                   value="{{ policy.longitude if policy.longitude is not none else '' }}">
+          </div>
+        </div>
+        <p class="muted mt-2 mb-0">
+          Coordinates update automatically when you select a point on the map.
+          Manual entry is also available.
+        </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <div class="step mb-3">2. Set allowed distance</div>
+        <div class="d-flex justify-content-between">
+          <label for="wl-radius" class="form-label">Warehouse radius</label>
+          <strong><span id="wl-radius-value">{{ policy.radius_m }}</span> m</strong>
+        </div>
+        <input id="wl-radius" type="range" class="form-range"
+               min="25" max="300" step="5"
+               value="{{ policy.radius_m if policy.radius_m <= 300 else 300 }}">
+        <input id="radius_m" name="radius_m" type="number"
+               class="form-control mt-2" min="25" max="1000"
+               value="{{ policy.radius_m }}" required>
+        <div class="muted mt-2">
+          Suggested starting value: 100 meters.
+          GPS uncertainty is included in the distance check.
+        </div>
+
+        <div class="mt-3">
+          <button id="wl-test" type="button"
+                  class="btn btn-outline-primary">
+            Test Selected Location
+          </button>
+          <div id="wl-test-result" class="muted mt-2"
+               role="status" aria-live="polite"></div>
+        </div>
+
+        <hr>
+
+        <label for="accuracy_max_m" class="form-label">
+          Maximum GPS uncertainty
+        </label>
+        <select id="accuracy_max_m" name="accuracy_max_m"
+                class="form-select">
+          {% for v, title in [
+            (15, '15 m — strict'),
+            (25, '25 m — precise'),
+            (35, '35 m — recommended'),
+            (50, '50 m — flexible'),
+            (75, '75 m — less precise'),
+            (100, '100 m — maximum')
+          ] %}
+            <option value="{{ v }}"
+              {% if policy.accuracy_max_m == v %}selected{% endif %}>
+              {{ title }}
+            </option>
+          {% endfor %}
+        </select>
+        <div class="muted mt-2">
+          Lower values require a more accurate GPS fix.
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <div class="step mb-3">3. Save work location</div>
+
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox"
+                 id="enabled" name="enabled"
+                 {% if policy.enabled %}checked{% endif %}>
+          <label class="form-check-label fw-semibold" for="enabled">
+            Enable warehouse geofence
+          </label>
+        </div>
+
+        <div class="status mb-3">
+          When enabled, mobile Clock In and Clock Out must pass the
+          warehouse location check. Mobile attendance integration
+          must also be activated separately.
+        </div>
+
+        <button type="submit" class="btn btn-primary px-4">
+          Save Work Location
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const lat = document.getElementById("latitude");
+  const lon = document.getElementById("longitude");
+  const radius = document.getElementById("radius_m");
+  const slider = document.getElementById("wl-radius");
+  const radiusValue = document.getElementById("wl-radius-value");
+  const status = document.getElementById("wl-map-status");
+  const searchStatus = document.getElementById("wl-search-status");
+  const form = document.getElementById("wl-form");
+  let map = null, marker = null, circle = null;
+  let searching = false;
+
+  function coordinates() {
+    if (lat.value.trim() === "" || lon.value.trim() === "") return null;
+    const a = Number(lat.value), b = Number(lon.value);
+    if (!Number.isFinite(a) || !Number.isFinite(b) ||
+        a < -90 || a > 90 || b < -180 || b > 180) return null;
+    return [a, b];
+  }
+
+  function setPoint(a, b, moveMap) {
+    lat.value = a.toFixed(7);
+    lon.value = b.toFixed(7);
+    updateMap(moveMap);
+  }
+
+  function updateMap(moveMap) {
+    if (!map || !window.L) return;
+    const point = coordinates();
+    if (!point) {
+      if (marker) { map.removeLayer(marker); marker = null; }
+      if (circle) { map.removeLayer(circle); circle = null; }
+      return;
+    }
+    if (!marker) {
+      marker = L.marker(point, {draggable:true}).addTo(map);
+      marker.on("dragend", function () {
+        const p = marker.getLatLng();
+        setPoint(p.lat, p.lng, false);
+      });
+    } else marker.setLatLng(point);
+
+    const r = Number(radius.value);
+    if (circle) map.removeLayer(circle);
+    if (Number.isFinite(r) && r >= 25 && r <= 1000) {
+      circle = L.circle(point, {
+        radius:r, color:"#2563eb", fillOpacity:0.10
+      }).addTo(map);
+    }
+    if (moveMap) map.setView(point, Math.max(map.getZoom(), 16));
+  }
+
+  // WCCR_V37_STEP333S7F
+  const advancedButton = document.getElementById("wl-advanced-toggle");
+  const advanced = document.getElementById("wl-advanced");
+  const locationConfirmation =
+    document.getElementById("wl-location-confirmation");
+
+  advancedButton.addEventListener("click", function () {
+    advanced.hidden = !advanced.hidden;
+    advancedButton.setAttribute("aria-expanded", String(!advanced.hidden));
+    advancedButton.textContent = advanced.hidden
+      ? "Advanced: Show coordinates"
+      : "Advanced: Hide coordinates";
+  });
+
+  function updateLocationConfirmation() {
+    const point = coordinates();
+    locationConfirmation.className = point
+      ? "alert alert-success mb-3"
+      : "alert alert-warning mb-3";
+    locationConfirmation.textContent = point
+      ? "Warehouse location selected. Confirm the marker is on the correct building."
+      : "Warehouse location not selected. Choose a point on the map.";
+  }
+
+  document.getElementById("wl-test").addEventListener("click", function () {
+    const result = document.getElementById("wl-test-result");
+    const point = coordinates();
+    const r = Number(radius.value);
+    const accuracy = Number(
+      document.getElementById("accuracy_max_m").value
+    );
+
+    if (!point) {
+      result.textContent = "Select a valid warehouse location first.";
+      return;
+    }
+    if (!Number.isInteger(r) || r < 25 || r > 1000 ||
+        !Number.isInteger(accuracy) || accuracy < 1 || accuracy > 100) {
+      result.textContent = "Check radius and GPS uncertainty settings.";
+      return;
+    }
+    result.textContent =
+      "Settings valid. Warehouse radius: " + r +
+      " m. Maximum GPS uncertainty: " + accuracy +
+      " m. Real device GPS is not tested here.";
+  });
+
+  lat.addEventListener("input", updateLocationConfirmation);
+  lon.addEventListener("input", updateLocationConfirmation);
+  updateLocationConfirmation();
+  function updateRadius() {
+    radiusValue.textContent = radius.value;
+    const r = Number(radius.value);
+    if (r >= 25 && r <= 300) slider.value = String(r);
+    updateMap(false);
+  }
+
+  slider.addEventListener("input", function () {
+    radius.value = slider.value;
+    updateRadius();
+  });
+  radius.addEventListener("input", updateRadius);
+  lat.addEventListener("change", function () { updateMap(true); });
+  lon.addEventListener("change", function () { updateMap(true); });
+
+  form.addEventListener("submit", function (event) {
+    if (document.getElementById("enabled").checked && !coordinates()) {
+      event.preventDefault();
+      alert("Select the warehouse location before enabling the geofence.");
+      return;
+    }
+    if (document.getElementById("enabled").checked) {
+      if (!confirm("Enable this location for employee Clock In and Clock Out?")) {
+        event.preventDefault();
+      }
+    }
+  });
+
+  document.getElementById("wl-find").addEventListener("click", async function () {
+    const query = document.getElementById("wl-search").value.trim();
+    if (query.length < 3 || searching) return;
+    searching = true;
+    searchStatus.textContent = "Searching...";
+    try {
+      const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" +
+                  encodeURIComponent(query);
+      const response = await fetch(url, {
+        headers: {"Accept":"application/json"}
+      });
+      if (!response.ok) throw new Error("Address lookup unavailable");
+      const data = await response.json();
+      if (!Array.isArray(data) || !data.length) {
+        searchStatus.textContent = "Address not found. Try a more complete address.";
+        return;
+      }
+      setPoint(Number(data[0].lat), Number(data[0].lon), true);
+      searchStatus.textContent = "Address found. Adjust the marker if needed.";
+    } catch (error) {
+      searchStatus.textContent =
+        "Search unavailable. Click the map or enter coordinates manually.";
+    } finally {
+      searching = false;
+    }
+  });
+
+  document.getElementById("wl-search").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      document.getElementById("wl-find").click();
+    }
+  });
+
+  function initializeMap() {
+    if (!window.L) {
+      status.textContent =
+        "Map unavailable. Coordinates can still be entered manually.";
+      return;
+    }
+    const initial = coordinates();
+    map = L.map("wl-map").setView(initial || [37.0902,-95.7129],
+                                    initial ? 16 : 4);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom:19,
+      attribution:"© OpenStreetMap contributors"
+    }).addTo(map);
+    map.on("click", function (e) {
+      setPoint(e.latlng.lat, e.latlng.lng, false);
+    });
+    updateMap(false);
+    status.textContent = initial
+      ? "Drag the marker or click to adjust the location."
+      : "Search for an address or click the map to select the warehouse.";
+    setTimeout(function () { map.invalidateSize(); }, 100);
+  }
+
+  const css = document.createElement("link");
+  css.rel = "stylesheet";
+  css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+  document.head.appendChild(css);
+
+  const script = document.createElement("script");
+  script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+  script.onload = initializeMap;
+  script.onerror = function () {
+    status.textContent =
+      "Map library could not load. Manual coordinates remain available.";
+  };
+  document.head.appendChild(script);
+  updateRadius();
+})();
+</script>
+{% endblock %}
