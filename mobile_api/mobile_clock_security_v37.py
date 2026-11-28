@@ -51,12 +51,13 @@ def canonical_clock_message(
     if method != "POST":
         raise ValueError("POST required")
 
-    if path not in ((
+    if path not in (((
         "/api/mobile/v2/clock/in",
         "/api/mobile/v2/clock/out",
         "/api/mobile/v2/attestation/challenge",
         "/api/mobile/v2/attestation/register",
-    ) + ('/api/mobile/v2/attestation/status',)):
+        "/api/mobile/v2/attestation/orphan-check",
+    ) + ('/api/mobile/v2/attestation/status',) + ('/api/mobile/v2/corrections/list', '/api/mobile/v2/corrections/create'))):
         raise ValueError("Invalid clock path")
 
     if type(user_id) is not int or user_id <= 0:

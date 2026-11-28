@@ -243,21 +243,20 @@
           </div>
           <div class="col-md-6">
             <label class="form-label">Role</label>
-            {% if change_role_allowed %}
-            <select class="form-select" name="role">
-              {% for value, caption in role_options %}
-              <option value="{{ value }}"
-                {% if user.role|lower == value %}selected{% endif %}>
-                {{ caption }}
-              </option>
-              {% endfor %}
-            </select>
-            {% else %}
-            <input class="form-control"
-                   value="{{ user.role|title }}" disabled>
-            <input type="hidden" name="role"
-                   value="{{ user.role|lower }}">
-            {% endif %}
+            {# WCCR_EDIT_USER_ROLE_READ_ONLY_V1 #}
+<input class="form-control"
+       value="{{ user.role|title }}" disabled>
+
+<input type="hidden"
+       name="role"
+       value="{{ user.role|lower }}">
+
+<div class="form-text">
+  Change employee roles in
+  <a href="{{ url_for('inventory.users') }}">
+    Manage Users
+  </a>.
+</div>
           </div>
         </div>
       </div>

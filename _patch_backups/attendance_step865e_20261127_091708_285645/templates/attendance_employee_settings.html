@@ -1,0 +1,351 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-3">
+  <h3 class="mb-2">Attendance &amp; Payroll</h3>
+
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-sm btn-outline-secondary"
+       href="{{ url_for('inventory.attendance_payroll_dashboard') }}">
+      Back to Attendance &amp; Payroll
+    </a>
+    <span class="btn btn-sm btn-primary">Employee Settings</span>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5>Employee Settings</h5>
+      <p class="small text-muted">
+        Manage attendance settings independently of payroll rates.
+        Auto Lunch changes do not modify historical shifts.
+      </p>
+
+      <input id="employeeSettingsSearch"
+             class="form-control form-control-sm mb-3"
+             placeholder="Search employee..."
+             style="max-width:320px">
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Employee</th>
+              <th>Role</th>
+              <th>Time Tracking</th>
+              <th>Clock Mode</th>
+              <th>Auto Lunch</th>
+            </tr>
+          </thead>
+          <tbody id="employeeSettingsRows">
+          {% for u in employees %}
+          {% set r = (u.role or '')|lower %}
+          {% if r != 'technician' %}
+          <tr>
+            <td class="fw-semibold">{{ u.username }}</td>
+            <td>{{ r|title }}</td>
+
+            <td>
+              <form method="post"
+                    action="{{ url_for('inventory.employee_time_tracking_setting', user_id=u.id) }}">
+                <input type="hidden" name="employee_time_csrf"
+                       value="{{ employee_time_csrf(u.id) }}">
+                <input type="hidden" name="return_to"
+                       value="employee-settings">
+                <input type="hidden" name="enabled"
+                       value="{{ '0' if u.employee_time_tracking_enabled else '1' }}">
+                <button class="btn btn-sm {{ 'btn-success' if u.employee_time_tracking_enabled else 'btn-outline-secondary' }}"
+                        style="min-width:65px"
+                        onclick="return confirm('Change Time Tracking?');">
+                  {{ 'ON' if u.employee_time_tracking_enabled else 'OFF' }}
+                </button>
+              </form>
+            </td>
+
+            <td>
+              <form method="post"
+                    action="{{ url_for('inventory.employee_time_mode_setting', user_id=u.id) }}">
+                <input type="hidden" name="employee_time_csrf"
+                       value="{{ employee_time_csrf(u.id) }}">
+                <input type="hidden" name="return_to"
+                       value="employee-settings">
+                <select name="mode"
+                        aria-label="Clock Mode"
+                        class="form-select form-select-sm"
+                        style="max-width:150px"
+                        onchange="this.form.requestSubmit()">
+                  <option value="automatic"
+                    {% if u.employee_time_tracking_mode == 'automatic' %}selected{% endif %}>
+                    Automatic
+                  </option>
+                  <option value="manual"
+                    {% if u.employee_time_tracking_mode == 'manual' %}selected{% endif %}>
+                    Manual
+                  </option>
+                </select>
+              </form>
+            </td>
+
+            <td>
+              <form method="post"
+                    action="{{ url_for('inventory.attendance_auto_lunch_setting_v1', user_id=u.id) }}">
+                <input type="hidden" name="employee_time_csrf"
+                       value="{{ employee_time_csrf(u.id) }}">
+                <input type="hidden" name="enabled"
+                       value="{{ '0' if u.employee_auto_lunch_enabled else '1' }}">
+                <button class="btn btn-sm {{ 'btn-success' if u.employee_auto_lunch_enabled else 'btn-outline-secondary' }}"
+                        style="min-width:65px"
+                        onclick="return confirm('Change Auto Lunch?');">
+                  {{ 'ON' if u.employee_auto_lunch_enabled else 'OFF' }}
+                </button>
+              </form>
+
+              {% if retro_lunch_ui_enabled|default(false)
+                    and retro_lunch_can_edit|default(false) %}
+              <button type="button"
+                      class="btn btn-sm btn-outline-primary mt-1"
+                      data-retro-lunch="1"
+                      data-employee-name="{{ u.username }}"
+                      data-action="{{ url_for('inventory.attendance_retro_lunch_apply_v1', user_id=u.id) }}"
+                      data-csrf="{{ employee_time_csrf(u.id) }}">
+                Recalculate Lunch
+              </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+    const input = document.getElementById('employeeSettingsSearch');
+    const rows = document.querySelectorAll('#employeeSettingsRows tr');
+
+    input.addEventListener('input', function () {
+        const query = input.value.trim().toLowerCase();
+        rows.forEach(function (row) {
+            row.hidden = !row.textContent.toLowerCase().includes(query);
+        });
+    });
+})();
+</script>
+
+<!-- WCCR_RETRO_LUNCH_UI_V1 -->
+
+{% if retro_lunch_ui_enabled|default(false)
+      and retro_lunch_can_edit|default(false) %}
+
+<dialog id="retroLunchDialog"
+        aria-labelledby="retroLunchTitle"
+        style="border:0;border-radius:12px;
+               padding:0;width:440px;
+               max-width:calc(100% - 24px);
+               box-shadow:0 12px 48px #0004;">
+
+  <form id="retroLunchForm" method="post">
+
+    <div class="p-3 border-bottom">
+      <h5 id="retroLunchTitle" class="mb-0">
+        Recalculate Lunch
+      </h5>
+    </div>
+
+    <div class="p-3">
+
+      <div class="mb-3">
+        <span class="text-muted">Employee:</span>
+        <strong id="retroLunchEmployee"></strong>
+      </div>
+
+      <input type="hidden"
+             id="retroLunchCsrf"
+             name="employee_time_csrf">
+
+      <div class="row g-3">
+
+        <div class="col-6">
+          <label for="retroLunchFrom"
+                 class="form-label">From</label>
+
+          <input type="date"
+                 id="retroLunchFrom"
+                 name="first"
+                 class="form-control"
+                 required>
+        </div>
+
+        <div class="col-6">
+          <label for="retroLunchTo"
+                 class="form-label">To</label>
+
+          <input type="date"
+                 id="retroLunchTo"
+                 name="last"
+                 class="form-control"
+                 required>
+        </div>
+
+      </div>
+
+      <div class="small text-muted mt-3">
+        Completed days only. Auto Lunch estimate.
+      </div>
+
+      <div id="retroLunchError"
+           class="text-danger small mt-2"
+           role="alert"
+           hidden></div>
+
+    </div>
+
+    <div class="p-3 border-top d-flex
+                justify-content-end gap-2">
+
+      <button type="button"
+              id="retroLunchCancel"
+              class="btn btn-outline-secondary">
+        Cancel
+      </button>
+
+      <button type="submit"
+              id="retroLunchApply"
+              class="btn btn-primary">
+        Apply
+      </button>
+
+    </div>
+
+  </form>
+
+</dialog>
+
+<style>
+#retroLunchDialog::backdrop {
+    background: rgba(0,0,0,.45);
+}
+</style>
+
+<script>
+(function () {
+    const dialog = document.getElementById(
+        'retroLunchDialog'
+    );
+
+    const form = document.getElementById(
+        'retroLunchForm'
+    );
+
+    const first = document.getElementById(
+        'retroLunchFrom'
+    );
+
+    const last = document.getElementById(
+        'retroLunchTo'
+    );
+
+    const error = document.getElementById(
+        'retroLunchError'
+    );
+
+    const apply = document.getElementById(
+        'retroLunchApply'
+    );
+
+    const today = {{ retro_lunch_today|tojson }};
+
+    first.max = today;
+    last.max = today;
+
+    function resetError() {
+        error.hidden = true;
+        error.textContent = '';
+    }
+
+    document.querySelectorAll(
+        '[data-retro-lunch="1"]'
+    ).forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            form.reset();
+            resetError();
+
+            apply.disabled = false;
+            apply.textContent = 'Apply';
+
+            form.action = button.dataset.action;
+
+            document.getElementById(
+                'retroLunchEmployee'
+            ).textContent = button.dataset.employeeName;
+
+            document.getElementById(
+                'retroLunchCsrf'
+            ).value = button.dataset.csrf;
+
+            last.value = today;
+
+            dialog.showModal();
+            first.focus();
+        });
+    });
+
+    document.getElementById(
+        'retroLunchCancel'
+    ).addEventListener('click', function () {
+        dialog.close();
+    });
+
+    form.addEventListener('submit', function (event) {
+
+        resetError();
+
+        let message = '';
+
+        if (!first.value || !last.value) {
+            message = 'Select both dates.';
+        } else if (first.value > last.value) {
+            message = 'Invalid date range.';
+        } else if (last.value > today) {
+            message = 'Future dates are not allowed.';
+        } else {
+            const start = Date.parse(
+                first.value + 'T00:00:00Z'
+            );
+
+            const end = Date.parse(
+                last.value + 'T00:00:00Z'
+            );
+
+            if ((end - start) / 86400000 > 92) {
+                message = 'Select up to 93 days.';
+            }
+        }
+
+        if (message) {
+            event.preventDefault();
+            error.textContent = message;
+            error.hidden = false;
+            return;
+        }
+
+        if (apply.disabled) {
+            event.preventDefault();
+            return;
+        }
+
+        apply.disabled = true;
+        apply.textContent = 'Processing...';
+    });
+
+})();
+</script>
+
+{% endif %}
+
+{% endblock %}

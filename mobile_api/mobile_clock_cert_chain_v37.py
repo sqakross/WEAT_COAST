@@ -71,6 +71,28 @@ def _verify_signature(cert, issuer):
         ) from exc
 
 
+# WCCR_V43712_STEP710_GOOGLE_SPKI
+def _trusted_root_matches_v43712(
+    root_hash, root_spki_hash, trusted_root_sha256
+):
+    # Preserve exact certificate fingerprint trust.
+    if root_hash in trusted_root_sha256:
+        return True
+
+    # SPKI fallback is restricted to independently pinned Google roots.
+    # A supplied certificate cannot introduce a new trusted public key.
+    google_pins = {
+        "cedb1cb6dc896ae5ec797348bce9286753c2b38ee71ce0fbe34a9a1248800dfc": "feb2ea7551ee316ed4bb443c8293b884dbfdea40b603ee3e4f4a897e4580fbae",
+        "6d9db4ce6c5c0b293166d08986e05774a8776ceb525d9e4329520de12ba4bcc0": "3ee44512a1af2beb39c889490c60ea3f82e43f5d5a5532f5ab9419f676cd07ec",
+    }
+
+    return any(
+        cert_pin in trusted_root_sha256
+        and root_spki_hash == spki_pin
+        for cert_pin, spki_pin in google_pins.items()
+    )
+
+
 def verify_chain(certificates, trusted_root_sha256, now=None):
     """Validate ordered leaf-to-root chain.
 
@@ -239,7 +261,62 @@ def verify_chain(certificates, trusted_root_sha256, now=None):
     )
     root_hash = hashlib.sha256(root_der).hexdigest()
 
-    if root_hash not in trusted_root_sha256:
+    root_spki_hash_v43712 = hashlib.sha256(
+        root.public_key().public_bytes(
+            serialization.Encoding.DER,
+            serialization.PublicFormat.SubjectPublicKeyInfo,
+        )
+    ).hexdigest()
+
+    if not _trusted_root_matches_v43712(
+        root_hash,
+        root_spki_hash_v43712,
+        trusted_root_sha256,
+    ):
+        # WCCR_V43712_STEP78_ROOT_DIAGNOSTIC
+        try:
+            from pathlib import Path as _Path
+
+            _spki = root.public_key().public_bytes(
+                serialization.Encoding.DER,
+                serialization.PublicFormat.SubjectPublicKeyInfo,
+            )
+
+            _report = (
+                _Path(__file__).resolve().parent.parent
+                / "WCCR_ATTESTATION_ROOT_V43712.txt"
+            )
+
+            _lines = [
+                "=" * 76,
+                "UTC: " + datetime.now(timezone.utc).isoformat(),
+                "RESULT: ROOT_REJECTED",
+                "ROOT_CERT_SHA256: " + root_hash,
+                "ROOT_SPKI_SHA256: " + hashlib.sha256(_spki).hexdigest(),
+                "ROOT_KEY_TYPE: " + type(root.public_key()).__name__,
+                "ROOT_SIGNATURE_OID: " + root.signature_algorithm_oid.dotted_string,
+                "CERTIFICATE_COUNT: " + str(len(certificates)),
+                "TRUSTED_ROOTS: " + ",".join(sorted(trusted_root_sha256)),
+            ]
+
+            for _index, _cert in enumerate(certificates):
+                _der = _cert.public_bytes(serialization.Encoding.DER)
+                _lines.append(
+                    "CERT_" + str(_index)
+                    + "_SHA256: " + hashlib.sha256(_der).hexdigest()
+                )
+                _lines.append(
+                    "CERT_" + str(_index)
+                    + "_SIGNATURE_OID: "
+                    + _cert.signature_algorithm_oid.dotted_string
+                )
+
+            with _report.open("a", encoding="utf-8") as _file:
+                _file.write(chr(10).join(_lines) + chr(10))
+
+        except Exception:
+            pass
+
         raise ClockCertificateChainError(
             "Untrusted certificate root"
         )

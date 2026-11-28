@@ -79,7 +79,80 @@
   {% endif %}
 
   {% if section in ["overview", "attendance"] %}
-  <h5>Currently Working</h5>
+  <div class="d-flex align-items-center
+              justify-content-between mb-3">
+    <h5 class="mb-0">Currently Working</h5>
+
+    {% if admin_attendance_ui.clock_in %}
+    <button type="button"
+            class="btn btn-success btn-sm"
+            onclick="document.getElementById(
+                'wccr-admin-clock-in'
+            ).showModal()">
+      + Clock In
+    </button>
+    {% endif %}
+  </div>
+
+  {% if admin_attendance_ui.clock_in %}
+  <dialog id="wccr-admin-clock-in"
+          class="border rounded shadow p-4"
+          style="width:420px;max-width:94vw">
+
+    <form method="post"
+          action="{{ url_for(
+              'inventory.attendance_admin_clock_in_v1'
+          ) }}"
+          onsubmit="return wccrAdminAttendanceSubmit(this)">
+
+      <h5 class="mb-3">Clock In</h5>
+
+      <input type="hidden"
+             name="employee_time_csrf">
+
+      <label class="form-label">Employee</label>
+
+      <select name="employee_id"
+              class="form-select mb-3"
+              required
+              onchange="wccrAdminAttendanceEmployee(this)">
+        <option value="">Select employee</option>
+        {% for employee in admin_attendance_ui.clock_in_employees %}
+        <option value="{{ employee.id }}"
+                data-csrf="{{ employee.csrf }}">
+          {{ employee.name }}
+        </option>
+        {% endfor %}
+      </select>
+
+      <label class="form-label">Reason</label>
+
+      <textarea name="reason"
+                class="form-control mb-3"
+                rows="2"
+                minlength="4"
+                maxlength="1000"
+                required></textarea>
+
+      <p class="small text-muted">
+        Starts the shift using the current server time.
+      </p>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button"
+                class="btn btn-outline-secondary"
+                onclick="this.closest('dialog').close()">
+          Cancel
+        </button>
+
+        <button type="submit"
+                class="btn btn-success">
+          Clock In
+        </button>
+      </div>
+    </form>
+  </dialog>
+  {% endif %}
   <div class="table-responsive mb-4">
     <table class="table table-sm table-striped">
       <thead>
@@ -106,7 +179,79 @@
             <span class="badge bg-primary">Open Shift</span>
           {% else %}
             <span class="badge bg-secondary">{{ row.status }}</span>
-          {% endif %}</td>
+          {% endif %}
+
+          {% if admin_attendance_ui.clock_out
+                and row.open
+                and row.shift_id in
+                    admin_attendance_ui.clock_out_tokens %}
+
+          <button type="button"
+                  class="btn btn-outline-danger btn-sm ms-2"
+                  onclick="document.getElementById(
+                      'wccr-clock-out-{{ row.shift_id }}'
+                  ).showModal()">
+            Clock Out
+          </button>
+
+          <dialog id="wccr-clock-out-{{ row.shift_id }}"
+                  class="border rounded shadow p-4"
+                  style="width:420px;max-width:94vw">
+
+            <form method="post"
+                  action="{{ url_for(
+                      'inventory.attendance_admin_clock_out_v1'
+                  ) }}"
+                  onsubmit="return wccrAdminAttendanceSubmit(this)">
+
+              <h5>Clock Out</h5>
+              <p>{{ row.employee_name }}</p>
+
+              <input type="hidden"
+                     name="employee_id"
+                     value="{{ row.user_id }}">
+
+              <input type="hidden"
+                     name="expected_shift_id"
+                     value="{{ row.shift_id }}">
+
+              <input type="hidden"
+                     name="employee_time_csrf"
+                     value="{{ admin_attendance_ui.clock_out_tokens[row.shift_id] }}">
+
+              {% if row.active_pause %}
+              <p class="alert alert-warning">
+                An unfinished break or lunch will
+                require review.
+              </p>
+              {% endif %}
+
+              <label class="form-label">Reason</label>
+
+              <textarea name="reason"
+                        class="form-control mb-3"
+                        rows="2"
+                        minlength="4"
+                        maxlength="1000"
+                        required></textarea>
+
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        onclick="this.closest('dialog').close()">
+                  Cancel
+                </button>
+
+                <button type="submit"
+                        class="btn btn-danger">
+                  Clock Out
+                </button>
+              </div>
+            </form>
+          </dialog>
+          {% endif %}
+
+</td>
         </tr>
         {% else %}
         <tr><td colspan="5">No active shifts</td></tr>
@@ -172,7 +317,145 @@
 
 
   {# WCCR_ACCOUNTING_TIMESHEET_V61 #}
-  <h4>Employee Timesheet</h4>
+  {# WCCR_ADMIN_ATTENDANCE_UI_V1 #}
+  <div class="d-flex align-items-center
+              justify-content-between mb-3">
+    <h4 class="mb-0">Employee Timesheet</h4>
+
+    {% if admin_attendance_ui.add_shift %}
+    <button type="button"
+            class="btn btn-primary btn-sm"
+            onclick="document.getElementById(
+                'wccr-admin-add-shift'
+            ).showModal()">
+      + Add Shift
+    </button>
+    {% endif %}
+  </div>
+
+  {% if admin_attendance_ui.add_shift %}
+  <dialog id="wccr-admin-add-shift"
+          class="border rounded shadow p-4"
+          style="width:460px;max-width:94vw">
+
+    <form method="post"
+          action="{{ url_for(
+              'inventory.attendance_admin_add_shift_v1'
+          ) }}"
+          onsubmit="return wccrAdminAttendanceSubmit(this)">
+
+      <h5 class="mb-3">Add Shift</h5>
+
+      <input type="hidden"
+             name="employee_time_csrf">
+
+      <label class="form-label">Employee</label>
+
+      <select name="employee_id"
+              class="form-select mb-3"
+              required
+              onchange="wccrAdminAttendanceEmployee(this)">
+        <option value="">Select employee</option>
+        {% for employee in admin_attendance_ui.employees %}
+        <option value="{{ employee.id }}"
+                data-csrf="{{ employee.csrf }}"
+                data-auto-lunch="{{ 1 if employee.auto_lunch else 0 }}">
+          {{ employee.name }}
+        </option>
+        {% endfor %}
+      </select>
+
+      <label class="form-label">Work Date</label>
+      <input type="date"
+             name="work_date"
+             class="form-control mb-3"
+             max="{{ admin_attendance_ui.today }}"
+             value="{{ admin_attendance_ui.today }}"
+             required>
+
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <label class="form-label">Clock In</label>
+          <input type="time"
+                 name="clock_in"
+                 class="form-control"
+                 required>
+        </div>
+
+        <div class="col-6">
+          <label class="form-label">Clock Out</label>
+          <input type="time"
+                 name="clock_out"
+                 class="form-control"
+                 required>
+        </div>
+      </div>
+
+      <label class="form-label">Lunch</label>
+
+      <select name="lunch_mode"
+              class="form-select mb-2"
+              onchange="wccrAdminAttendanceLunch(this)">
+        <option value="policy">Auto Lunch</option>
+        <option value="manual">Manual Lunch</option>
+        <option value="none">No Lunch</option>
+      </select>
+
+      <div class="small text-muted mb-3"
+           data-auto-lunch-hint>
+        Select an employee to see Auto Lunch settings.
+      </div>
+
+      <div data-manual-lunch hidden>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label">Lunch Start</label>
+            <input type="time"
+                   name="lunch_start"
+                   class="form-control"
+                   disabled>
+          </div>
+
+          <div class="col-6">
+            <label class="form-label">Lunch End</label>
+            <input type="time"
+                   name="lunch_end"
+                   class="form-control"
+                   disabled>
+          </div>
+        </div>
+      </div>
+
+      <label class="form-label">Reason</label>
+
+      <textarea name="reason"
+                class="form-control mb-3"
+                rows="2"
+                minlength="4"
+                maxlength="1000"
+                required
+                placeholder="Employee forgot to clock in/out"></textarea>
+
+      <p class="small text-muted">
+        Pacific Time. Auto Lunch is an estimate,
+        not a recorded meal or payroll approval.
+      </p>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button"
+                class="btn btn-outline-secondary"
+                onclick="this.closest('dialog').close()">
+          Cancel
+        </button>
+
+        <button type="submit"
+                class="btn btn-primary">
+          Save Shift
+        </button>
+      </div>
+    </form>
+  </dialog>
+  {% endif %}
 
   {% if section == "timesheets" %}
   <form method="get" class="row g-2 mb-3 align-items-end">
@@ -193,23 +476,98 @@
     </div>
   
     
-    {# WCCR_PRINT_REPORT_V2 #}
+    {# WCCR_PRINT_REPORT_SERVER_V2 #}
+
+
     <div class="col-md-3">
-      <label class="form-label" for="wccr-report-employee">
-        Report for
+      <label class="form-label"
+             for="wccr-server-report-employee">
+        Employee
       </label>
-      <select id="wccr-report-employee"
+      <select id="wccr-server-report-employee"
               class="form-select">
         <option value="">All Employees</option>
+        {% set report_seen = namespace(ids=[]) %}
+        {% for row in attendance_data.daily_timesheets|sort(attribute="employee_name", case_sensitive=false) %}
+          {% if row.user_id not in report_seen.ids %}
+            {% set report_seen.ids =
+                report_seen.ids + [row.user_id] %}
+            <option value="{{ row.user_id }}">
+              {{ row.employee_name }} (ID {{ row.user_id }})
+            </option>
+          {% endif %}
+        {% endfor %}
       </select>
     </div>
+
     <div class="col-md-3">
       <button type="button"
               class="btn btn-outline-primary w-100"
-              onclick="wccrPrintAttendanceReport()">
+              onclick="wccrServerAttendanceReportV2(this)"
+              data-format="print"
+              data-url="{{ url_for(
+                'inventory.attendance_report_v2',
+                report_format='print'
+              ) }}">
         Print Report
       </button>
     </div>
+
+    <div class="col-md-3">
+      <button type="button"
+              class="btn btn-outline-success w-100"
+              onclick="wccrServerAttendanceReportV2(this)"
+              data-format="xlsx"
+              data-url="{{ url_for(
+                'inventory.attendance_report_v2',
+                report_format='xlsx'
+              ) }}">
+        Export Excel
+      </button>
+    </div>
+
+    <script>
+    window.wccrServerAttendanceReportV2 = function(button) {
+        const form = button.closest("form");
+
+        if (!form || !form.reportValidity()) {
+            return;
+        }
+
+        const from = form.querySelector('[name="from"]');
+        const to = form.querySelector('[name="to"]');
+
+        if (!from || !to || !from.value || !to.value) {
+            window.alert("Please select a report period.");
+            return;
+        }
+
+        const params = new URLSearchParams();
+
+        params.set("from", from.value);
+        params.set("to", to.value);
+
+        const employee = document.getElementById(
+            "wccr-server-report-employee"
+        ).value;
+
+        if (employee) {
+            params.set("employee_id", employee);
+        }
+
+        const url = button.dataset.url
+            + "?" + params.toString();
+
+        if (button.dataset.format === "print") {
+            window.open(url, "_blank", "noopener");
+        } else {
+            window.location.assign(url);
+        }
+    };
+    </script>
+
+
+
 </form>
   {% endif %}
 
@@ -229,9 +587,56 @@
           <th>Action</th>
         </tr>
       </thead>
-      <tbody>
-        {% for row in attendance_data.daily_timesheets %}
-        <tr>
+
+      {# WCCR_EMPLOYEE_GROUPING_V1 #}
+      {% set employee_groups =
+          attendance_data.daily_timesheets
+          |groupby("user_id") %}
+
+      {% set ordered_groups = namespace(items=[]) %}
+
+      {% for group in employee_groups %}
+        {% set ordered_groups.items =
+            ordered_groups.items + [{
+              "id": group.grouper,
+              "name": group.list[0].employee_name,
+              "rows": group.list
+            }] %}
+      {% endfor %}
+
+      {% for employee in ordered_groups.items
+          |sort(attribute="name", case_sensitive=false) %}
+
+      <tbody data-wccr-group="{{ employee.id }}">
+
+        <tr class="table-light wccr-employee-heading">
+          <td colspan="8" class="p-2">
+            <button type="button"
+                    class="btn btn-sm w-100 text-start
+                           d-flex align-items-center gap-2"
+                    data-wccr-group-toggle="{{ employee.id }}"
+                    aria-expanded="true">
+
+              <span data-wccr-group-arrow
+                    aria-hidden="true">&#9662;</span>
+
+              <strong class="fs-6">
+                {{ employee.name }}
+              </strong>
+
+              <span class="small text-muted ms-auto">
+                {{ employee.rows|length }}
+                {{ "day" if employee.rows|length == 1 else "days" }}
+              </span>
+            </button>
+          </td>
+        </tr>
+
+        {% for row in employee.rows
+            |sort(attribute="date", reverse=true) %}
+
+        <tr data-wccr-employee-id="{{ row.user_id }}"
+            class="wccr-employee-day">
           <td>{{ row.date }}</td>
           <td>{{ row.employee_name }}</td>
           <td>
@@ -242,7 +647,10 @@
             </div>
             {% endif %}
           </td>
-          {% for seconds in [row.worked, row.lunch, row.break] %}
+          {% set retro_display = row.get("_retro_display") %}
+          {% set shown_worked = retro_display.worked if retro_display else row.worked %}
+          {% set shown_lunch = retro_display.lunch if retro_display else row.lunch %}
+          {% for seconds in [shown_worked, shown_lunch, row.break] %}
           <td>
             {% if seconds is none %}
             <span class="text-warning">Review</span>
@@ -264,22 +672,28 @@
               In Progress
             </span>
             {% else %}
+            {% if retro_display and retro_display.status in ("applied", "already_included") %}
+            <span class="badge bg-info text-dark">Auto Lunch Estimate</span>
+            {% elif retro_display %}
+            <span class="badge bg-warning text-dark">Review Required</span>
+            {% else %}
             <span class="badge bg-secondary">Normal</span>
+            {% endif %}
             {% endif %}
           </td>
           <td>
             <button class="btn btn-outline-primary btn-sm"
                     type="button"
                     data-bs-toggle="collapse"
-                    data-bs-target="#review-{{ loop.index }}"
+                    data-bs-target="#review-{{ row.user_id }}-{{ row.date }}"
                     aria-expanded="false">
               View{% if row.needs_review %} / Fix{% endif %}
             </button>
           </td>
         </tr>
-        <tr>
+        <tr class="wccr-employee-detail">
           <td colspan="8" class="p-0">
-            <div class="collapse" id="review-{{ loop.index }}">
+            <div class="collapse" id="review-{{ row.user_id }}-{{ row.date }}">
               <div class="card card-body m-2">
                 <strong>
                   {{ row.employee_name }} &ndash; {{ row.date }}
@@ -446,6 +860,51 @@
 })();
 </script>
 
+
+                {# WCCR_RETRO_LUNCH_DAY_ACTION_V1 #}
+                {% set retro = retro_day_controls|default({}) %}
+                {% set control = retro.get((row.user_id, row.date|string)) %}
+                {% if control %}
+                <div class="mt-3 mb-2">
+                  {% if control.allocation %}
+                  <form method="post"
+                        action="{{ url_for('inventory.attendance_retro_lunch_undo_v1', user_id=row.user_id) }}"
+                        onsubmit="return confirm('Remove Auto Lunch estimate for this workday?');">
+                    <input type="hidden" name="employee_time_csrf"
+                           value="{{ control.csrf }}">
+                    <input type="hidden" name="work_date"
+                           value="{{ row.date }}">
+                    <input type="hidden" name="allocation_id"
+                           value="{{ control.allocation.id }}">
+                    <input type="hidden" name="reason"
+                           value="Administrative removal of daily Auto Lunch estimate">
+                    <button type="submit"
+                            class="btn btn-sm btn-outline-secondary">
+                      Undo Lunch
+                    </button>
+                  </form>
+                  {% else %}
+                  <form method="post"
+                        action="{{ url_for('inventory.attendance_retro_lunch_apply_v1', user_id=row.user_id) }}"
+                        onsubmit="return confirm('Apply estimated lunch for this entire workday? Confirm that the meal breaks were actually taken.');">
+                    <input type="hidden" name="employee_time_csrf"
+                           value="{{ control.csrf }}">
+                    <input type="hidden" name="first"
+                           value="{{ row.date }}">
+                    <input type="hidden" name="last"
+                           value="{{ row.date }}">
+                    <button type="submit"
+                            class="btn btn-sm btn-outline-primary">
+                      Recalculate Lunch
+                    </button>
+                  </form>
+                  {% endif %}
+                  <div class="small text-muted mt-1">
+                    Applies to all shifts on this workday.
+                  </div>
+                </div>
+                {% endif %}
+
                 <div class="text-muted small">
                   Select Edit to correct an individual shift.
                   Changes require a reason and remain subject
@@ -455,14 +914,21 @@
             </div>
           </td>
         </tr>
-        {% else %}
+
+        {% endfor %}
+      </tbody>
+
+      {% else %}
+      <tbody>
         <tr>
-          <td colspan="8" class="text-center text-muted py-4">
+          <td colspan="8"
+              class="text-center text-muted py-4">
             No attendance records for this period.
           </td>
         </tr>
-        {% endfor %}
       </tbody>
+      {% endfor %}
+
     </table>
   </div>
   {% endif %}
@@ -471,6 +937,181 @@
 {% endif %}
 {# WCCR_EDIT_SHIFT_V40 #}
 
+
+
+<script>
+/* WCCR_EMPLOYEE_GROUPING_V1 */
+(function () {
+    "use strict";
+
+    if (window.wccrEmployeeGroupingV1) return;
+
+    const collapsed = new Set();
+
+    function getSelect() {
+        return document.getElementById(
+            "wccr-server-report-employee"
+        );
+    }
+
+    function getTable() {
+        return document.getElementById(
+            "wccr-attendance-print-source"
+        );
+    }
+
+    function apply() {
+        const table = getTable();
+        const select = getSelect();
+
+        if (!table) return;
+
+        const selected = select ? select.value : "";
+
+        table.querySelectorAll(
+            "tbody[data-wccr-group]"
+        ).forEach(function(group) {
+            const id = group.dataset.wccrGroup;
+            const closed = collapsed.has(id);
+
+            group.hidden = Boolean(
+                selected && selected !== id
+            );
+
+            Array.from(group.children).forEach(
+                function(row) {
+                    if (
+                        row.classList.contains(
+                            "wccr-employee-day"
+                        ) ||
+                        row.classList.contains(
+                            "wccr-employee-detail"
+                        )
+                    ) {
+                        row.hidden = closed;
+                    }
+                }
+            );
+
+            const button = group.querySelector(
+                "[data-wccr-group-toggle]"
+            );
+
+            if (button) {
+                button.setAttribute(
+                    "aria-expanded",
+                    String(!closed)
+                );
+
+                const arrow = button.querySelector(
+                    "[data-wccr-group-arrow]"
+                );
+
+                if (arrow) {
+                    arrow.textContent = closed
+                        ? "\u25B8"
+                        : "\u25BE";
+                }
+            }
+        });
+    }
+
+    function capture() {
+        const select = getSelect();
+        return select ? select.value : "";
+    }
+
+    function restore(selected) {
+        const select = getSelect();
+
+        if (select) {
+            const exists = Array.from(
+                select.options
+            ).some(function(option) {
+                return option.value === selected;
+            });
+
+            select.value = exists ? selected : "";
+        }
+
+        apply();
+    }
+
+    document.addEventListener(
+        "change",
+        function(event) {
+            if (
+                event.target.id ===
+                "wccr-server-report-employee"
+            ) {
+                apply();
+            }
+        }
+    );
+
+    document.addEventListener(
+        "click",
+        function(event) {
+            const button = event.target.closest(
+                "[data-wccr-group-toggle]"
+            );
+
+            if (!button) return;
+
+            const id = button.dataset.wccrGroupToggle;
+
+            if (collapsed.has(id)) {
+                collapsed.delete(id);
+            } else {
+                collapsed.add(id);
+            }
+
+            apply();
+        }
+    );
+
+    window.wccrEmployeeGroupingV1 = {
+        capture: capture,
+        restore: restore,
+        apply: apply
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            apply,
+            {once: true}
+        );
+    } else {
+        apply();
+    }
+})();
+</script>
+
+
+<style>
+#wccr-attendance-print-source tbody[hidden],
+#wccr-attendance-print-source tr[hidden] {
+    display: none !important;
+}
+
+#wccr-attendance-print-source
+.wccr-employee-heading > td {
+    background: #e8eef5;
+    border-top: 2px solid #aab9ca;
+    border-bottom: 1px solid #c5d0dc;
+}
+
+#wccr-attendance-print-source
+.wccr-employee-heading button {
+    color: #24364b;
+}
+
+#wccr-attendance-print-source
+.wccr-employee-day > td:first-child {
+    padding-left: 16px;
+}
+</style>
 
 {# WCCR_ATTENDANCE_LIVE_REFRESH_V65 #}
 <script>
@@ -481,6 +1122,15 @@
   let refreshing = false;
 
   async function refreshAttendance() {
+
+    // WCCR_ADMIN_ATTENDANCE_UI_V1
+    if (document.querySelector(
+        'dialog[open], ' +
+        'form[data-submitting="1"]'
+    )) {
+        return;
+    }
+
     if (refreshing || document.hidden) return;
 
     refreshing = true;
@@ -501,6 +1151,14 @@
       if (!response.ok || response.redirected) return;
 
       const html = await response.text();
+      // WCCR_ADMIN_REFRESH_INFLIGHT_V1
+      if (document.querySelector(
+          'dialog[open], ' +
+          'form[data-submitting="1"]'
+      )) {
+          return;
+      }
+
       const parsed = new DOMParser().parseFromString(
         html, "text/html"
       );
@@ -523,6 +1181,12 @@
           document.querySelectorAll(".collapse.show[id]")
         ).map(el => el.id)
       );
+
+      // WCCR_EMPLOYEE_GROUPING_REFRESH_V1
+      const employeeSelection =
+        window.wccrEmployeeGroupingV1
+          ? window.wccrEmployeeGroupingV1.capture()
+          : "";
 
       const scrollX = window.scrollX;
       const scrollY = window.scrollY;
@@ -571,6 +1235,12 @@
           el.textContent = formatter.format(date);
         }
       });
+
+      if (window.wccrEmployeeGroupingV1) {
+        window.wccrEmployeeGroupingV1.restore(
+          employeeSelection
+        );
+      }
 
       window.scrollTo(scrollX, scrollY);
 
@@ -1237,3 +1907,96 @@ window.wccrPrintAttendanceReport = function () {
 })();
 </script>
 {% endif %}
+
+
+<script>
+function wccrAdminAttendanceEmployee(select) {
+    const form = select.form;
+    const option = select.options[select.selectedIndex];
+
+    form.elements.employee_time_csrf.value =
+        option ? (option.dataset.csrf || "") : "";
+
+    const hint = form.querySelector(
+        "[data-auto-lunch-hint]"
+    );
+
+    if (hint) {
+        hint.textContent = !select.value
+            ? "Select an employee."
+            : option.dataset.autoLunch === "1"
+                ? "Employee Auto Lunch is enabled."
+                : "Employee Auto Lunch is disabled.";
+    }
+}
+
+function wccrAdminAttendanceLunch(select) {
+    const form = select.form;
+    const manual = select.value === "manual";
+    const block = form.querySelector(
+        "[data-manual-lunch]"
+    );
+
+    block.hidden = !manual;
+
+    for (const name of ["lunch_start", "lunch_end"]) {
+        form.elements[name].disabled = !manual;
+        form.elements[name].required = manual;
+    }
+}
+
+function wccrAdminAttendanceSubmit(form) {
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return false;
+    }
+
+    if (!form.elements.employee_time_csrf.value) {
+        alert("Select an employee or refresh the page.");
+        return false;
+    }
+
+    if (form.dataset.submitting === "1") {
+        return false;
+    }
+
+    if (form.elements.work_date) {
+        const start = form.elements.clock_in.value;
+        const end = form.elements.clock_out.value;
+
+        if (end <= start) {
+            alert("Clock Out must be later than Clock In.");
+            return false;
+        }
+
+        if (form.elements.lunch_mode.value === "manual") {
+            const lunchStart =
+                form.elements.lunch_start.value;
+            const lunchEnd =
+                form.elements.lunch_end.value;
+
+            if (
+                lunchStart < start ||
+                lunchEnd > end ||
+                lunchEnd <= lunchStart
+            ) {
+                alert("Lunch must be inside the shift.");
+                return false;
+            }
+        }
+    }
+
+    form.dataset.submitting = "1";
+
+    const button = form.querySelector(
+        'button[type="submit"]'
+    );
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Saving...";
+    }
+
+    return true;
+}
+</script>

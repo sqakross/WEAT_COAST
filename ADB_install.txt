@@ -1,0 +1,195 @@
+& {
+    $ErrorActionPreference = "Stop"
+
+    $Root = "C:\Users\andrii\OneDrive\Desktop\WCCR_MyTime_Android"
+    $Package = "com.wccr.mytime"
+    $APK = Join-Path $Root "app\build\outputs\apk\debug\app-debug.apk"
+    $Report = Join-Path $Root "WCCR_UNIVERSAL_APK_INSTALL.txt"
+
+    $Status = "FAIL"
+
+    if (-not (Test-Path -LiteralPath $Root)) {
+        Write-Host "STATUS: FAIL - Project not found"
+        return
+    }
+
+    Set-Content -LiteralPath $Report -Encoding UTF8 -Value @(
+        "WCCR UNIVERSAL ANDROID APK INSTALL"
+        ("=" * 76)
+        "DATE: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+        "MODE: INSTALL / UPDATE"
+        "APK: $APK"
+        ""
+    )
+
+    function Log {
+        param([string]$Message)
+        Add-Content -LiteralPath $Report -Encoding UTF8 -Value $Message
+    }
+
+    try {
+        if (-not (Test-Path -LiteralPath $APK)) {
+            throw "APK not found: $APK"
+        }
+
+        Log "PASS: APK exists"
+
+        $Hash = (Get-FileHash -LiteralPath $APK -Algorithm SHA256).Hash
+        Log "APK SHA256: $Hash"
+        Log "APK SIZE: $((Get-Item -LiteralPath $APK).Length) bytes"
+        Log "APK DATE: $((Get-Item -LiteralPath $APK).LastWriteTime)"
+
+        $Candidates = @(
+            "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+        )
+
+        if ($env:ANDROID_HOME) {
+            $Candidates += "$env:ANDROID_HOME\platform-tools\adb.exe"
+        }
+
+        if ($env:ANDROID_SDK_ROOT) {
+            $Candidates += "$env:ANDROID_SDK_ROOT\platform-tools\adb.exe"
+        }
+
+        $ADB = $Candidates |
+            Where-Object { Test-Path -LiteralPath $_ } |
+            Select-Object -First 1
+
+        if (-not $ADB) {
+            $Command = Get-Command adb.exe -ErrorAction SilentlyContinue
+
+            if ($Command) {
+                $ADB = $Command.Source
+            }
+        }
+
+        if (-not $ADB) {
+            throw "ADB not found"
+        }
+
+        Log "PASS: ADB found"
+        Log "ADB PATH: $ADB"
+
+        $Output = @(& $ADB devices 2>&1)
+        $ExitCode = $LASTEXITCODE
+
+        Log ""
+        Log "CONNECTED DEVICES:"
+
+        foreach ($Line in $Output) {
+            Log "$Line"
+        }
+
+        if ($ExitCode -ne 0) {
+            throw "ADB device detection failed"
+        }
+
+        $Devices = @(
+            $Output | ForEach-Object {
+                if ("$_" -match '^(\S+)\s+device\s*$') {
+                    $Matches[1]
+                }
+            }
+        )
+
+        if ($Devices.Count -eq 0) {
+            throw "No authorized Android phone. Check USB Debugging and accept authorization."
+        }
+
+        if ($Devices.Count -gt 1) {
+            throw "Multiple authorized devices connected. Connect only one phone."
+        }
+
+        $Serial = $Devices[0]
+
+        Log "PASS: Exactly one authorized device"
+        Log "DEVICE SERIAL: $Serial"
+
+        $Manufacturer = (& $ADB -s $Serial shell getprop ro.product.manufacturer | Out-String).Trim()
+        $Model = (& $ADB -s $Serial shell getprop ro.product.model | Out-String).Trim()
+        $Android = (& $ADB -s $Serial shell getprop ro.build.version.release | Out-String).Trim()
+        $SDK = (& $ADB -s $Serial shell getprop ro.build.version.sdk | Out-String).Trim()
+
+        Log "MANUFACTURER: $Manufacturer"
+        Log "MODEL: $Model"
+        Log "ANDROID VERSION: $Android"
+        Log "ANDROID SDK: $SDK"
+
+        $Existing = (& $ADB -s $Serial shell pm path $Package 2>&1 | Out-String)
+
+        if ($Existing -match 'package:') {
+            Log "INSTALL TYPE: UPDATE"
+        } else {
+            Log "INSTALL TYPE: NEW INSTALLATION"
+        }
+
+        Log ""
+        Log "APK INSTALLATION: STARTED"
+
+        $InstallOutput = @(
+            & $ADB -s $Serial install -r $APK 2>&1
+        )
+
+        $InstallExitCode = $LASTEXITCODE
+
+        foreach ($Line in $InstallOutput) {
+            Log "$Line"
+        }
+
+        if (
+            $InstallExitCode -ne 0 -or
+            ($InstallOutput -join "`n") -notmatch '(?m)^\s*Success\s*$'
+        ) {
+            throw "APK installation failed"
+        }
+
+        Log "PASS: APK installation successful"
+
+        $Installed = (& $ADB -s $Serial shell pm path $Package 2>&1 | Out-String)
+
+        if ($Installed -notmatch 'package:') {
+            throw "Installed package verification failed"
+        }
+
+        Log "PASS: Installed package verified"
+        Log "PACKAGE: $Package"
+        Log "PACKAGE PATH: $($Installed.Trim())"
+
+        $PackageInfo = @(
+            & $ADB -s $Serial shell dumpsys package $Package 2>&1
+        )
+
+        foreach ($Line in $PackageInfo) {
+            if ("$Line" -match 'versionName=|versionCode=|firstInstallTime=|lastUpdateTime=') {
+                Log "$Line"
+            }
+        }
+
+        Log ""
+        Log "SOURCE MODIFIED: NO"
+        Log "SERVER MODIFIED: NO"
+        Log "DATABASE MODIFIED: NO"
+        Log "APPLICATION UNINSTALLED: NO"
+        Log "APPLICATION DATA CLEARED: NO"
+        Log "KEYSTORE DELETION REQUESTED: NO"
+        Log "DEVICE ENROLLMENT: NOT MODIFIED"
+        Log "LIVE APPLICATION TEST: REQUIRED"
+
+        $Status = "PASS"
+    }
+    catch {
+        Log ""
+        Log "ERROR: $($_.Exception.Message)"
+    }
+
+    Log ""
+    Log "RESULT: $Status"
+
+    Write-Host "REPORT: $Report"
+
+    if ($Status -eq "PASS") {
+        Write-Host "STATUS: PASS" -ForegroundColor Green
+    } else {
+        Write-Host "STATUS: FAIL" -ForegroundColor Red
+    }
+}

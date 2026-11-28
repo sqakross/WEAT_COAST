@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WCCR - Employee Attendance Report</title>
+<style>
+@page {
+    size: letter landscape;
+    margin: 10mm;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: #182433;
+    background: white;
+    margin: 0;
+}
+.report {
+    max-width: 1500px;
+    margin: 20px auto;
+    padding: 16px;
+}
+h1 {
+    font-size: 23px;
+    margin: 0 0 5px;
+    letter-spacing: -.4px;
+}
+h2 {
+    font-size: 14px;
+    margin: 18px 0 8px;
+}
+.meta {
+    color: #526070;
+    line-height: 1.7;
+}
+.header {
+    border-bottom: 2px solid #24364b;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+.notice {
+    border: 1px solid #a9b3bf;
+    padding: 8px 10px;
+    margin: 10px 0;
+    line-height: 1.5;
+}
+.warning {
+    border-left: 4px solid #9b651b;
+}
+.metrics {
+    display: table;
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 5px;
+    margin: 10px 0;
+}
+.metric {
+    display: table-cell;
+    border: 1px solid #b8c2cd;
+    padding: 10px;
+    text-align: center;
+}
+.metric-label {
+    font-size: 10px;
+    color: #526070;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+.metric-value {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-variant-numeric: tabular-nums;
+}
+th, td {
+    border: 1px solid #b8c2cd;
+    padding: 6px 5px;
+    vertical-align: middle;
+}
+th {
+    background: #e8edf3;
+    font-size: 10px;
+    text-align: left;
+}
+.num {
+    text-align: right;
+    white-space: nowrap;
+}
+.date, .clock {
+    white-space: nowrap;
+}
+.status {
+    font-size: 10px;
+    min-width: 90px;
+}
+.excluded {
+    color: #80551e;
+}
+.subtotal td {
+    font-weight: bold;
+    background: #edf1f5;
+}
+.grand-total td {
+    font-weight: bold;
+    background: #dce4ee;
+    border-top: 2px solid #24364b;
+}
+.employee-title {
+    border-bottom: 1px solid #b8c2cd;
+    padding-bottom: 5px;
+}
+.notes {
+    font-size: 10px;
+    line-height: 1.5;
+    color: #526070;
+    margin-top: 12px;
+}
+.toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+.toolbar button {
+    border: 1px solid #a9b3bf;
+    border-radius: 5px;
+    background: #f2f5f8;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+@media print {
+    body {
+        font-size: 9px;
+    }
+    .report {
+        margin: 0;
+        padding: 0;
+        max-width: none;
+    }
+    .toolbar {
+        display: none !important;
+    }
+    h1 {
+        font-size: 19px;
+    }
+    h2 {
+        font-size: 12px;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+    .metric-value {
+        font-size: 17px;
+    }
+    .metrics, .header, .notice {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    thead {
+        display: table-header-group;
+    }
+    tbody {
+        display: table-row-group;
+    }
+    tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    th, td {
+        padding: 4px 3px;
+    }
+    th, .status {
+        font-size: 8px;
+    }
+    .notes {
+        font-size: 8px;
+    }
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+/* WCCR_REPORT_DECIMAL_HOURS_V82 */
+.metric-decimal {
+    font-size: 19px;
+    font-weight: bold;
+    margin-top: 7px;
+    border-top: 1px solid #d5dce5;
+    padding-top: 6px;
+}
+.metric-decimal-label {
+    font-size: 9px;
+    color: #526070;
+    margin-top: 3px;
+}
+.metric-ot {
+    background: #fff4df;
+    border-color: #d6a04a;
+}
+.metric-dt {
+    background: #fce8e8;
+    border-color: #ce7777;
+}
+.hours-ot {
+    color: #9a5700;
+    font-weight: bold;
+}
+.hours-dt {
+    color: #a51d25;
+    font-weight: bold;
+}
+@media print {
+    .metric-decimal {
+        font-size: 15px;
+    }
+    .metric-decimal-label {
+        font-size: 8px;
+    }
+}
+</style>
+</head>
+<body>
+{% macro hours(value) -%}
+    {%- if value is none -%}
+        &mdash;
+    {%- else -%}
+        {{ value // 3600 }}:{{ "%02d"|format((value % 3600) // 60) }}
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro summary_hours(item, key) -%}
+    {{ hours(item[key] if item.available else none) }}
+{%- endmacro %}
+
+
+{% macro decimal_hours(value) -%}
+    {%- if value is none -%}
+        &mdash;
+    {%- else -%}
+        {{ "%.2f"|format(value / 3600) }}
+    {%- endif -%}
+{%- endmacro %}
+
+{% set g = report.grand_total %}
+
+<main class="report">
+    <div class="toolbar">
+        <button type="button" onclick="window.print()">
+            Print Report
+        </button>
+    </div>
+
+    <header class="header">
+        <h1>WCCR | Employee Attendance Report</h1>
+        <div class="meta">
+            Period: <strong>{{ report["from"] }}</strong>
+            through <strong>{{ report["to"] }}</strong>
+            &nbsp; | &nbsp;
+            Workweek: Monday - Sunday
+            &nbsp; | &nbsp;
+            Employees: {{ g.employees }}
+        </div>
+        <div class="meta">
+            Generated: {{ generated_at }}
+            &nbsp; | &nbsp;
+            Preliminary calculation - not payroll approval
+        </div>
+    </header>
+
+    {% if g.partial %}
+    <div class="notice warning">
+        <strong>Partial / Review:</strong>
+        Some attendance records or workweek context require review.
+        Regular, overtime and double-time totals may change after
+        corrections are approved.
+    </div>
+    {% endif %}
+
+    {% if g.contains_open_shift %}
+    <div class="notice">
+        {% if report.include_open %}
+        Open shifts are included as preliminary hours.
+        {% else %}
+        Open workdays are excluded from report totals.
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if g.contains_auto_lunch_estimate %}
+    <div class="notice">
+        Auto Lunch represents estimated meal time, not confirmation
+        of an actual unpaid break. Recorded and estimated lunch
+        are displayed separately.
+    </div>
+    {% endif %}
+
+    <div class="metrics">
+        {% for label, key in [
+            ("Worked Estimate", "worked_seconds"),
+            ("Regular", "regular_seconds"),
+            ("Overtime 1.5X", "overtime_seconds"),
+            ("Double Time 2X", "double_time_seconds"),
+            ("Lunch Estimate", "lunch_seconds")
+        ] %}
+        <div class="metric{% if key == 'overtime_seconds' %} metric-ot{% elif key == 'double_time_seconds' %} metric-dt{% endif %}">
+            <div class="metric-label">{{ label }}</div>
+            <div class="metric-value">
+                {{ summary_hours(g, key) }}
+            </div>
+            <div class="metric-decimal">
+                {{ decimal_hours(g[key] if g.available else none) }}
+            </div>
+            <div class="metric-decimal-label">
+                Decimal Hours
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h2>Employee Summary</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th class="num">Days<br>Included / Total</th>
+                <th class="num">Shift</th>
+                <th class="num">Recorded<br>Lunch</th>
+                <th class="num">Auto<br>Lunch Est.</th>
+                <th class="num">Break</th>
+                <th class="num">Worked<br>Est.</th>
+                <th class="num">Regular</th>
+                <th class="num">OT 1.5X</th>
+                <th class="num">DT 2X</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in report.employees %}
+            <tr>
+                <td>{{ item.employee_name }}</td>
+                <td class="num">
+                    {{ item.days_included }}/{{ item.days_total }}
+                </td>
+                {% for key in [
+                    "shift_seconds",
+                    "recorded_lunch_seconds",
+                    "auto_lunch_seconds",
+                    "break_seconds",
+                    "worked_seconds",
+                    "regular_seconds",
+                    "overtime_seconds",
+                    "double_time_seconds"
+                ] %}
+                <td class="num{% if key == 'overtime_seconds' %} hours-ot{% elif key == 'double_time_seconds' %} hours-dt{% endif %}">{{ summary_hours(item, key) }}</td>
+                {% endfor %}
+                <td class="status">{{ item.status }}</td>
+            </tr>
+        {% endfor %}
+        <tr class="grand-total">
+            <td>TOTAL ALL EMPLOYEES</td>
+            <td class="num">
+                {{ g.days_included }}/{{ g.days_total }}
+            </td>
+            {% for key in [
+                "shift_seconds",
+                "recorded_lunch_seconds",
+                "auto_lunch_seconds",
+                "break_seconds",
+                "worked_seconds",
+                "regular_seconds",
+                "overtime_seconds",
+                "double_time_seconds"
+            ] %}
+            <td class="num{% if key == 'overtime_seconds' %} hours-ot{% elif key == 'double_time_seconds' %} hours-dt{% endif %}">{{ summary_hours(g, key) }}</td>
+            {% endfor %}
+            <td class="status">{{ g.status }}</td>
+        </tr>
+        </tbody>
+    </table>
+
+    {% if not report.employees %}
+    <div class="notice">
+        No attendance records for the selected period.
+    </div>
+    {% endif %}
+
+    {% for employee in report.employees %}
+    <section>
+        <h2 class="employee-title">
+            {{ employee.employee_name }} - Daily Attendance
+        </h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th class="num">Segments</th>
+                    <th class="num">Shift</th>
+                    <th class="num">Recorded<br>Lunch</th>
+                    <th class="num">Auto<br>Lunch Est.</th>
+                    <th class="num">Break</th>
+                    <th class="num">Worked<br>Est.</th>
+                    <th class="num">Regular</th>
+                    <th class="num">OT 1.5X</th>
+                    <th class="num">DT 2X</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in report.daily
+                if item.user_id == employee.user_id %}
+                <tr class="{{ '' if item.included else 'excluded' }}">
+                    <td class="date">{{ item.date }}</td>
+                    <td class="clock">{{ item.started }}</td>
+                    <td class="clock">{{ item.ended }}</td>
+                    <td class="num">{{ item.segments }}</td>
+                    {% for key in [
+                        "shift_seconds",
+                        "recorded_lunch_seconds",
+                        "auto_lunch_seconds",
+                        "break_seconds",
+                        "worked_seconds",
+                        "regular_seconds",
+                        "overtime_seconds",
+                        "double_time_seconds"
+                    ] %}
+                    <td class="num{% if key == 'overtime_seconds' %} hours-ot{% elif key == 'double_time_seconds' %} hours-dt{% endif %}">{{ hours(item[key]) }}</td>
+                    {% endfor %}
+                    <td class="status">
+                        {{ item.status }}
+                        {% if not item.included %}
+                        <br><strong>Excluded from totals</strong>
+                        {% endif %}
+                        {% if item.weekly_context_partial %}
+                        <br>Weekly review
+                        {% endif %}
+                        {% if item.excluded_shift_ids %}
+                        <br>Excluded segments:
+                        {{ item.excluded_shift_ids|length }}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+                <tr class="subtotal">
+                    <td colspan="4">EMPLOYEE TOTAL</td>
+                    {% for key in [
+                        "shift_seconds",
+                        "recorded_lunch_seconds",
+                        "auto_lunch_seconds",
+                        "break_seconds",
+                        "worked_seconds",
+                        "regular_seconds",
+                        "overtime_seconds",
+                        "double_time_seconds"
+                    ] %}
+                    <td class="num">
+                        {{ summary_hours(employee, key) }}
+                    </td>
+                    {% endfor %}
+                    <td class="status">{{ employee.status }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+    {% endfor %}
+
+    <footer class="notes">
+        <strong>Calculation notes:</strong>
+        Hours are displayed as H:MM, with seconds omitted.
+        Calculations retain full seconds. Decimal Hours = seconds / 3600 (60 minutes = 1.00 hour). Decimal values are displayed to two decimal places.
+        Displayed totals may differ from the sum of displayed rows.
+        Worked Estimate reflects the configured Auto Lunch estimate.
+        Regular + Overtime + Double Time equals Worked Estimate
+        before display formatting. Excluded records do not contribute
+        to totals. Shift start and end describe the daily attendance
+        span and may include excluded segments.
+        This report is not authorization to deduct unconfirmed
+        meal periods or approve payroll.
+    </footer>
+</main>
+</body>
+</html>

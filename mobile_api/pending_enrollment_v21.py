@@ -78,14 +78,27 @@ def create_request(conn, user_id, device_id, public_key_der):
 
     conn.execute("BEGIN IMMEDIATE")
     try:
+        from mobile_api.replacement_policy_v4379 import initialize, registration_allowed
+        initialize(conn)
+        if not registration_allowed(conn, user_id):
+            raise EnrollmentV21Error("Registration not authorized")
         # Expired requests must not permanently block new enrollment.
         conn.execute("""
             UPDATE mobile_pending_enrollment_v21
             SET status='rejected'
             WHERE user_id=?
               AND status IN ('pending', 'approved')
-              AND expires_at<=?
+              AND (
+                  expires_at<=?
+                  OR EXISTS (
+                      SELECT 1
+                      FROM mobile_activation_completed_v22 AS c
+                      WHERE c.request_id =
+                          mobile_pending_enrollment_v21.request_id
+                  )
+              )
         """, (user_id, created.isoformat()))
+        # WCCR_V4378_COMPLETED_REQUEST
 
         conn.execute("""
             INSERT INTO mobile_pending_enrollment_v21
@@ -124,6 +137,11 @@ def decide(conn, request_id, actor, approve):
             raise EnrollmentV21Error("Request unavailable")
 
         require_distinct_target(actor_id, row[0])
+        if approve:
+            from mobile_api.replacement_policy_v4379 import initialize, registration_allowed
+            initialize(conn)
+            if not registration_allowed(conn, row[0]):
+                raise EnrollmentV21Error("Registration not authorized")
 
         timestamp = utcnow()
         if datetime.fromisoformat(row[2]) <= timestamp:

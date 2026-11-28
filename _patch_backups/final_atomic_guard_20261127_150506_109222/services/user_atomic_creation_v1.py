@@ -1,0 +1,146 @@
+"""Atomic employee creation with transactional audit."""
+
+# WCCR_ATOMIC_USER_CREATION_V1
+
+from sqlalchemy import func
+from extensions import db
+from models import User
+
+from services.primary_account_guard_v1 import (
+    creation_allowed,
+)
+
+from services.user_role_transaction_v1 import (
+    lock_role_transaction,
+)
+
+from services.user_access_profile_v1 import (
+    read_access_profile,
+)
+
+from services.user_role_assignment_audit_v1 import (
+    append_role_assignment,
+)
+
+from services.user_role_policy_v1 import VALID_ROLES
+
+ADMIN_CREATION_ENABLED = False
+
+
+def create_user(*, actor_id, username, password, role):
+    if type(actor_id) is not int or actor_id <= 0:
+        raise ValueError("Invalid actor ID")
+
+    if not isinstance(username, str):
+        raise ValueError("Invalid username")
+
+    username = username.strip()
+
+    if not username or len(username) > 64:
+        raise ValueError("Invalid username")
+
+    if not isinstance(password, str) or not password:
+        raise ValueError("Password is required")
+
+    if not isinstance(role, str):
+        raise ValueError("Invalid role")
+
+    role = role.strip().lower()
+
+    if role not in VALID_ROLES:
+        raise ValueError("Invalid role")
+
+    session = db.session
+
+    if session.new or session.dirty or session.deleted:
+        raise RuntimeError(
+            "Unexpected pending database changes"
+        )
+
+    try:
+        lock_role_transaction()
+
+        actor = session.get(
+            User,
+            actor_id,
+            populate_existing=True,
+        )
+
+        if actor is None:
+            raise PermissionError("Actor not found")
+
+        if not creation_allowed(actor, role):
+            raise PermissionError(
+                "User creation is not authorized"
+            )
+
+        if actor.role != "superadmin":
+            raise PermissionError(
+                "Admin creation is not activated"
+            )
+
+        duplicate = session.query(User.id).filter(
+            func.lower(User.username)
+            == username.lower()
+        ).first()
+
+        if duplicate is not None:
+            raise ValueError("Username already exists")
+
+        target = User(
+            username=username,
+            role=role,
+        )
+
+        target.set_password(password)
+
+        session.add(target)
+        session.flush()
+
+        target_id = int(target.id)
+
+        after = read_access_profile(
+            session,
+            target_id,
+        )
+
+        if after.role != role:
+            raise RuntimeError(
+                "Created role differs from requested role"
+            )
+
+        if (
+            after.erp_overrides
+            or after.appliance_permissions
+            or after.warehouse_access
+        ):
+            raise RuntimeError(
+                "Unexpected inherited access profile"
+            )
+
+        audit_id = append_role_assignment(
+            session,
+            actor_id=actor_id,
+            actor_username=actor.username,
+            actor_role=actor.role,
+            target_id=target_id,
+            target_username=target.username,
+            before_profile=None,
+            after_profile=after,
+            source="create_user",
+            restrictions={},
+        )
+
+        if type(audit_id) is not int or audit_id <= 0:
+            raise RuntimeError("Creation audit failed")
+
+        session.commit()
+
+        return {
+            "user_id": target_id,
+            "audit_id": audit_id,
+        }
+
+    except Exception:
+        session.rollback()
+        raise

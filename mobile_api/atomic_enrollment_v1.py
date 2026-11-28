@@ -75,6 +75,17 @@ def begin_enrollment(
 
     conn.execute("BEGIN IMMEDIATE")
     try:
+
+        history = conn.execute(
+            "SELECT 1 FROM mobile_registered_devices "
+            "WHERE user_id=?",
+            (user_id,)
+        ).fetchone()
+
+        if history:
+            raise AtomicEnrollmentError(
+                "Use employee phone registration and approval"
+            )
         existing = conn.execute(
             """
             SELECT 1 FROM mobile_registered_devices
@@ -126,6 +137,17 @@ def confirm_enrollment(
 
     conn.execute("BEGIN IMMEDIATE")
     try:
+
+        history = conn.execute(
+            "SELECT 1 FROM mobile_registered_devices "
+            "WHERE user_id=?",
+            (user_id,)
+        ).fetchone()
+
+        if history:
+            raise AtomicEnrollmentError(
+                "Use employee phone registration and approval"
+            )
         conn.row_factory = sqlite3.Row
         row = conn.execute(
             """
@@ -234,7 +256,7 @@ def confirm_enrollment(
         raise
 
 
-def revoke_device(conn, actor, user_id, device_id, reason):
+def revoke_device(conn, actor, user_id, device_id, reason, action='block'):
     actor_id = require_enrollment_admin(actor, "revoke")
     require_distinct_target(actor_id, user_id)
     device_id = canonical_uuid(device_id)
@@ -242,10 +264,55 @@ def revoke_device(conn, actor, user_id, device_id, reason):
     if type(reason) is not str or not reason.strip():
         raise AtomicEnrollmentError("Revocation reason required")
 
+
+    if action not in ("block", "replace", "allow"):
+        raise AtomicEnrollmentError("Invalid phone action")
+
+    if action in ("replace", "allow"):
+        require_enrollment_admin(actor, "register")
+
     now = utcnow()
 
     conn.execute("BEGIN IMMEDIATE")
     try:
+
+        from mobile_api.replacement_transaction_v4379 import (
+            apply_revocation_policy,
+        )
+
+        if action == "allow":
+            existing = conn.execute(
+                "SELECT 1 FROM mobile_registered_devices "
+                "WHERE user_id=? AND device_id=? AND status='revoked'",
+                (user_id, device_id)
+            ).fetchone()
+
+            if not existing:
+                raise AtomicEnrollmentError("Revoked phone not found")
+
+            try:
+                apply_revocation_policy(
+                    conn, user_id, actor_id, action, now.isoformat()
+                )
+            except (ValueError, RuntimeError) as exc:
+                raise AtomicEnrollmentError(str(exc)) from exc
+
+            conn.execute(
+                """
+                INSERT INTO mobile_device_audit
+                (event_id, actor_id, user_id, device_id,
+                 action, occurred_at, reason)
+                VALUES (?, ?, ?, ?, 'replace', ?, ?)
+                """,
+                (
+                    str(uuid.uuid4()), actor_id, user_id,
+                    device_id, now.isoformat(),
+                    "Administrator allowed new registration",
+                )
+            )
+            conn.commit()
+            return True
+
         changed = conn.execute(
             """
             UPDATE mobile_registered_devices
@@ -279,6 +346,10 @@ def revoke_device(conn, actor, user_id, device_id, reason):
             ),
         )
 
+
+        apply_revocation_policy(
+            conn, user_id, actor_id, action, now.isoformat()
+        )
         conn.commit()
         return True
 

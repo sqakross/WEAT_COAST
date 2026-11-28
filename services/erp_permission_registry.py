@@ -430,6 +430,22 @@ ERP_PERMISSION_GROUPS.append({
             "name": "Manage Attendance Users",
             "description": "Manage Attendance Users.",
         },
+        # WCCR_ADMIN_SHIFT_PERMISSIONS_V1
+        {
+            "code": "erp.attendance.add_shift",
+            "name": "Add Employee Shift",
+            "description": "Create a missing employee shift with mandatory reason and audit.",
+        },
+        {
+            "code": "erp.attendance.clock_in",
+            "name": "Employee Clock In",
+            "description": "Start a shift on behalf of an employee with mandatory reason and audit.",
+        },
+        {
+            "code": "erp.attendance.clock_out",
+            "name": "Employee Clock Out",
+            "description": "End a shift on behalf of an employee with mandatory reason and audit.",
+        },
     ],
 })
 

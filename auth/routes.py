@@ -739,6 +739,11 @@ def register():
 
 
         role = ROLE_ALIASES.get(role_raw, role_raw)
+        # WCCR_PRIMARY_ACCOUNT_GUARD_V1
+        from flask import abort as _guard_abort
+        from services.primary_account_guard_v1 import creation_allowed
+        if not creation_allowed(current_user, role):
+            _guard_abort(403)
 
 
 
@@ -782,19 +787,29 @@ def register():
 
 
 
-            new_user = User(username=username, role=role)
-
-
-
-            new_user.password = password
-
-
-
-            db.session.add(new_user)
-
-
-
-            db.session.commit()
+            # WCCR_ATOMIC_CREATION_ROUTE_V1
+            from services.user_atomic_creation_v1 import create_user as _atomic_create_user
+            from flask import abort as _creation_abort
+            from flask import current_app as _creation_app
+            try:
+                _atomic_create_user(
+                    actor_id=int(current_user.id),
+                    username=username,
+                    password=password,
+                    role=role,
+                )
+            except PermissionError:
+                _creation_abort(403)
+            except ValueError as exc:
+                flash(str(exc), 'warning')
+                return redirect(url_for('auth.register'))
+            except Exception as exc:
+                _creation_app.logger.error(
+                    'Atomic user creation failed: %s',
+                    type(exc).__name__,
+                )
+                flash('Unable to create user. No changes were saved.', 'danger')
+                return redirect(url_for('auth.register'))
 
 
 
@@ -822,7 +837,7 @@ def register():
 
 
 
-        (ROLE_USER, "User"),
+        (ROLE_USER, "User"), ("delivery", "Delivery"),
 
 
 
@@ -5229,7 +5244,18 @@ def attendance_correction_requests():
 
 
 
-        r["employee_name"] = "Employee #" + str(r["user_id"])
+        # WCCR_V4361_2_EMPLOYEE_NAME
+        from sqlalchemy import text as _name_sql_v43612
+        _username_v43612 = db.session.execute(
+            _name_sql_v43612(
+                'SELECT username FROM "user" WHERE id = :uid'
+            ),
+            {'uid': int(r['user_id'])}
+        ).scalar_one_or_none()
+        r['employee_name'] = (
+            str(_username_v43612 or '').strip()
+            or ('Employee #' + str(r['user_id']))
+        )
 
 
 

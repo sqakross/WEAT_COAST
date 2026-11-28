@@ -324,7 +324,7 @@
           </div>
         </div>
 
-        {% if role_low in ['superadmin', 'admin', 'user'] %}
+        {% if role_low in ['superadmin', 'admin', 'user', 'delivery'] %}
           <form id="{{ form_id }}"
                 method="post"
                 action="{{ url_for('inventory.update_invoice') }}"
@@ -506,7 +506,7 @@
         <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
           <span>{{ log.job_ref or '-' }} ({{ log.qty }})</span>
 
-          {% if role_low in ['superadmin', 'user'] %}
+          {% if role_low in ['superadmin', 'user', 'delivery'] %}
             <form method="post"
                   action="{{ url_for('inventory.undo_consumption_log', log_id=log.id) }}"
                   style="display:inline;">
@@ -542,7 +542,7 @@
                             <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
                               <span>{{ log.job_ref or '-' }} ({{ log.qty }})</span>
 
-                              {% if role_low in ['superadmin', 'user'] %}
+                              {% if role_low in ['superadmin', 'user', 'delivery'] %}
                                 <form method="post"
                                       action="{{ url_for('inventory.undo_consumption_log', log_id=log.id) }}"
                                       style="display:inline;">
@@ -589,7 +589,7 @@
                                 <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
                                   <span>{{ log.job_ref or '-' }} ({{ log.qty }})</span>
 
-                                  {% if role_low in ['superadmin', 'user'] %}
+                                  {% if role_low in ['superadmin', 'user', 'delivery'] %}
                                     <form method="post"
                                           action="{{ url_for('inventory.undo_consumption_log', log_id=log.id) }}"
                                           style="display:inline;">

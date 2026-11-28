@@ -1,0 +1,416 @@
+
+"""WCCR V2.7 enrollment HTTP routes. Staged until registered."""
+import base64
+import binascii
+import sqlite3
+from contextlib import closing
+
+from flask import Blueprint, jsonify, request
+from flask_login import current_user
+
+from mobile_api.employee_http_v25 import _token_user, _connection
+from mobile_api.pending_enrollment_v21 import (
+    decide, EnrollmentV21Error,
+)
+from mobile_api.activation_v22 import (
+    issue_challenge, activate, ActivationError,
+)
+from mobile_api.enrollment_api_v1 import _guard as _admin_guard
+from mobile_api.enrollment_policy import EnrollmentAccessDenied
+from mobile_api.enrollment_token_v28 import revoke_user
+
+mobile_enrollment_v27_bp = Blueprint(
+    "mobile_enrollment_v27", __name__
+)
+mobile_enrollment_admin_v27_bp = Blueprint(
+    "mobile_enrollment_admin_v27", __name__
+)
+
+
+def _error(message, status):
+    response = jsonify({"error": message})
+    response.status_code = status
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+def _json():
+    if not request.is_json:
+        return None
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else None
+
+
+def _owned(conn, request_id, user_id):
+    # WCCR_V4378_COMPLETED_REQUEST
+    row = conn.execute(
+        """
+        SELECT
+            CASE WHEN EXISTS (
+                SELECT 1
+                FROM mobile_activation_completed_v22 AS c
+                WHERE c.request_id = p.request_id
+            )
+            THEN 'completed'
+            ELSE p.status
+            END,
+            p.expires_at
+        FROM mobile_pending_enrollment_v21 AS p
+        WHERE p.request_id=? AND p.user_id=?
+        """,
+        (request_id, user_id),
+    ).fetchone()
+    return row
+
+
+def _valid_id(value):
+    import uuid
+    if not isinstance(value, str):
+        return False
+    try:
+        return str(uuid.UUID(value, version=4)) == value.lower()
+    except (ValueError, AttributeError, TypeError):
+        return False
+
+
+@mobile_enrollment_v27_bp.get(
+    "/api/mobile/v2/enrollment/status/<request_id>"
+)
+def status(request_id):
+    user = _token_user()
+    if user is None:
+        return _error("Unauthorized", 401)
+    if not _valid_id(request_id):
+        return _error("Request unavailable", 404)
+
+    try:
+        with closing(_connection()) as conn:
+            row = _owned(conn, request_id, user.id)
+            if row is None:
+                return _error("Request unavailable", 404)
+            response = jsonify({
+                "request_id": request_id,
+                "status": row[0],
+                "expires_at": row[1],
+            })
+            response.headers["Cache-Control"] = "no-store"
+            return response
+    except sqlite3.Error:
+        return _error("Service unavailable", 503)
+
+
+@mobile_enrollment_v27_bp.post(
+    "/api/mobile/v2/enrollment/challenge"
+)
+def challenge():
+    user = _token_user()
+    if user is None:
+        return _error("Unauthorized", 401)
+
+    data = _json()
+    if data is None or not _valid_id(data.get("request_id")):
+        return _error("Invalid request", 400)
+
+    request_id = data["request_id"]
+    try:
+        with closing(_connection()) as conn:
+            if _owned(conn, request_id, user.id) is None:
+                return _error("Request unavailable", 404)
+            result = issue_challenge(conn, request_id)
+            response = jsonify({
+                "challenge_id": result["challenge_id"],
+                "nonce": base64.b64encode(
+                    result["nonce"]
+                ).decode("ascii"),
+                "expires_at": result["expires_at"],
+            })
+            response.headers["Cache-Control"] = "no-store"
+            return response
+    except ActivationError:
+        return _error("Challenge unavailable", 409)
+    except sqlite3.Error:
+        return _error("Service unavailable", 503)
+
+
+@mobile_enrollment_v27_bp.post(
+    "/api/mobile/v2/enrollment/activate"
+)
+def activation():
+    user = _token_user()
+    if user is None:
+        return _error("Unauthorized", 401)
+
+    data = _json()
+    if (
+        data is None
+        or not _valid_id(data.get("request_id"))
+        or not _valid_id(data.get("challenge_id"))
+        or not isinstance(data.get("signature_der"), str)
+        or len(data["signature_der"]) > 512
+    ):
+        return _error("Invalid request", 400)
+
+    try:
+        signature = base64.b64decode(
+            data["signature_der"], validate=True
+        )
+    except (ValueError, binascii.Error):
+        return _error("Invalid signature", 400)
+
+    try:
+        with closing(_connection()) as conn:
+            if _owned(conn, data["request_id"], user.id) is None:
+                return _error("Request unavailable", 404)
+            result = activate(
+                conn,
+                data["request_id"],
+                data["challenge_id"],
+                signature,
+            )
+            response = jsonify(result)
+            response.headers["Cache-Control"] = "no-store"
+            return response
+    except ActivationError:
+        return _error("Activation rejected", 409)
+    except sqlite3.IntegrityError:
+        return _error("Device conflict", 409)
+    except sqlite3.Error:
+        return _error("Service unavailable", 503)
+
+
+@mobile_enrollment_admin_v27_bp.before_request
+def admin_guard():
+    # Reuse existing WCCR admin permission, rate and CSRF guard.
+    return _admin_guard()
+
+
+@mobile_enrollment_admin_v27_bp.post(
+    "/api/mobile/admin/v2/enrollment/decision"
+)
+def admin_decision():
+    data = _json()
+    if (
+        data is None
+        or not _valid_id(data.get("request_id"))
+        or type(data.get("approve")) is not bool
+    ):
+        return _error("Invalid request", 400)
+
+    try:
+        with closing(_connection()) as conn:
+            result = decide(
+                conn,
+                data["request_id"],
+                current_user._get_current_object(),
+                data["approve"],
+            )
+            response = jsonify({
+                "request_id": data["request_id"],
+                "status": result,
+            })
+            response.headers["Cache-Control"] = "no-store"
+            return response
+    except EnrollmentAccessDenied:
+        return _error("Forbidden", 403)
+    except EnrollmentV21Error:
+        return _error("Request unavailable", 409)
+    except sqlite3.Error:
+        return _error("Service unavailable", 503)
+
+
+@mobile_enrollment_admin_v27_bp.post(
+    "/api/mobile/admin/v2/enrollment/revoke-tokens"
+)
+def admin_revoke_tokens():
+    data=_json()
+    if data is None or type(data.get("user_id")) is not int or data["user_id"]<=0:
+        return _error("Invalid request",400)
+    from mobile_api.enrollment_policy import require_distinct_target
+    from mobile_api.employee_http_v25 import _rate_limit_db_path
+    try:
+        require_distinct_target(current_user.id,data["user_id"])
+        count=revoke_user(_rate_limit_db_path(),data["user_id"])
+        response=jsonify({"revoked":count})
+        response.headers["Cache-Control"]="no-store"
+        return response
+    except EnrollmentAccessDenied:
+        return _error("Forbidden",403)
+    except (sqlite3.Error,RuntimeError,ValueError):
+        return _error("Service unavailable",503)
+
+
+# WCCR_MOBILE_DEVICES_ADMIN_V1
+@mobile_enrollment_admin_v27_bp.get(
+    "/api/mobile/admin/v2/enrollment/devices"
+)
+def mobile_devices_admin_page_v1():
+    from datetime import datetime, timezone
+    from flask import render_template_string, make_response
+    from mobile_api.enrollment_policy import (
+        require_enrollment_admin,
+        EnrollmentAccessDenied,
+    )
+
+    try:
+        require_enrollment_admin(
+            current_user._get_current_object(), "register"
+        )
+    except EnrollmentAccessDenied:
+        return _error("Forbidden", 403)
+
+    try:
+        with closing(_connection()) as conn:
+            rows = conn.execute("""
+                SELECT request_id, user_id, device_id, status,
+                       created_at, expires_at
+                FROM mobile_pending_enrollment_v21
+                WHERE status = 'pending'
+                ORDER BY created_at DESC
+                LIMIT 100
+            """).fetchall()
+    except sqlite3.Error:
+        return _error("Service unavailable", 503)
+
+    # WCCR_MOBILE_DEVICES_UI_V2
+    with closing(_connection()) as devices_conn:
+        registered_devices = devices_conn.execute("""
+            SELECT user_id, device_id, status, registered_at
+            FROM mobile_registered_devices
+            ORDER BY registered_at DESC
+            LIMIT 100
+        """).fetchall()
+    # WCCR_PHONE_MANAGEMENT_STEP2_V3
+    from models import User
+    employee_ids = {int(r[1]) for r in rows}
+    employee_ids.update(int(d[0]) for d in registered_devices)
+    employee_names = {}
+    if employee_ids:
+        employees = User.query.filter(User.id.in_(employee_ids)).all()
+        employee_names = {u.id: u.username for u in employees}
+    response = make_response(render_template_string(
+        _WCCR_MOBILE_ADMIN_PAGE_V1,
+        requests=rows,
+        registered_devices=registered_devices,
+        employee_names=employee_names,
+        now=datetime.now(timezone.utc).isoformat(),
+    ))
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'none'; "
+        "style-src 'unsafe-inline'; "
+        "script-src 'unsafe-inline'; "
+        "connect-src 'self'; "
+        "form-action 'none'; "
+        "base-uri 'none'; "
+        "frame-ancestors 'none'"
+    )
+    return response
+
+# WCCR_PHONE_MANAGEMENT_STEP3
+_WCCR_MOBILE_ADMIN_PAGE_V1 = '\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>WCCR | Phone Management</title>\n<style>\n*{box-sizing:border-box}\nbody{margin:0;background:#f4f6fa;color:#172235;\nfont-family:Arial,Helvetica,sans-serif}\nmain{max-width:1120px;margin:25px auto;padding:16px}\nheader{display:flex;justify-content:space-between;\nalign-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}\nh1{font-size:27px;margin:0 0 5px}\nh2{font-size:20px;margin:0 0 6px}\np{line-height:1.5}\na{color:#155eae;text-decoration:none}\na:hover{text-decoration:underline}\n.subtitle,.muted{color:#64748b}\n.subtitle{margin:0}\n.panel{background:#fff;border:1px solid #e2e8f0;\nborder-radius:15px;padding:22px;\nbox-shadow:0 3px 15px #14213d0a}\n.tabs{display:flex;gap:8px;margin-bottom:18px;\nborder-bottom:1px solid #dfe5ed;padding-bottom:12px}\n.tab{background:#e9edf4;color:#334155;border-radius:9px;\npadding:12px 17px;font-size:14px}\n.tab.selected{background:#194d89;color:white}\nbutton{border:0;cursor:pointer;font-weight:600}\nbutton:disabled{opacity:.48;cursor:not-allowed}\n.approve,.reject,.secondary{border-radius:9px;\npadding:11px 15px;color:white;font-size:14px}\n.approve{background:#167347}\n.reject{background:#b93636}\n.secondary{background:#255c9e}\n.notice{background:#e8f0fc;border-radius:9px;\npadding:12px;margin-bottom:18px;font-size:14px}\n.search{width:100%;max-width:420px;\nborder:1px solid #cbd5e1;border-radius:9px;\npadding:12px;font-size:15px;margin:14px 0 18px}\n.grid{display:grid;grid-template-columns:\nrepeat(auto-fill,minmax(310px,1fr));gap:15px}\n.phone{border:1px solid #e2e8f0;\nborder-radius:12px;padding:18px;background:white}\n.phone-head{display:flex;align-items:center;\njustify-content:space-between;gap:12px}\n.name{font-size:19px;font-weight:bold}\n.meta{font-size:13px;color:#64748b;margin-top:5px}\n.status{display:inline-block;padding:6px 10px;\nborder-radius:20px;font-size:12px;font-weight:bold}\n.active{background:#e3f5e9;color:#176b39}\n.revoked{background:#edf0f4;color:#526071}\n.pending{background:#fff2d6;color:#865800}\n.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}\n.actions button{flex:1;min-width:120px}\n.small{font-size:12px;color:#64748b}\n.empty{padding:25px;background:#f8fafc;\nborder-radius:12px;color:#64748b;text-align:center}\ndetails{margin-top:15px;border-top:1px solid #edf0f5;\npadding-top:12px}\nsummary{cursor:pointer;color:#255c9e;font-size:13px}\ndetails p{font-size:12px;overflow-wrap:anywhere}\n.history{margin-top:14px;padding:12px;\nbackground:#f8fafc;border-radius:9px}\n.history-item{padding:9px 0;\nborder-bottom:1px solid #e2e8f0;font-size:13px}\n.history-item:last-child{border-bottom:0}\n[hidden]{display:none!important}\n@media(max-width:650px){\nmain{padding:12px;margin:10px auto}\n.panel{padding:15px}\n.grid{grid-template-columns:1fr}\nh1{font-size:23px}\n.tabs{flex-wrap:wrap}\n.tab{flex:1}\n}\n</style>\n</head>\n<body>\n<main>\n<header>\n<div>\n<h1>Phone Management</h1>\n<p class="subtitle">My Time · Employee phone access</p>\n</div>\n<a href="{{ url_for(\'inventory.users\') }}">Back to Manage Users</a>\n</header>\n\n<div id="message" class="notice">Checking administrator access...</div>\n\n<div class="tabs" role="tablist" aria-label="Phone management sections">\n<button type="button" class="tab selected" id="phonesTab"\nrole="tab" aria-selected="true" aria-controls="phonesPanel">\nEmployee Phones ({{ registered_devices|length }})\n</button>\n<button type="button" class="tab" id="approvalsTab"\nrole="tab" aria-selected="false" aria-controls="approvalsPanel">\nApprovals ({{ requests|length }})\n</button>\n</div>\n\n<section class="panel" id="phonesPanel"\nrole="tabpanel" aria-labelledby="phonesTab">\n<h2>Employee Phones</h2>\n<p class="muted">Manage registered phones and view their history.</p>\n<input class="search" id="phoneSearch" type="search"\nplaceholder="Search employee..." aria-label="Search employee phones">\n\n<div class="grid" id="phoneCards">\n{% for d in registered_devices %}\n<article class="phone" data-phone-card\ndata-user-id="{{ d[0] }}">\n<div class="phone-head">\n<div>\n<div class="name">{{ employee_names.get(d[0], \'Employee #\' ~ d[0]) }}</div>\n<div class="meta">Employee #{{ d[0] }}</div>\n</div>\n{% if d[2] == "active" %}\n<span class="status active">Active</span>\n{% else %}\n<span class="status revoked">Revoked</span>\n{% endif %}\n</div>\n\n{% if d[2] == "active" %}\n<p>This phone is authorized for My Time.</p>\n<div class="actions">\n<button class="reject" data-revoke-user="{{ d[0] }}"\ndata-revoke-device="{{ d[1] }}"\ndata-employee="{{ employee_names.get(d[0], \'Employee #\' ~ d[0]) }}"\ndata-action="block" disabled>Block Phone</button>\n<button class="secondary" data-revoke-user="{{ d[0] }}"\ndata-revoke-device="{{ d[1] }}"\ndata-employee="{{ employee_names.get(d[0], \'Employee #\' ~ d[0]) }}"\ndata-action="replace" disabled>Replace Phone</button>\n</div>\n{% else %}\n<p class="muted">This phone registration is no longer active.</p>\n{% endif %}\n\n<details>\n<summary>Technical Details</summary>\n<p>Device ID: {{ d[1] }}</p>\n<p>Registered: {{ d[3] }}</p>\n<p>Status: {{ d[2] }}</p>\n</details>\n</article>\n{% else %}\n<div class="empty">No registered phones found.</div>\n{% endfor %}\n</div>\n\n<div style="margin-top:20px">\n<button type="button" class="secondary" id="historyButton">\nView History\n</button>\n</div>\n<div id="historyPanel" class="history" hidden>\n<h2>Phone Registration History</h2>\n{% for d in registered_devices %}\n<div class="history-item">\n<strong>{{ employee_names.get(d[0], \'Employee #\' ~ d[0]) }}</strong>\n· {{ d[2] }} · {{ d[3] }}\n<details>\n<summary>Device details</summary>\n<p>{{ d[1] }}</p>\n</details>\n</div>\n{% else %}\n<p>No phone history available.</p>\n{% endfor %}\n</div>\n</section>\n\n<section class="panel" id="approvalsPanel"\nrole="tabpanel" aria-labelledby="approvalsTab" hidden>\n<h2>Pending Approvals</h2>\n<p class="muted">Review employee phone registration requests.</p>\n<div class="grid">\n{% for r in requests %}\n<article class="phone">\n<div class="phone-head">\n<div>\n<div class="name">{{ employee_names.get(r[1], \'Employee #\' ~ r[1]) }}</div>\n<div class="meta">Employee #{{ r[1] }}</div>\n</div>\n<span class="status pending">\n{{ "Expired" if r[5] <= now else "Pending" }}\n</span>\n</div>\n<p>New phone registration request.</p>\n\n{% if r[3] == "pending" and r[5] > now %}\n<div class="actions">\n<button class="approve" data-request="{{ r[0] }}"\ndata-approve="true" disabled>Approve Phone</button>\n<button class="reject" data-request="{{ r[0] }}"\ndata-approve="false" disabled>Reject Request</button>\n</div>\n{% else %}\n<p class="muted">Request expired. Employee must submit a new request.</p>\n{% endif %}\n\n<details>\n<summary>Technical Details</summary>\n<p>Device ID: {{ r[2] }}</p>\n<p>Request ID: {{ r[0] }}</p>\n<p>Created: {{ r[4] }}</p>\n<p>Expires: {{ r[5] }}</p>\n</details>\n</article>\n{% else %}\n<div class="empty">No pending phone approvals.</div>\n{% endfor %}\n</div>\n</section>\n</main>\n\n<script>\n\n"use strict";\nlet csrfToken = null;\nconst message = document.getElementById("message");\nconst buttons = Array.from(document.querySelectorAll("button[data-request]"));\n\nasync function loadSecurity() {\n    try {\n        const response = await fetch("/api/mobile/admin/csrf", {\n            credentials: "same-origin",\n            cache: "no-store"\n        });\n        const result = await response.json();\n        if (!response.ok || !result.csrf_token) {\n            throw new Error(result.error || "CSRF unavailable");\n        }\n        csrfToken = result.csrf_token;\n        buttons.forEach(button => button.disabled = false);\n        revokeButtons.forEach(button => button.disabled = false);\n        message.textContent = "Ready. Administrator approval required.";\n    } catch (error) {\n        message.textContent = "Security check failed: " + error.message;\n    }\n}\n\nasync function decide(requestId, approve) {\n    if (!csrfToken) return;\n\n    const action = approve ? "APPROVE" : "REJECT";\n    if (!confirm(action + " device registration request " + requestId + "?")) {\n        return;\n    }\n\n    buttons.forEach(button => button.disabled = true);\n    message.textContent = "Submitting decision...";\n\n    try {\n        const response = await fetch(\n            "/api/mobile/admin/v2/enrollment/decision",\n            {\n                method: "POST",\n                credentials: "same-origin",\n                cache: "no-store",\n                headers: {\n                    "Content-Type": "application/json",\n                    "X-WCCR-CSRF": csrfToken\n                },\n                body: JSON.stringify({\n                    request_id: requestId,\n                    approve: approve\n                })\n            }\n        );\n\n        const result = await response.json();\n\n        if (!response.ok) {\n            throw new Error(result.error || result.message ||\n                            "HTTP " + response.status);\n        }\n\n        message.textContent = "Decision saved: " + result.status;\n        window.location.reload();\n    } catch (error) {\n        message.textContent = "Decision failed: " + error.message;\n        buttons.forEach(button => button.disabled = false);\n        revokeButtons.forEach(button => button.disabled = false);\n    }\n}\n\nbuttons.forEach(button => {\n    button.addEventListener("click", () => {\n        decide(\n            button.dataset.request,\n            button.dataset.approve === "true"\n        );\n    });\n});\n\nconst revokeButtons = Array.from(\n    document.querySelectorAll("button[data-revoke-user]")\n);\n\nasync function revokeRegisteredDevice(button) {\n    if (!csrfToken) return;\n\n    const userId = Number(button.dataset.revokeUser);\n    const deviceId = button.dataset.revokeDevice;\n\n    const replacing = button.dataset.action === "replace";\n    const employee = button.dataset.employee || ("#" + userId);\n    const question = replacing\n        ? "Replace phone for " + employee + "? The current phone will be blocked. The employee must register a new phone and receive approval."\n        : "Block phone for " + employee + "? This phone will no longer be authorized for My Time.";\n    if (!confirm(question)) return;\n\n    button.disabled = true;\n    message.textContent = "Revoking device...";\n\n    try {\n        const response = await fetch(\n            "/api/mobile/admin/device/revoke",\n            {\n                method: "POST",\n                credentials: "same-origin",\n                cache: "no-store",\n                headers: {\n                    "Content-Type": "application/json",\n                    "X-WCCR-CSRF": csrfToken\n                },\n                body: JSON.stringify({\n                    user_id: userId,\n                    device_id: deviceId,\n                    reason: "Administrator requested phone re-enrollment"\n                })\n            }\n        );\n\n        const result = await response.json();\n\n        if (!response.ok || result.revoked !== true) {\n            throw new Error(result.error || "Revoke failed");\n        }\n\n        window.location.reload();\n    } catch (error) {\n        message.textContent = "Revoke failed: " + error.message;\n        button.disabled = false;\n    }\n}\n\nrevokeButtons.forEach(button => {\n    button.addEventListener("click", () => {\n        revokeRegisteredDevice(button);\n    });\n});\nloadSecurity();\n\n</script>\n<script>\n"use strict";\n(function () {\n    const phonesTab = document.getElementById("phonesTab");\n    const approvalsTab = document.getElementById("approvalsTab");\n    const phonesPanel = document.getElementById("phonesPanel");\n    const approvalsPanel = document.getElementById("approvalsPanel");\n\n    function showTab(approvals) {\n        phonesPanel.hidden = approvals;\n        approvalsPanel.hidden = !approvals;\n        phonesTab.classList.toggle("selected", !approvals);\n        approvalsTab.classList.toggle("selected", approvals);\n        phonesTab.setAttribute("aria-selected", String(!approvals));\n        approvalsTab.setAttribute("aria-selected", String(approvals));\n    }\n\n    phonesTab.addEventListener("click", function () {\n        showTab(false);\n    });\n    approvalsTab.addEventListener("click", function () {\n        showTab(true);\n    });\n\n    const search = document.getElementById("phoneSearch");\n    search.addEventListener("input", function () {\n        const value = search.value.toLowerCase().trim();\n        document.querySelectorAll("[data-phone-card]").forEach(function (card) {\n            card.hidden = !card.textContent.toLowerCase().includes(value);\n        });\n    });\n\n    const historyButton = document.getElementById("historyButton");\n    const historyPanel = document.getElementById("historyPanel");\n    historyButton.addEventListener("click", function () {\n        historyPanel.hidden = !historyPanel.hidden;\n        historyButton.textContent = historyPanel.hidden\n            ? "View History" : "Hide History";\n    });\n})();\n</script>\n</body>\n</html>\n'
+
+# WCCR_RECOVERY_HTTP_V1_ADMIN
+@mobile_enrollment_admin_v27_bp.post(
+    "/api/mobile/admin/v2/recovery/authorize"
+)
+def wccr_recovery_authorize_v1():
+    """Administrator-approved, one-time biometric key recovery."""
+    from mobile_api.enrollment_policy import (
+        require_enrollment_admin,
+        require_distinct_target,
+        EnrollmentAccessDenied,
+    )
+    from mobile_api.mobile_clock_recovery_authorization_v1 import (
+        create_schema,
+        issue_recovery_grant,
+        RecoveryAuthorizationError,
+    )
+    from mobile_api.mobile_clock_api_v37 import _connection as clock_connection
+    from models import User
+    from services.employee_time_tracking_service import EmployeeTimeTrackingService
+    from uuid import UUID
+
+    try:
+        actor = current_user._get_current_object()
+        admin_id = require_enrollment_admin(actor, "replace")
+
+        if request.content_length is None or request.content_length > 4096:
+            return _error("Invalid request size", 400)
+
+        data = _json()
+        required = {
+            "user_id", "device_id", "old_key_id", "new_key_id"
+        }
+        if data is None or set(data) != required:
+            return _error("Invalid recovery fields", 400)
+
+        user_id = data["user_id"]
+        require_distinct_target(admin_id, user_id)
+
+        device_id = data["device_id"]
+        if (
+            type(device_id) is not str
+            or not 1 <= len(device_id) <= 128
+        ):
+            return _error("Invalid device", 400)
+
+        for field in ("old_key_id", "new_key_id"):
+            value = data[field]
+            if type(value) is not str:
+                return _error("Invalid key ID", 400)
+            try:
+                parsed = UUID(value)
+            except (ValueError, AttributeError):
+                return _error("Invalid key ID", 400)
+            if parsed.version != 4 or str(parsed) != value:
+                return _error("UUID v4 required", 400)
+
+        if data["old_key_id"] == data["new_key_id"]:
+            return _error("Keys must differ", 400)
+
+        target = User.query.filter_by(id=user_id).first()
+        if target is None or not EmployeeTimeTrackingService.eligible(target):
+            return _error("Employee unavailable", 404)
+
+        with closing(clock_connection()) as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                create_schema(conn)
+
+                token = issue_recovery_grant(
+                    conn,
+                    user_id=user_id,
+                    device_id=device_id,
+                    old_key_id=data["old_key_id"],
+                    new_key_id=data["new_key_id"],
+                    authorized_by=admin_id,
+                    ttl_seconds=300,
+                )
+                conn.commit()
+            except BaseException:
+                conn.rollback()
+                raise
+
+        response = jsonify({
+            "ok": True,
+            "status": "approved",
+            "recovery_token": token,
+            "expires_in_seconds": 300,
+        })
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
+        return response, 201
+
+    except EnrollmentAccessDenied:
+        return _error("Forbidden", 403)
+    except RecoveryAuthorizationError:
+        return _error("Recovery request rejected", 409)
+    except (ValueError, TypeError):
+        return _error("Invalid recovery request", 400)
+    except sqlite3.Error:
+        return _error("Recovery storage unavailable", 503)
+    except Exception:
+        from flask import current_app
+        current_app.logger.exception("Recovery authorization failure")
+        return _error("Recovery service unavailable", 503)

@@ -318,3 +318,213 @@ def mobile_clock_in_v37():
 def mobile_clock_out_v37():
     return _clock_action("out")
 
+
+
+# WCCR_V435_CORRECTIONS_API
+
+def _v435_correction_response(payload, status=200):
+    response = jsonify(payload)
+    response.status_code = status
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@mobile_clock_v37_bp.post("/api/mobile/v2/corrections/list")
+def mobile_corrections_list_v435():
+    from sqlalchemy import text
+
+    try:
+        verified, error = _authenticate_clock_request()
+
+        if error is not None:
+            return error
+
+        uid = int(verified["user"].id)
+
+        rows = db.session.execute(text(
+            "SELECT id, shift_id, original_start_utc, "
+            "original_end_utc, requested_start_utc, "
+            "requested_end_utc, reason, status, created_at_utc "
+            "FROM employee_time_correction_requests "
+            "WHERE user_id=:uid "
+            "ORDER BY id DESC LIMIT 100"
+        ), {"uid": uid}).mappings().all()
+
+        return _v435_correction_response({
+            "success": True,
+            "requests": [dict(row) for row in rows]
+        })
+
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception(
+            "Mobile corrections list failed"
+        )
+        return _error("Corrections unavailable", 503)
+
+
+@mobile_clock_v37_bp.post("/api/mobile/v2/corrections/create")
+def mobile_corrections_create_v435():
+    from datetime import datetime, timezone, timedelta
+    from sqlalchemy import text
+    from sqlalchemy.exc import IntegrityError
+    from services.employee_time_tracking_models import EmployeeShift
+
+    def utc(value):
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
+
+    def parse(value):
+        if not isinstance(value, str) or len(value) > 40:
+            raise ValueError("Invalid timestamp")
+
+        result = datetime.fromisoformat(
+            value.replace("Z", "+00:00")
+        )
+
+        if result.tzinfo is None:
+            raise ValueError("Timezone required")
+
+        return utc(result)
+
+    try:
+        verified, error = _authenticate_clock_request()
+
+        if error is not None:
+            return error
+
+        uid = int(verified["user"].id)
+        data = verified["data"]
+
+        required = {
+            "device_id",
+            "shift_id",
+            "reason",
+            "requested_start_utc",
+            "requested_end_utc",
+            "expected_start_utc",
+            "expected_end_utc"
+        }
+
+        if set(data) != required:
+            return _error("Invalid request fields", 400)
+
+        shift_id = data["shift_id"]
+
+        if type(shift_id) is not int or shift_id < 1:
+            return _error("Invalid shift ID", 400)
+
+        reason = data["reason"]
+
+        if not isinstance(reason, str):
+            return _error("Invalid reason", 400)
+
+        reason = reason.strip()
+
+        if not 4 <= len(reason) <= 1000:
+            return _error(
+                "Reason must contain 4 to 1000 characters",
+                400
+            )
+
+        start = parse(data["requested_start_utc"])
+        end = parse(data["requested_end_utc"])
+
+        expected_start = parse(
+            data["expected_start_utc"]
+        )
+
+        expected_end = parse(
+            data["expected_end_utc"]
+        )
+
+        now = datetime.now(timezone.utc)
+
+        if end <= start or end - start > timedelta(hours=24):
+            return _error("Invalid shift interval", 400)
+
+        if end > now:
+            return _error("End cannot be in the future", 400)
+
+        db.session.rollback()
+        # WCCR_V4352_TRANSACTION_FIX: Use engine-managed transaction.
+
+        shift = db.session.get(EmployeeShift, shift_id)
+
+        if shift is None or shift.user_id != uid:
+            db.session.rollback()
+            return _error("Shift not found", 404)
+
+        if shift.ended_at is None:
+            db.session.rollback()
+            return _error("Shift is still open", 409)
+
+        old_start = utc(shift.started_at)
+        old_end = utc(shift.ended_at)
+
+        if expected_start != old_start or expected_end != old_end:
+            db.session.rollback()
+            return _error(
+                "Shift changed. Refresh and retry", 409
+            )
+
+        if start == old_start and end == old_end:
+            db.session.rollback()
+            return _error("No changes requested", 400)
+
+        pending = db.session.execute(text(
+            "SELECT id FROM employee_time_correction_requests "
+            "WHERE shift_id=:shift AND user_id=:uid "
+            "AND status='pending' LIMIT 1"
+        ), {
+            "shift": shift_id,
+            "uid": uid
+        }).first()
+
+        if pending is not None:
+            db.session.rollback()
+            return _error("A request is already pending", 409)
+
+        result = db.session.execute(text(
+            "INSERT INTO employee_time_correction_requests "
+            "(shift_id,user_id,original_start_utc,"
+            "original_end_utc,requested_start_utc,"
+            "requested_end_utc,reason,status,created_at_utc) "
+            "VALUES (:shift,:uid,:os,:oe,:ns,:ne,"
+            ":reason,'pending',:created)"
+        ), {
+            "shift": shift_id,
+            "uid": uid,
+            "os": old_start.isoformat(),
+            "oe": old_end.isoformat(),
+            "ns": start.isoformat(),
+            "ne": end.isoformat(),
+            "reason": reason,
+            "created": now.isoformat()
+        })
+
+        request_id = int(result.lastrowid)
+
+        db.session.commit()
+
+        return _v435_correction_response({
+            "success": True,
+            "request_id": request_id,
+            "status": "pending"
+        }, 201)
+
+    except ValueError:
+        db.session.rollback()
+        return _error("Invalid date or time", 400)
+
+    except IntegrityError:
+        db.session.rollback()
+        return _error("Correction request conflict", 409)
+
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception(
+            "Mobile correction creation failed"
+        )
+        return _error("Corrections unavailable", 503)

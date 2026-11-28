@@ -4293,7 +4293,7 @@ def unconsume_invoice():
     from flask_login import current_user
     role = (getattr(current_user, "role", "") or "").strip().lower()
     # Ñ‚Ð¾Ð»ÑŒÐºÐ¾ ÑÑƒÐ¿ÐµÑ€-Ð°Ð´Ð¼Ð¸Ð½
-    if role not in ("superadmin", "user"):
+    if role not in ("superadmin", "user", "delivery"):
         flash("Access denied (unconsume is superadmin only).", "danger")
         return redirect(url_for("inventory.reports_grouped"))
 
@@ -4667,7 +4667,7 @@ def undo_consumption_log(log_id):
     from models import IssuedPartRecord, IssuedBatch, IssuedConsumptionLog
 
     role = (getattr(current_user, "role", "") or "").strip().lower()
-    if role not in ("superadmin", "user"):
+    if role not in ("superadmin", "user", "delivery"):
         flash("Access denied.", "danger")
         return redirect(url_for("inventory.reports_grouped"))
 
@@ -4732,7 +4732,7 @@ def consume_invoice():
     from models import IssuedPartRecord, IssuedBatch, IssuedConsumptionLog
 
     role = (getattr(current_user, "role", "") or "").strip().lower()
-    if role not in ("admin", "superadmin", "user"):
+    if role not in ("admin", "superadmin", "user", "delivery"):
         flash("Access denied", "danger")
         return redirect(url_for("inventory.reports_grouped"))
 
@@ -5503,7 +5503,7 @@ def api_work_order_stamp(wo_id):
 
     is_admin_like = role_raw in ("admin", "superadmin")
     is_technician = role_raw in ("technician", "tech")
-    is_user = (role_raw == "user")
+    is_user = (role_raw in ("user", "delivery"))
 
     is_my_wo = False
     if wo_tech_id and me_id and wo_tech_id == me_id:
@@ -5971,7 +5971,7 @@ def wo_detail(wo_id):
         ROLE_TECHNICIAN,
         "tech",
     )
-    is_user = role_raw == ROLE_USER
+    is_user = role_raw in (ROLE_USER, "delivery")
 
     is_my_wo = False
     if wo_tech_id and me_id and wo_tech_id == me_id:
@@ -19716,6 +19716,111 @@ def download_report_pdf():
                      mimetype='application/pdf')
 
 
+
+
+# WCCR_EMPLOYEE_SETTINGS_V1
+@inventory_bp.route(
+    "/attendance-payroll/employee-settings/manage",
+    methods=["GET"]
+)
+@login_required
+def attendance_employee_settings_v1():
+    from flask import abort, render_template
+    from sqlalchemy.orm import lazyload, load_only
+    from services.attendance_permissions import (
+        can_manage_attendance_users,
+    )
+    from services.employee_time_settings import make_csrf_token
+
+    if not can_manage_attendance_users(current_user):
+        abort(403)
+
+    # WCCR_EMPLOYEE_SETTINGS_ORM_V1
+    employees = (
+        User.query
+        .options(
+            lazyload("*"),
+            load_only(
+                User.id,
+                User.username,
+                User.role,
+                User.employee_time_tracking_enabled,
+                User.employee_time_tracking_mode,
+                User.employee_auto_lunch_enabled,
+            ),
+        )
+        .order_by(User.username)
+        .all()
+    )
+
+    return render_template(
+        "attendance_employee_settings.html",
+        employees=employees,
+        employee_time_csrf=lambda uid: make_csrf_token(
+            current_user.id, uid
+        ),
+    )
+
+
+@inventory_bp.route(
+    "/attendance-payroll/employee-settings/<int:user_id>/auto-lunch",
+    methods=["POST"]
+)
+@login_required
+def attendance_auto_lunch_setting_v1(user_id):
+    from flask import abort, current_app
+    from services.attendance_permissions import (
+        can_manage_attendance_users,
+    )
+    from services.employee_time_settings import verify_csrf_token
+
+    if not can_manage_attendance_users(current_user):
+        abort(403)
+
+    if not verify_csrf_token(
+        request.form.get("employee_time_csrf", ""),
+        current_user.id,
+        user_id,
+    ):
+        abort(400)
+
+    values = request.form.getlist("enabled")
+
+    if values not in (["0"], ["1"]):
+        abort(400)
+
+    target = db.session.get(User, user_id)
+
+    if target is None:
+        abort(404)
+
+    if (target.role or "").strip().lower() == "technician":
+        abort(403)
+
+    old = bool(target.employee_auto_lunch_enabled)
+    new = values[0] == "1"
+
+    if old != new:
+        try:
+            target.employee_auto_lunch_enabled = new
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+
+        current_app.logger.info(
+            "ATTENDANCE_AUTO_LUNCH actor=%s target=%s old=%s new=%s",
+            current_user.id, user_id, old, new
+        )
+
+    flash("Auto Lunch setting updated.", "success")
+
+    return redirect(
+        url_for("inventory.attendance_employee_settings_v1")
+    )
+
+# WCCR_EMPLOYEE_SETTINGS_V1_END
+
 # WCCR_EMPLOYEE_TIME_5B3_BEGIN
 @inventory_bp.route(
     "/users/<int:user_id>/employee-time-tracking",
@@ -19758,7 +19863,7 @@ def employee_time_tracking_setting(user_id):
     else:
         flash("Employee Time Tracking updated.", "success")
 
-    return redirect(url_for("inventory.users"))
+    return redirect(url_for("inventory.attendance_employee_settings_v1" if request.form.get("return_to") == "employee-settings" else "inventory.users"))
 # WCCR_EMPLOYEE_TIME_5B3_END
 
 # WCCR_CLOCK_V66C_V2
@@ -19801,7 +19906,7 @@ def employee_time_mode_setting(user_id):
     old_mode = target.employee_time_tracking_mode
 
     if old_mode == mode:
-        return redirect(url_for("inventory.users"))
+        return redirect(url_for("inventory.attendance_employee_settings_v1" if request.form.get("return_to") == "employee-settings" else "inventory.users"))
 
     try:
         target.employee_time_tracking_mode = mode
@@ -19831,7 +19936,7 @@ def employee_time_mode_setting(user_id):
         raise
 
     flash("Employee Clock Mode updated.", "success")
-    return redirect(url_for("inventory.users"))
+    return redirect(url_for("inventory.attendance_employee_settings_v1" if request.form.get("return_to") == "employee-settings" else "inventory.users"))
 
 
 
@@ -19877,6 +19982,11 @@ def users():
         password = request.form.get("password") or ""
 
         role = (request.form.get("role") or "").strip().lower()
+        # WCCR_PRIMARY_ACCOUNT_GUARD_V1
+        from flask import abort as _guard_abort
+        from services.primary_account_guard_v1 import creation_allowed
+        if not creation_allowed(current_user, role):
+            _guard_abort(403)
 
         if not username or not password:
             flash(
@@ -19889,6 +19999,7 @@ def users():
             allowed_roles = {
                 ROLE_TECHNICIAN,
                 ROLE_USER,
+                "delivery",
                 ROLE_VIEWER,
                 ROLE_ACCOUNTING,
                 "manager",
@@ -19904,6 +20015,7 @@ def users():
             allowed_roles = {
                 ROLE_TECHNICIAN,
                 ROLE_USER,
+                "delivery",
                 ROLE_VIEWER,
                 ROLE_ACCOUNTING,
                 "manager",
@@ -19933,14 +20045,29 @@ def users():
             flash("User already exists.", "warning")
             return redirect(url_for("inventory.users"))
 
-        user = User(
-            username=username,
-            role=role,
-        )
-        user.password = password
-
-        db.session.add(user)
-        db.session.commit()
+        # WCCR_ATOMIC_CREATION_ROUTE_V1
+        from services.user_atomic_creation_v1 import create_user as _atomic_create_user
+        from flask import abort as _creation_abort
+        from flask import current_app as _creation_app
+        try:
+            _atomic_create_user(
+                actor_id=int(current_user.id),
+                username=username,
+                password=password,
+                role=role,
+            )
+        except PermissionError:
+            _creation_abort(403)
+        except ValueError as exc:
+            flash(str(exc), 'warning')
+            return redirect(url_for('inventory.users'))
+        except Exception as exc:
+            _creation_app.logger.error(
+                'Atomic user creation failed: %s',
+                type(exc).__name__,
+            )
+            flash('Unable to create user. No changes were saved.', 'danger')
+            return redirect(url_for('inventory.users'))
 
         flash("User created.", "success")
         return redirect(url_for("inventory.users"))
@@ -19962,6 +20089,7 @@ def users():
         role_options = [
             (ROLE_TECHNICIAN, "Technician"),
             (ROLE_USER, "User"),
+            ("delivery", "Delivery"),
             (ROLE_VIEWER, "Viewer"),
             (ROLE_ACCOUNTING, "Accounting"),
             ("manager", "Manager"),
@@ -19977,6 +20105,7 @@ def users():
         role_options = [
             (ROLE_TECHNICIAN, "Technician"),
             (ROLE_USER, "User"),
+            ("delivery", "Delivery"),
             (ROLE_VIEWER, "Viewer"),
             (ROLE_ACCOUNTING, "Accounting"),
             ("manager", "Manager"),
@@ -20072,6 +20201,11 @@ def user_access(user_id):
         return redirect(url_for("inventory.users"))
 
     user = User.query.get_or_404(user_id)
+    # WCCR_PRIMARY_ACCOUNT_GUARD_V1
+    from flask import abort as _guard_abort
+    from services.primary_account_guard_v1 import account_allowed
+    if not account_allowed(current_user, user, 'access'):
+        _guard_abort(403)
 
     is_target_superadmin = (
         (user.role or "").strip().lower() == ROLE_SUPERADMIN
@@ -20637,6 +20771,11 @@ def add_user():
     if request.method == 'POST':
         username = request.form['username'].strip()
         role = request.form['role']
+        # WCCR_PRIMARY_ACCOUNT_GUARD_V1
+        from flask import abort as _guard_abort
+        from services.primary_account_guard_v1 import creation_allowed
+        if not creation_allowed(current_user, role):
+            _guard_abort(403)
         password = request.form['password']
 
         # ÐÐ´Ð¼Ð¸Ð½ Ð¼Ð¾Ð¶ÐµÑ‚ ÑÐ¾Ð·Ð´Ð°Ð²Ð°Ñ‚ÑŒ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ user
@@ -20644,6 +20783,7 @@ def add_user():
             allowed_create_roles = {
                 ROLE_TECHNICIAN,
                 ROLE_USER,
+                "delivery",
                 ROLE_VIEWER,
                 ROLE_ACCOUNTING,
                 "manager",
@@ -20668,19 +20808,36 @@ def add_user():
             flash("Username already exists", "danger")
             return redirect(url_for('inventory.add_user'))
 
-        new_user = User(
-            username=username,
-            role=role,
-            password_hash=generate_password_hash(password)
-        )
-        db.session.add(new_user)
-        db.session.commit()
+        # WCCR_ATOMIC_CREATION_ROUTE_V1
+        from services.user_atomic_creation_v1 import create_user as _atomic_create_user
+        from flask import abort as _creation_abort
+        from flask import current_app as _creation_app
+        try:
+            _atomic_create_user(
+                actor_id=int(current_user.id),
+                username=username,
+                password=password,
+                role=role,
+            )
+        except PermissionError:
+            _creation_abort(403)
+        except ValueError as exc:
+            flash(str(exc), 'warning')
+            return redirect(url_for('inventory.add_user'))
+        except Exception as exc:
+            _creation_app.logger.error(
+                'Atomic user creation failed: %s',
+                type(exc).__name__,
+            )
+            flash('Unable to create user. No changes were saved.', 'danger')
+            return redirect(url_for('inventory.add_user'))
         flash("User added successfully", "success")
         return redirect(url_for('inventory.users'))
 
     if actor_role == ROLE_SUPERADMIN:
         allowed_roles = [
             ROLE_USER,
+            "delivery",
             ROLE_ADMIN,
             ROLE_SUPERADMIN,
         ]
@@ -20693,6 +20850,7 @@ def add_user():
         allowed_roles = [
             ROLE_TECHNICIAN,
             ROLE_USER,
+            "delivery",
             ROLE_VIEWER,
             ROLE_ACCOUNTING,
             "manager",
@@ -20722,6 +20880,11 @@ def edit_user(user_id):
     )
 
     user = User.query.get_or_404(user_id)
+    # WCCR_PRIMARY_ACCOUNT_GUARD_V1
+    from flask import abort as _guard_abort
+    from services.primary_account_guard_v1 import account_allowed
+    if not account_allowed(current_user, user, 'edit'):
+        _guard_abort(403)
     me_role = (current_user.role or "").lower()
     target_role = (user.role or "").lower()
 
@@ -20743,7 +20906,7 @@ def edit_user(user_id):
         and (
             me_role == ROLE_SUPERADMIN
             or user.id == current_user.id
-            or target_role in {"user", "viewer", "technician"}
+            or target_role in {"user", "viewer", "technician", "delivery"}
         )
     )
 
@@ -20764,6 +20927,7 @@ def edit_user(user_id):
             role_options = [
                 (ROLE_TECHNICIAN, "Technician"),
                 (ROLE_USER, "User"),
+                ("delivery", "Delivery"),
                 (ROLE_VIEWER, "Viewer"),
                 (ROLE_ACCOUNTING, "Accounting"),
                 ("manager", "Manager"),
@@ -20774,6 +20938,7 @@ def edit_user(user_id):
             role_options = [
                 (ROLE_TECHNICIAN, "Technician"),
                 (ROLE_USER, "User"),
+                ("delivery", "Delivery"),
                 (ROLE_VIEWER, "Viewer"),
                 (ROLE_ACCOUNTING, "Accounting"),
                 ("manager", "Manager"),
@@ -21304,9 +21469,11 @@ def edit_user(user_id):
                     user.username = new_username
                     changed = True
 
+                # WCCR_LEGACY_ROLE_WRITE_BLOCK_V1
                 if new_role != target_role:
-                    user.role = new_role
-                    changed = True
+                    raise ValueError(
+                        "Use the dedicated role assignment control."
+                    )
 
             # WCCR_AUTO_LUNCH_SETTING_V1
             # Auto Lunch is independently permission-checked.
@@ -21737,6 +21904,11 @@ def change_password(user_id):
     from models import User
 
     user = User.query.get_or_404(user_id)
+    # WCCR_PRIMARY_ACCOUNT_GUARD_V1
+    from flask import abort as _guard_abort
+    from services.primary_account_guard_v1 import account_allowed
+    if not account_allowed(current_user, user, 'password'):
+        _guard_abort(403)
 
     role = (current_user.role or '').lower()
     is_self = current_user.id == user_id
@@ -21745,11 +21917,11 @@ def change_password(user_id):
     # admin â†’ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ user Ð¸ ÑÐµÐ±Ñ
     # Ð¾ÑÑ‚Ð°Ð»ÑŒÐ½Ñ‹Ðµ â†’ Ñ‚Ð¾Ð»ÑŒÐºÐ¾ ÑÐµÐ±Ñ
     if role == 'admin':
-        if (user.role or '').lower() != 'user' and not is_self:
+        if (user.role or '').lower() not in ('user', 'delivery') and not is_self:
             # not allowed
             if request.headers.get('X-Requested-With') == 'fetch':
                 return jsonify({"ok": False, "error": "Access denied"}), 403
-            flash("Admins can only change passwords for users with role 'user' or themselves.", "danger")
+            flash("Admins can only change passwords for User or Delivery accounts, or themselves.", "danger")
             return redirect(url_for('inventory.dashboard'))
 
     elif role != 'superadmin' and not is_self:
@@ -21805,6 +21977,11 @@ def change_password(user_id):
 @login_required
 def delete_user(user_id):
     user = User.query.get_or_404(user_id)
+    # WCCR_PRIMARY_ACCOUNT_GUARD_V1
+    from flask import abort as _guard_abort
+    from services.primary_account_guard_v1 import account_allowed
+    if not account_allowed(current_user, user, 'delete'):
+        _guard_abort(403)
 
     actor_role = (current_user.role or "").strip().lower()
 
@@ -21850,7 +22027,7 @@ def delete_user(user_id):
         actor_role != ROLE_SUPERADMIN
         and target_role not in {
             ROLE_TECHNICIAN,
-            ROLE_USER,
+            ROLE_USER, "delivery",
             ROLE_VIEWER,
         }
     ):
@@ -22310,6 +22487,9 @@ def import_parts_upload():
     # ===== helpers ============================================================
     def _supplier_to_default_location(supplier_hint: str | None) -> str:
         s = (supplier_hint or "").lower()
+        # WCCR_KIMBALL_PARSER_V1_INTEGRATION
+        if "kimball" in s:
+            return "KIMBALL"
         for key, loc in SUPPLIER_LOC_DEFAULTS.items():
             if key in s:
                 return loc
@@ -23457,54 +23637,166 @@ def import_parts_upload():
 
     # ===== B) Ð¿ÐµÑ€Ð²Ð°Ñ Ð·Ð°Ð³Ñ€ÑƒÐ·ÐºÐ° Ñ„Ð°Ð¹Ð»Ð° â†’ Ð¿Ñ€ÐµÐ²ÑŒÑŽ ==================================
     if request.method == "POST":
-        f = request.files.get("file")
-        if not f or not f.filename.strip():
-            flash('Please select a file (.pdf, .xlsx, .xls or .csv).', "warning")
-            return redirect(request.url)
-
-        filename   = secure_filename(f.filename)
-        upload_dir = current_app.config.get(
-            "UPLOAD_FOLDER",
-            os.path.join(current_app.instance_path, "uploads")
-        )
-        os.makedirs(upload_dir, exist_ok=True)
-        # WCCR AUTO PDF V1.3D - unique upload
-        import uuid
-        path = os.path.join(
-            upload_dir, f"{uuid.uuid4().hex}_{filename}"
-        )
-        f.save(path)
-
+        # WCCR_SUPPLYHOUSE_SINGLE_UPLOAD_V2
         from flask import session as flask_session
         import hashlib
+        import secrets
+        import time
 
-        flask_session.pop("wccr_v13d_pdf", None)
+        resume_token = (
+            request.form.get("supplyhouse_resume_token") or ""
+        ).strip()
 
-        if filename.lower().endswith(".pdf"):
+        if resume_token:
+            pending = flask_session.get(
+                "wccr_supplyhouse_pending_v2"
+            ) or {}
 
-            with open(path, "rb") as pdf_stream:
-                pdf_data = pdf_stream.read(10 * 1024 * 1024 + 1)
+            uid = str(getattr(current_user, "id", "") or "")
+            expected_token = str(pending.get("token") or "")
+            selected = (
+                request.form.get(
+                    "supplyhouse_invoice_selection"
+                ) or ""
+            ).strip().upper()
 
-            if (
-                len(pdf_data) > 10 * 1024 * 1024
-                or not pdf_data.startswith(b"%PDF-")
-                or b"%%EOF" not in pdf_data[-2048:]
-            ):
-                try:
-                    os.remove(path)
-                except OSError:
-                    pass
-                flash("Invalid PDF or PDF exceeds 10 MB.", "danger")
+            valid = (
+                bool(uid)
+                and bool(expected_token)
+                and secrets.compare_digest(
+                    resume_token, expected_token
+                )
+                and pending.get("user") == uid
+                and selected in pending.get("invoices", [])
+                and 0 <= time.time() - float(
+                    pending.get("created", 0)
+                ) <= 1800
+            )
+
+            if not valid:
+                flash(
+                    "Invoice selection expired or invalid. "
+                    "Please upload the PDF again.",
+                    "warning"
+                )
                 return redirect(
                     url_for("inventory.import_parts_upload")
                 )
 
+            path = pending.get("path", "")
+            filename = pending.get("filename", "")
+
+            upload_root = os.path.realpath(
+                current_app.config.get(
+                    "UPLOAD_FOLDER",
+                    os.path.join(
+                        current_app.instance_path, "uploads"
+                    )
+                )
+            )
+
+            try:
+                actual_path = os.path.realpath(path)
+
+                if (
+                    not path
+                    or os.path.islink(path)
+                    or not os.path.isfile(actual_path)
+                    or os.path.normcase(
+                        os.path.commonpath(
+                            [upload_root, actual_path]
+                        )
+                    ) != os.path.normcase(upload_root)
+                    or not filename.lower().endswith(".pdf")
+                    or not actual_path.lower().endswith(".pdf")
+                ):
+                    raise ValueError("Invalid stored PDF")
+
+                with open(actual_path, "rb") as stream:
+                    pdf_data = stream.read(
+                        10 * 1024 * 1024 + 1
+                    )
+
+                if (
+                    len(pdf_data) > 10 * 1024 * 1024
+                    or not pdf_data.startswith(b"%PDF-")
+                    or b"%%EOF" not in pdf_data[-2048:]
+                    or hashlib.sha256(pdf_data).hexdigest()
+                        != pending.get("sha256")
+                ):
+                    raise ValueError("Stored PDF changed")
+
+            except (OSError, ValueError):
+                flash(
+                    "Stored PDF unavailable or invalid. "
+                    "Please upload it again.",
+                    "danger"
+                )
+                return redirect(
+                    url_for("inventory.import_parts_upload")
+                )
+
+            path = actual_path
+
             flask_session["wccr_v13d_pdf"] = {
-                "path": os.path.realpath(path),
+                "path": path,
                 "filename": filename,
-                "sha256": hashlib.sha256(pdf_data).hexdigest(),
-                "user": str(getattr(current_user, "id", "")),
+                "sha256": pending["sha256"],
+                "user": uid,
             }
+
+        else:
+            flask_session.pop(
+                "wccr_supplyhouse_pending_v2", None
+            )
+            f = request.files.get("file")
+            if not f or not f.filename.strip():
+                flash('Please select a file (.pdf, .xlsx, .xls or .csv).', "warning")
+                return redirect(request.url)
+
+            filename   = secure_filename(f.filename)
+            upload_dir = current_app.config.get(
+                "UPLOAD_FOLDER",
+                os.path.join(current_app.instance_path, "uploads")
+            )
+            os.makedirs(upload_dir, exist_ok=True)
+            # WCCR AUTO PDF V1.3D - unique upload
+            import uuid
+            path = os.path.join(
+                upload_dir, f"{uuid.uuid4().hex}_{filename}"
+            )
+            f.save(path)
+
+            from flask import session as flask_session
+            import hashlib
+
+            flask_session.pop("wccr_v13d_pdf", None)
+
+            if filename.lower().endswith(".pdf"):
+
+                with open(path, "rb") as pdf_stream:
+                    pdf_data = pdf_stream.read(10 * 1024 * 1024 + 1)
+
+                if (
+                    len(pdf_data) > 10 * 1024 * 1024
+                    or not pdf_data.startswith(b"%PDF-")
+                    or b"%%EOF" not in pdf_data[-2048:]
+                ):
+                    try:
+                        os.remove(path)
+                    except OSError:
+                        pass
+                    flash("Invalid PDF or PDF exceeds 10 MB.", "danger")
+                    return redirect(
+                        url_for("inventory.import_parts_upload")
+                    )
+
+                flask_session["wccr_v13d_pdf"] = {
+                    "path": os.path.realpath(path),
+                    "filename": filename,
+                    "sha256": hashlib.sha256(pdf_data).hexdigest(),
+                    "user": str(getattr(current_user, "id", "")),
+                }
 
         ext = os.path.splitext(path)[1].lower()
         # WCCR WCP PARSER V1.3
@@ -23524,6 +23816,15 @@ def import_parts_upload():
         is_supplyhouse = False
         supplyhouse_invoice = ""
         supplyhouse_extra = 0.0
+
+        from .kimball_parser_v1 import (
+            is_kimball_pdf, parse_kimball_pdf
+        )
+
+        is_kimball = False
+        kimball_invoice = ""
+        kimball_shipping = 0.0
+        kimball_date = ""
         is_miele = ext == ".pdf" and is_miele_pdf(path)
         miele_invoice = ''
         miele_freight = 0.0
@@ -23542,17 +23843,120 @@ def import_parts_upload():
                         ext == ".pdf" and is_supplyhouse_pdf(path)
                     )
                     if is_supplyhouse:
-                        df, supplyhouse_invoice, supplyhouse_extra = (
-                            parse_supplyhouse_pdf(path)
+                        # WCCR_SUPPLYHOUSE_MULTI_V2_STEP3
+                        from .supplyhouse_parser_v2 import (
+                            parse_supplyhouse_multi_pdf
                         )
+
+                        try:
+                            supplyhouse_results = (
+                                parse_supplyhouse_multi_pdf(path)
+                            )
+                        except ValueError as exc:
+                            flask_session.pop("wccr_v13d_pdf", None)
+                            flash(str(exc), "danger")
+                            return redirect(
+                                url_for("inventory.import_parts_upload")
+                            )
+
+                        selected_invoice = (
+                            request.form.get(
+                                "supplyhouse_invoice_selection"
+                            ) or ""
+                        ).strip().upper()
+
+                        if len(supplyhouse_results) > 1:
+                            available_invoices = [
+                                item[1]
+                                for item in supplyhouse_results
+                            ]
+
+                            if selected_invoice not in available_invoices:
+                                pdf_state = dict(
+                                    flask_session.get(
+                                        "wccr_v13d_pdf"
+                                    ) or {}
+                                )
+
+                                if not pdf_state.get("sha256"):
+                                    flash(
+                                        "PDF session unavailable.",
+                                        "danger"
+                                    )
+                                    return redirect(
+                                        url_for(
+                                            "inventory.import_parts_upload"
+                                        )
+                                    )
+
+                                selection_token = secrets.token_hex(32)
+
+                                flask_session[
+                                    "wccr_supplyhouse_pending_v2"
+                                ] = dict(
+                                    pdf_state,
+                                    token=selection_token,
+                                    invoices=available_invoices,
+                                    created=time.time()
+                                )
+
+                                return render_template(
+                                    "supplyhouse_invoice_select_v2.html",
+                                    invoices=available_invoices,
+                                    filename=filename,
+                                    resume_token=selection_token
+                                )
+
+                            df, supplyhouse_invoice, supplyhouse_extra = next(
+                                item for item in supplyhouse_results
+                                if item[1] == selected_invoice
+                            )
+                        else:
+                            df, supplyhouse_invoice, supplyhouse_extra = (
+                                supplyhouse_results[0]
+                            )
                     else:
-                        df = dataframe_from_pdf(path, try_ocr=False) if ext == ".pdf" else load_table(path)
+                        is_kimball = (
+                            ext == ".pdf"
+                            and is_kimball_pdf(path)
+                        )
+
+                        if is_kimball:
+                            try:
+                                df, kimball_invoice, kimball_shipping = (
+                                    parse_kimball_pdf(path)
+                                )
+
+                                kimball_date = datetime.strptime(
+                                    str(df.iloc[0]["date"]),
+                                    "%m/%d/%Y"
+                                ).strftime("%Y-%m-%d")
+
+                            except ValueError as exc:
+                                flask_session.pop(
+                                    "wccr_v13d_pdf", None
+                                )
+
+                                flash(
+                                    "Kimball import: " + str(exc),
+                                    "danger"
+                                )
+
+                                return redirect(
+                                    url_for(
+                                        "inventory.import_parts_upload"
+                                    )
+                                )
+
+                        else:
+                            df = dataframe_from_pdf(path, try_ocr=False) if ext == ".pdf" else load_table(path)
 
         supplier_hint = (
             "Miele" if is_miele else
         "Coast Appliance Parts" if is_coast else
             "West Coast Parts Distributing" if is_wcp else
             "SupplyHouse.com" if is_supplyhouse else
+            "Kimball Appliance Parts" if is_kimball else
             _detect_supplier_from_content(path, df)
         )
 
@@ -23560,7 +23964,7 @@ def import_parts_upload():
         reliable_meta = None
         if (
             ext == ".pdf"
-            and not (is_miele or is_coast or is_wcp or is_supplyhouse)
+            and not (is_miele or is_coast or is_wcp or is_supplyhouse or is_kimball)
             and supplier_hint
             and "reliable" in supplier_hint.lower()
         ):
@@ -23572,7 +23976,7 @@ def import_parts_upload():
         marcone_meta = None
         if (
             ext == ".pdf"
-            and not (is_miele or is_coast or is_wcp or is_supplyhouse)
+            and not (is_miele or is_coast or is_wcp or is_supplyhouse or is_kimball)
             and supplier_hint
             and "marcone" in supplier_hint.lower()
         ):
@@ -23585,7 +23989,7 @@ def import_parts_upload():
             "info"
         )
 
-        if not (is_miele or is_coast or is_wcp or is_supplyhouse):
+        if not (is_miele or is_coast or is_wcp or is_supplyhouse or is_kimball):
             df = drop_vendor_noise_rows(df)
         df = fix_pn_and_description_in_df(df)
 
@@ -23601,7 +24005,7 @@ def import_parts_upload():
                 grand_total=0.0,
             )
 
-        if is_miele or is_coast or is_wcp or is_supplyhouse:
+        if is_miele or is_coast or is_wcp or is_supplyhouse or is_kimball:
             norm, issues = df.copy(), []
         else:
             norm, issues = normalize_table(
@@ -23647,6 +24051,7 @@ def import_parts_upload():
                 coast_freight if is_coast else
                 wcp_shipping if is_wcp else
                 supplyhouse_extra if is_supplyhouse else
+                kimball_shipping if is_kimball else
                 float(reliable_meta["freight"]) if reliable_meta else
                 float(marcone_meta["extra"]) if marcone_meta else 0.0
             )
@@ -23668,6 +24073,7 @@ def import_parts_upload():
             coast_invoice if is_coast else
             wcp_invoice if is_wcp else
             supplyhouse_invoice if is_supplyhouse else
+            kimball_invoice if is_kimball else
             reliable_meta["invoice"] if reliable_meta else
             marcone_meta["invoice"] if marcone_meta else
             (_infer_invoice_number(norm, path, supplier_hint) or "")
@@ -23683,12 +24089,14 @@ def import_parts_upload():
                 coast_freight if is_coast else
                 wcp_shipping if is_wcp else
                 supplyhouse_extra if is_supplyhouse else
+                kimball_shipping if is_kimball else
                 float(reliable_meta["freight"]) if reliable_meta else
                 float(marcone_meta["extra"]) if marcone_meta else 0.0
             ),
             subtotal_base=subtotal_base,
             grand_total=grand_total,
             invoice_number=invoice_guess,
+            **({"invoice_date": kimball_date} if is_kimball else {}),
         )
 
 
@@ -26524,6 +26932,117 @@ def attendance_payroll_dashboard(section="overview"):
             )
 
 
+    # WCCR_RETRO_LUNCH_TIMESHEET_V1
+    retro_day_controls = {}
+
+    if (
+        section in ("overview", "timesheets")
+        and attendance_data is not None
+        and access["attendance_view"]
+    ):
+        from services.attendance_retro_lunch_http_v1 import (
+            HTTP_ENABLED as _retro_http,
+            can_access as _retro_access,
+            local_today as _retro_today,
+        )
+        from services.attendance_retro_lunch_shared_v1 import (
+            RETRO_LUNCH_ENABLED as _retro_enabled,
+            ALLOCATION_KEY as _retro_allocation_key,
+        )
+        from services.attendance_report_daily_v2 import (
+            calculate_daily_report as _retro_daily,
+        )
+        from services.employee_time_settings import (
+            make_csrf_token as _retro_csrf,
+        )
+
+        _retro_date = _retro_today()
+
+        _retro_can_edit = bool(
+            _retro_http and _retro_enabled
+            and _retro_access(current_user)
+        )
+
+        _retro_enabled_users = set()
+
+        if _retro_can_edit:
+            _retro_enabled_users = {
+                uid for (uid,) in db.session.query(User.id)
+                .filter(
+                    User.employee_auto_lunch_enabled.is_(True),
+                    User.role != "technician",
+                ).all()
+            }
+
+        for _retro_row in attendance_data.get(
+            "daily_timesheets", []
+        ):
+            _retro_uid = _retro_row["user_id"]
+            _retro_day = str(_retro_row["date"])
+
+            _retro_saved = _retro_row.get(
+                _retro_allocation_key
+            )
+
+            if _retro_enabled and _retro_saved:
+                _retro_result = _retro_daily(
+                    _retro_row,
+                    today=_retro_date,
+                )
+
+                _retro_row["_retro_display"] = {
+                    "worked": _retro_result.get("worked_seconds"),
+                    "lunch": _retro_result.get("lunch_seconds"),
+                    "status": _retro_result.get("retro_lunch_status"),
+                }
+
+            if not _retro_can_edit:
+                continue
+
+            if _retro_day >= _retro_date.isoformat():
+                continue
+
+            _retro_parts = [
+                p for p in _retro_row.get("parts", [])
+                if p.get("status") != "voided"
+            ]
+
+            _retro_safe = bool(
+                _retro_parts
+                and not any(
+                    _retro_row.get(k)
+                    for k in (
+                        "open", "needs_review",
+                        "overlap", "unverified"
+                    )
+                )
+                and not any(
+                    p.get("open")
+                    or p.get("requires_review")
+                    or p.get("unverified")
+                    or p.get("has_idle")
+                    or p.get("lunch") != 0
+                    for p in _retro_parts
+                )
+            )
+
+            if _retro_saved or (
+                _retro_safe
+                and _retro_uid in _retro_enabled_users
+                and any(
+                    not p.get("auto_lunch_enabled")
+                    for p in _retro_parts
+                )
+            ):
+                retro_day_controls[
+                    (_retro_uid, _retro_day)
+                ] = {
+                    "csrf": _retro_csrf(
+                        current_user.id, _retro_uid
+                    ),
+                    "allocation": _retro_saved,
+                }
+
     # WCCR_V8C5C_FIX41
     # Presentation-only adjustment. Payroll remains untouched.
     if (
@@ -26989,8 +27508,24 @@ def attendance_payroll_dashboard(section="overview"):
 
         payroll_preview_totals = _pay_totals
 
+    # WCCR_ADMIN_ATTENDANCE_UI_V1
+    from services.attendance_admin_ui_v1 import (
+        build_admin_attendance_ui,
+    )
+
+    admin_attendance_ui = {}
+
+    if attendance_data and access.get("attendance_view"):
+        admin_attendance_ui = build_admin_attendance_ui(
+            db,
+            current_user,
+            attendance_data,
+            section,
+        )
+
     return render_template(
         "attendance_payroll_dashboard.html",
+        admin_attendance_ui=admin_attendance_ui,
         correction_pending_count=correction_pending_count,
         section=section,
         access=access,
@@ -27000,6 +27535,7 @@ def attendance_payroll_dashboard(section="overview"):
         payroll_preview_rows=payroll_preview_rows,
         payroll_preview_totals=payroll_preview_totals,
         attendance_data=attendance_data,
+        retro_day_controls=retro_day_controls,
         timesheet_from=timesheet_from,
         timesheet_to=timesheet_to,
         void_csrf_token=(
@@ -27008,6 +27544,219 @@ def attendance_payroll_dashboard(section="overview"):
         ),
     )
 # WCCR_ATTENDANCE_PAYROLL_V29B_END
+
+# WCCR_ATTENDANCE_REPORT_SERVER_V2
+@inventory_bp.route(
+    "/attendance-payroll/timesheets/report/<string:report_format>",
+    methods=["GET"],
+)
+@login_required
+def attendance_report_v2(report_format):
+    from flask import (
+        abort, request, current_app,
+        render_template, send_file, make_response,
+    )
+    from flask_login import current_user
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    from zoneinfo import ZoneInfo
+    import json
+
+    from services.erp_access_service import ErpAccessService
+    from services.employee_time_policy import DEFAULT_POLICY
+    from services.attendance_dashboard_service import (
+        get_attendance_dashboard_data,
+    )
+    from services.attendance_report_period_v2 import (
+        calculate_period_report,
+    )
+
+    if not ErpAccessService.is_allowed(
+        current_user,
+        "erp.attendance.view_all",
+        default_allowed=False,
+    ):
+        abort(403)
+
+    if report_format not in ("print", "xlsx"):
+        abort(404)
+
+    now = datetime.now(
+        ZoneInfo("America/Los_Angeles")
+    )
+    today = now.date()
+
+    try:
+        first = datetime.strptime(
+            request.args.get("from", ""),
+            "%Y-%m-%d",
+        ).date()
+
+        last = datetime.strptime(
+            request.args.get("to", ""),
+            "%Y-%m-%d",
+        ).date()
+
+        employee_raw = request.args.get(
+            "employee_id", ""
+        ).strip()
+
+        employee_id = (
+            int(employee_raw)
+            if employee_raw else None
+        )
+
+        if employee_id is not None and employee_id <= 0:
+            raise ValueError("Invalid employee")
+
+        if (
+            last < first
+            or last > today
+            or (last - first).days > 30
+        ):
+            raise ValueError("Invalid period")
+
+    except (ValueError, TypeError, OverflowError):
+        abort(400)
+
+    try:
+        # WCCR_ATTENDANCE_WORKWEEK_CONTEXT_FIX_V263
+        monday = first - timedelta(
+            days=first.weekday()
+        )
+
+        sunday = last + timedelta(
+            days=6 - last.weekday()
+        )
+
+        required_end = min(sunday, today)
+
+        policy_path = (
+            Path(current_app.instance_path)
+            / "employee_time_policy.json"
+        )
+
+        policy = (
+            json.loads(
+                policy_path.read_text(
+                    encoding="utf-8"
+                )
+            )
+            if policy_path.is_file()
+            else DEFAULT_POLICY
+        )
+
+        paid_break = policy["paid_break_minutes"]
+
+        if (
+            type(paid_break) is not int
+            or not 0 <= paid_break <= 120
+        ):
+            raise ValueError("Invalid paid break policy")
+
+        rows = []
+        cursor = monday
+
+        while cursor <= required_end:
+            chunk_end = min(
+                cursor + timedelta(days=27),
+                required_end,
+            )
+
+            data = get_attendance_dashboard_data(
+                db,
+                paid_break_minutes=paid_break,
+                can_review=True,
+                now=now,
+                start_date=cursor,
+                end_date=chunk_end,
+            )
+
+            for row in data["daily_timesheets"]:
+                if (
+                    employee_id is None
+                    or row["user_id"] == employee_id
+                ):
+                    rows.append(row)
+
+            cursor = chunk_end + timedelta(days=1)
+
+        report = calculate_period_report(
+            rows,
+            first=first,
+            last=last,
+            today=today,
+            context_start=monday,
+            context_end=required_end,
+            include_open=False,
+        )
+
+        generated = now.strftime(
+            "%m/%d/%Y %I:%M:%S %p %Z"
+        )
+
+        if report_format == "print":
+            response = make_response(
+                render_template(
+                    "attendance_report_print_v2.html",
+                    report=report,
+                    generated_at=generated,
+                )
+            )
+        else:
+            from services.attendance_report_excel_v2 import (
+                build_attendance_xlsx,
+            )
+
+            output = build_attendance_xlsx(
+                report,
+                generated_at=generated,
+            )
+
+            suffix = (
+                "_employee_" + str(employee_id)
+                if employee_id is not None
+                else "_all_employees"
+            )
+
+            filename = (
+                "WCCR_Attendance_"
+                + first.isoformat()
+                + "_"
+                + last.isoformat()
+                + suffix
+                + ".xlsx"
+            )
+
+            response = send_file(
+                output,
+                mimetype=(
+                    "application/vnd.openxmlformats-"
+                    "officedocument.spreadsheetml.sheet"
+                ),
+                as_attachment=True,
+                download_name=filename,
+                max_age=0,
+            )
+
+        response.headers["Cache-Control"] = (
+            "private, no-store, max-age=0"
+        )
+        response.headers["Pragma"] = "no-cache"
+        response.headers["X-Content-Type-Options"] = (
+            "nosniff"
+        )
+
+        return response
+
+    except Exception:
+        current_app.logger.exception(
+            "WCCR Attendance Report V2 failed"
+        )
+        abort(503)
+
+# WCCR_ATTENDANCE_REPORT_SERVER_V2_END
+
 
 
 # WCCR_SHIFT_VOID_RESTORE_V1
@@ -27674,3 +28423,758 @@ def wccr_receiving_original_pdf_delete(batch_id):
     )
     return redirect(destination)
 
+
+# WCCR_RETRO_LUNCH_HTTP_V1
+
+@inventory_bp.route(
+    "/attendance-payroll/timesheets/"
+    "<int:user_id>/recalculate-lunch",
+    methods=["POST"],
+)
+@login_required
+def attendance_retro_lunch_apply_v1(user_id):
+    from flask import (
+        abort, request, flash, redirect,
+        url_for, current_app,
+    )
+    from flask_login import current_user
+
+    from services.employee_time_settings import (
+        verify_csrf_token,
+    )
+    from services.employee_time_policy import (
+        load_policy,
+    )
+    from services.attendance_retro_lunch_http_v1 import (
+        HTTP_ENABLED,
+        can_access,
+        local_today,
+        parse_period,
+        historical_period_guard,
+        format_result,
+    )
+    from services.attendance_retro_lunch_apply_v1 import (
+        apply_period,
+    )
+
+    if not HTTP_ENABLED:
+        abort(404)
+
+    if not can_access(current_user):
+        abort(403)
+
+    tokens = request.form.getlist(
+        "employee_time_csrf"
+    )
+
+    if len(tokens) != 1 or not verify_csrf_token(
+        tokens[0], current_user.id, user_id
+    ):
+        abort(400)
+
+    target = db.session.get(User, user_id)
+
+    if target is None:
+        abort(404)
+
+    if (target.role or "").strip().lower() == "technician":
+        abort(403)
+
+    if not target.employee_auto_lunch_enabled:
+        flash(
+            "Enable Auto Lunch before recalculation.",
+            "warning",
+        )
+        return redirect(url_for(
+            "inventory.attendance_payroll_dashboard"
+        ))
+
+    try:
+        first_values = request.form.getlist("first")
+        last_values = request.form.getlist("last")
+
+        if (
+            len(first_values) != 1
+            or len(last_values) != 1
+            or first_values[0] != last_values[0]
+        ):
+            abort(400)
+
+        first, last, skipped_today = parse_period(
+            first_values[0],
+            last_values[0],
+            today=local_today(),
+        )
+
+    except (ValueError, TypeError):
+        abort(400)
+
+    if first is None:
+        flash(
+            "No completed historical days selected.",
+            "info",
+        )
+        return redirect(url_for(
+            "inventory.attendance_payroll_dashboard"
+        ))
+
+    try:
+        policy = load_policy()
+
+        # WCCR_RETRO_HTTP_TRANSACTION_BOUNDARY_V1
+        if (
+            db.session.new
+            or db.session.dirty
+            or db.session.deleted
+        ):
+            raise RuntimeError(
+                "Unexpected pending ORM changes"
+            )
+
+        db.session.rollback()
+
+        outcome = apply_period(
+            db,
+            actor=current_user,
+            user_id=user_id,
+            first=first,
+            last=last,
+            paid_break_minutes=policy[
+                "paid_break_minutes"
+            ],
+            period_is_editable=historical_period_guard,
+        )
+
+        flash(
+            format_result(outcome, skipped_today),
+            "success",
+        )
+
+    except PermissionError:
+        db.session.rollback()
+        abort(403)
+
+    except Exception:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Retro Auto Lunch Apply failed for employee %s",
+            user_id,
+        )
+
+        flash(
+            "Recalculation was not saved. "
+            "Review attendance and meal waiver settings.",
+            "danger",
+        )
+
+    return redirect(url_for(
+        "inventory.attendance_payroll_dashboard"
+    ))
+
+
+@inventory_bp.route(
+    "/attendance-payroll/timesheets/"
+    "<int:user_id>/undo-lunch",
+    methods=["POST"],
+)
+@login_required
+def attendance_retro_lunch_undo_v1(user_id):
+    from flask import (
+        abort, request, flash, redirect,
+        url_for, current_app,
+    )
+    from flask_login import current_user
+
+    from services.employee_time_settings import (
+        verify_csrf_token,
+    )
+    from services.attendance_retro_lunch_http_v1 import (
+        HTTP_ENABLED,
+        can_access,
+        parse_date,
+        historical_period_guard,
+    )
+    from services.attendance_retro_lunch_apply_v1 import (
+        undo_allocation,
+    )
+
+    if not HTTP_ENABLED:
+        abort(404)
+
+    if not can_access(current_user):
+        abort(403)
+
+    tokens = request.form.getlist(
+        "employee_time_csrf"
+    )
+
+    if len(tokens) != 1 or not verify_csrf_token(
+        tokens[0], current_user.id, user_id
+    ):
+        abort(400)
+
+    try:
+        ids = request.form.getlist("allocation_id")
+        dates = request.form.getlist("work_date")
+        reasons = request.form.getlist("reason")
+
+        if (
+            len(ids) != 1
+            or len(dates) != 1
+            or len(reasons) != 1
+        ):
+            abort(400)
+
+        allocation_id = int(ids[0])
+        work_date = parse_date(dates[0])
+        reason = reasons[0].strip()
+
+        if (
+            allocation_id <= 0
+            or not 4 <= len(reason) <= 1000
+        ):
+            abort(400)
+
+    except (ValueError, TypeError):
+        abort(400)
+
+    try:
+        # WCCR_RETRO_HTTP_TRANSACTION_BOUNDARY_V1
+        if (
+            db.session.new
+            or db.session.dirty
+            or db.session.deleted
+        ):
+            raise RuntimeError(
+                "Unexpected pending ORM changes"
+            )
+
+        db.session.rollback()
+
+        undo_allocation(
+            db,
+            actor=current_user,
+            user_id=user_id,
+            work_date=work_date,
+            allocation_id=allocation_id,
+            reason=reason,
+            period_is_editable=historical_period_guard,
+        )
+
+        flash(
+            "Auto Lunch estimate removed.",
+            "success",
+        )
+
+    except PermissionError:
+        db.session.rollback()
+        abort(403)
+
+    except Exception:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Retro Auto Lunch Undo failed for employee %s",
+            user_id,
+        )
+
+        flash(
+            "Undo was not saved. "
+            "Refresh the attendance record.",
+            "danger",
+        )
+
+    return redirect(url_for(
+        "inventory.attendance_payroll_dashboard"
+    ))
+
+
+# WCCR_ADMIN_ATTENDANCE_HTTP_V1
+
+def _attendance_admin_dispatch_v1(action):
+    from flask import (
+        abort, request, flash, redirect,
+        url_for, current_app
+    )
+    from flask_login import current_user
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from services.erp_access_service import ErpAccessService
+    from services.attendance_admin_http_v1 import (
+        HTTP_ENABLED,
+        one,
+        positive_id,
+        authorize,
+        parse_add_shift,
+    )
+    from services.attendance_admin_permissions_v1 import (
+        require_admin_shift_action,
+    )
+    from services.attendance_admin_shift_v1 import (
+        AdminShiftError,
+        add_completed_shift,
+    )
+    from services.attendance_admin_clock_v1 import (
+        clock_in,
+        clock_out,
+    )
+
+    if not HTTP_ENABLED:
+        abort(404)
+
+    if action not in ("add_shift", "clock_in", "clock_out"):
+        abort(404)
+
+    if not ErpAccessService.is_allowed(
+        current_user,
+        "erp.attendance.view_all",
+        default_allowed=False,
+    ):
+        abort(403)
+
+    try:
+        require_admin_shift_action(current_user, action)
+    except PermissionError:
+        abort(403)
+
+    try:
+        employee_id = positive_id(
+            one(request.form, "employee_id")
+        )
+        authorize(
+            current_user,
+            employee_id,
+            request.form,
+            action,
+        )
+    except PermissionError:
+        abort(403)
+    except AdminShiftError:
+        abort(400)
+
+    section = (
+        "timesheets"
+        if action == "add_shift"
+        else "attendance"
+    )
+
+    destination = url_for(
+        "inventory.attendance_payroll_dashboard",
+        section=section,
+    )
+
+    try:
+        if action == "add_shift":
+            data = parse_add_shift(request.form)
+
+            if data["employee_id"] != employee_id:
+                abort(400)
+
+            day = data["start"].astimezone(
+                ZoneInfo("America/Los_Angeles")
+            ).date().isoformat()
+
+            destination = url_for(
+                "inventory.attendance_payroll_dashboard",
+                section="timesheets",
+                **{"from": day, "to": day}
+            )
+
+            add_completed_shift(
+                actor=current_user,
+                **data
+            )
+
+            message = "Employee shift added."
+
+        elif action == "clock_in":
+            reason = one(request.form, "reason")
+
+            clock_in(
+                actor=current_user,
+                employee_id=employee_id,
+                reason=reason,
+            )
+
+            message = "Employee clocked in."
+
+        else:
+            reason = one(request.form, "reason")
+
+            expected_shift_id = positive_id(
+                one(request.form, "expected_shift_id")
+            )
+
+            clock_out(
+                actor=current_user,
+                employee_id=employee_id,
+                expected_shift_id=expected_shift_id,
+                reason=reason,
+            )
+
+            message = "Employee clocked out."
+
+        flash(message, "success")
+
+    except PermissionError:
+        db.session.rollback()
+        abort(403)
+
+    except (AdminShiftError, ValueError) as exc:
+        db.session.rollback()
+        flash(str(exc), "danger")
+
+    except Exception:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Administrative attendance operation failed: %s",
+            action,
+        )
+
+        flash(
+            "Attendance operation failed. Check application logs.",
+            "danger",
+        )
+
+    return redirect(destination, code=303)
+
+
+@inventory_bp.route(
+    "/attendance-payroll/admin/add-shift",
+    methods=["POST"],
+)
+@login_required
+def attendance_admin_add_shift_v1():
+    return _attendance_admin_dispatch_v1("add_shift")
+
+
+@inventory_bp.route(
+    "/attendance-payroll/admin/clock-in",
+    methods=["POST"],
+)
+@login_required
+def attendance_admin_clock_in_v1():
+    return _attendance_admin_dispatch_v1("clock_in")
+
+
+@inventory_bp.route(
+    "/attendance-payroll/admin/clock-out",
+    methods=["POST"],
+)
+@login_required
+def attendance_admin_clock_out_v1():
+    return _attendance_admin_dispatch_v1("clock_out")
+
+
+
+# WCCR_EMPLOYEE_SETTINGS_ROLE_V1
+@inventory_bp.route(
+    "/attendance-payroll/employee-settings/<int:user_id>/role",
+    methods=["POST"],
+)
+@login_required
+def attendance_employee_role_v1(user_id):
+    from flask import abort, flash, redirect, url_for, current_app
+    from services.employee_time_settings import verify_csrf_token
+    from services.user_atomic_role_assignment_v1 import assign_role
+
+    if (
+        not current_user.is_authenticated
+        or not current_user.is_active
+        or (current_user.role or "").lower() != "superadmin"
+    ):
+        abort(403)
+
+    actor_id = int(current_user.id)
+
+    if user_id <= 0 or user_id == actor_id:
+        abort(403)
+
+    tokens = request.form.getlist("employee_time_csrf")
+    roles = request.form.getlist("role")
+    previous = request.form.getlist("expected_role")
+
+    if not (len(tokens) == len(roles) == len(previous) == 1):
+        abort(400)
+
+    if not verify_csrf_token(tokens[0], actor_id, user_id):
+        abort(403)
+
+    destination = url_for(
+        "inventory.attendance_employee_settings_v1"
+    )
+
+    try:
+        response = assign_role(
+            actor_id=actor_id,
+            target_id=user_id,
+            new_role=roles[0],
+            expected_role=previous[0],
+            source="employee_settings",
+        )
+
+    except PermissionError:
+        abort(403)
+
+    except LookupError:
+        abort(404)
+
+    except ValueError as error:
+        flash(str(error), "warning")
+        return redirect(destination, code=303)
+
+    except Exception:
+        current_app.logger.exception(
+            "Atomic employee role assignment failed"
+        )
+        flash("Unable to change employee role.", "danger")
+        return redirect(destination, code=303)
+
+    if response["changed"]:
+        flash(
+            "Employee role updated to "
+            + roles[0].title() + ".",
+            "success",
+        )
+
+    return redirect(destination, code=303)
+
+
+
+
+# WCCR_ROLE_ASSIGNMENT_AUDIT_HTTP_V1
+
+@inventory_bp.route(
+    "/users/role-assignment-history",
+    methods=["GET"]
+)
+@login_required
+def user_role_assignment_history_v1():
+    from flask import (
+        request, abort, render_template,
+        url_for, make_response
+    )
+
+    from services.user_role_audit_presentation_v1 import (
+        load_audit_page,
+        parse_filters,
+    )
+
+    if not (
+        current_user.is_authenticated
+        and current_user.is_active
+        and current_user.role == "superadmin"
+    ):
+        abort(403)
+
+    allowed_arguments = {"scope", "before_id"}
+
+    if set(request.args) - allowed_arguments:
+        abort(400)
+
+    for name in allowed_arguments:
+        if len(request.args.getlist(name)) > 1:
+            abort(400)
+
+    scope = request.args.get("scope")
+    before_id = request.args.get("before_id")
+
+    try:
+        parse_filters(scope, before_id)
+    except ValueError:
+        abort(400)
+
+    try:
+        page = load_audit_page(
+            db.session,
+            actor=current_user,
+            scope=scope,
+            before_id=before_id,
+        )
+    except PermissionError:
+        abort(403)
+
+    endpoint = (
+        "inventory.user_role_assignment_history_v1"
+    )
+
+    delegated_url = url_for(
+        endpoint,
+        scope="delegated",
+    )
+
+    all_url = url_for(
+        endpoint,
+        scope="all",
+    )
+
+    next_url = None
+
+    if page["next_before_id"] is not None:
+        next_url = url_for(
+            endpoint,
+            scope=page["scope"],
+            before_id=page["next_before_id"],
+        )
+
+    response = make_response(
+        render_template(
+            "user_role_assignment_audit_v1.html",
+            rows=page["rows"],
+            delegated_only=page["delegated_only"],
+            delegated_url=delegated_url,
+            all_url=all_url,
+            next_url=next_url,
+        )
+    )
+
+    response.headers["Cache-Control"] = (
+        "no-store, private, max-age=0"
+    )
+
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+
+    return response
+
+
+
+
+# WCCR_MANAGE_USERS_ROLE_ASSIGNMENT_V1
+@inventory_bp.route(
+    "/users/<int:user_id>/assign-role",
+    methods=["POST"],
+)
+@login_required
+def manage_users_role_assignment_v1(user_id):
+    from flask import (
+        abort,
+        flash,
+        redirect,
+        url_for,
+        current_app,
+        request,
+    )
+    from services.employee_time_settings import (
+        verify_csrf_token,
+    )
+    from services.user_atomic_role_assignment_v1 import (
+        assign_role,
+    )
+    from services.primary_superadmin_v1 import (
+        can_enter_user_management,
+    )
+
+    if not can_enter_user_management(current_user):
+        abort(403)
+
+    # Admin delegation remains disabled until certified.
+    if (current_user.role or "").lower() != "superadmin":
+        abort(403)
+
+    actor_id = int(current_user.id)
+
+    if user_id <= 0 or user_id == actor_id:
+        abort(403)
+
+    tokens = request.form.getlist("employee_time_csrf")
+    roles = request.form.getlist("role")
+    expected_roles = request.form.getlist("expected_role")
+
+    if not (
+        len(tokens) == 1
+        and len(roles) == 1
+        and len(expected_roles) == 1
+    ):
+        abort(400)
+
+    if not verify_csrf_token(
+        tokens[0],
+        actor_id,
+        user_id,
+    ):
+        abort(403)
+
+    destination = url_for("inventory.users")
+
+    try:
+        response = assign_role(
+            actor_id=actor_id,
+            target_id=user_id,
+            new_role=roles[0],
+            expected_role=expected_roles[0],
+            source="manage_users",
+        )
+
+    except PermissionError:
+        abort(403)
+
+    except LookupError:
+        abort(404)
+
+    except ValueError as error:
+        flash(str(error), "warning")
+        return redirect(destination, code=303)
+
+    except Exception:
+        current_app.logger.exception(
+            "Manage Users role assignment failed"
+        )
+        flash(
+            "Role assignment failed. No changes were saved.",
+            "danger",
+        )
+        return redirect(destination, code=303)
+
+    if response["changed"]:
+        flash(
+            "Employee role updated successfully.",
+            "success",
+        )
+    else:
+        flash(
+            "Employee role is unchanged.",
+            "info",
+        )
+
+    return redirect(destination, code=303)
+
+
+# WCCR_SHARED_ROLE_UI_CONTEXT_V1
+def _wccr_role_ui_options_v1(actor, target):
+    from services.primary_superadmin_v1 import (
+        can_assign_role_boundary,
+    )
+    from services.user_role_policy_v1 import ROLE_OPTIONS
+
+    if (
+        not getattr(actor, "is_authenticated", False)
+        or not getattr(actor, "is_active", False)
+        or (actor.role or "").lower() != "superadmin"
+    ):
+        return ()
+
+    return tuple(
+        (value, caption)
+        for value, caption in ROLE_OPTIONS
+        if can_assign_role_boundary(
+            actor, target, value
+        )
+    )
+
+
+@inventory_bp.app_context_processor
+def _wccr_role_ui_context_v1():
+    from services.primary_superadmin_v1 import read_owner_id
+
+    def role_owner_id():
+        return read_owner_id()
+
+    return {
+        "wccr_role_ui_options": _wccr_role_ui_options_v1,
+        "wccr_role_owner_id": role_owner_id,
+    }

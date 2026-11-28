@@ -526,7 +526,7 @@
           {# ERP ACCESS REPORTS STEP 1A - NAVBAR #}
           {% set nav_reports_role = (current_user.role or '')|lower %}
           {% set nav_reports_legacy =
-              nav_reports_role in ['admin', 'superadmin', 'accounting', 'user', 'viewer', 'technician']
+              nav_reports_role in ['admin', 'superadmin', 'accounting', 'user', 'viewer', 'technician', 'delivery']
           %}
           {% set nav_can_reports =
               current_user.is_authenticated
@@ -698,7 +698,219 @@
     </div>
   </div>
 
-  <main class="container main-wrapper">
+  
+{# WCCR_DELIVERY_UI_V1 #}
+{% if current_user.is_authenticated
+      and (current_user.role or '')|lower == 'delivery' %}
+
+<style>
+body.role-delivery .main-navbar {
+    display: none !important;
+}
+
+body.role-delivery .tech-toolbar {
+    display: none !important;
+}
+
+body.role-delivery main.main-wrapper {
+    padding-top: 1rem !important;
+}
+
+body.role-delivery.delivery-menu-open .main-navbar {
+    display: flex !important;
+    position: static !important;
+}
+
+body.role-delivery.delivery-menu-open #navbarMain {
+    display: flex !important;
+    flex-wrap: wrap;
+    width: 100%;
+    flex-basis: 100%;
+}
+
+body.role-delivery.delivery-menu-open .navbar-nav {
+    flex-wrap: wrap !important;
+}
+
+body.role-delivery.delivery-menu-open .wccr-userbox {
+    position: static !important;
+    max-width: 100% !important;
+    flex-wrap: wrap !important;
+}
+
+body.role-delivery .delivery-toolbar {
+    background: linear-gradient(
+        to bottom, #0a1a2d, #122b4a
+    );
+    color: white;
+    padding: 14px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.25);
+}
+
+.delivery-toolbar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.delivery-toolbar-title {
+    font-weight: 700;
+    font-size: .9rem;
+}
+
+.delivery-toolbar-user {
+    font-size: .8rem;
+}
+
+.delivery-toolbar-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+}
+
+.delivery-toolbar .delivery-nav-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 54px;
+    padding: 12px;
+    background: white;
+    color: #0a1a2d;
+    border: 1px solid #dbe5ff;
+    border-radius: 10px;
+    text-decoration: none;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.delivery-toolbar .delivery-nav-button:hover {
+    background: #e7f1ff;
+}
+
+.delivery-toolbar .delivery-nav-button:focus-visible {
+    outline: 3px solid #8cbcff;
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .delivery-toolbar-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .delivery-toolbar .delivery-nav-button {
+        min-height: 58px;
+        font-size: .95rem;
+    }
+}
+</style>
+
+<section class="delivery-toolbar"
+         aria-label="Delivery navigation">
+
+    <div class="delivery-toolbar-header">
+        <span class="delivery-toolbar-title">
+            WEST COAST CHIEF REPAIR
+        </span>
+
+        <span class="delivery-toolbar-user">
+            {{ current_user.username }} | DELIVERY
+        </span>
+    </div>
+
+    <div class="delivery-toolbar-grid">
+
+        {% if current_user.employee_time_tracking_enabled is sameas true %}
+        <a class="delivery-nav-button"
+           href="{{ url_for('auth.my_time') }}">
+            My Time
+        </a>
+        {% endif %}
+
+        {% if erp_access_allowed(
+            current_user,
+            'erp.work_orders.access',
+            True
+        ) %}
+        <a class="delivery-nav-button"
+           href="{{ url_for('inventory.wo_list') }}">
+            Work Orders
+        </a>
+        {% endif %}
+
+        <button type="button"
+                class="delivery-nav-button"
+                id="deliveryMenuToggle"
+                aria-controls="navbarMain"
+                aria-expanded="false">
+            ERP Menu
+        </button>
+
+        <a class="delivery-nav-button"
+           href="{{ url_for(
+               'inventory.change_password',
+               user_id=current_user.id
+           ) }}">
+            Change Password
+        </a>
+
+        <a class="delivery-nav-button"
+           href="{{ url_for('auth.logout') }}">
+            Logout
+        </a>
+
+    </div>
+</section>
+
+<script>
+(function () {
+    "use strict";
+
+    const button = document.getElementById(
+        "deliveryMenuToggle"
+    );
+
+    if (!button) return;
+
+    button.addEventListener("click", function () {
+
+        const opened = document.body.classList.toggle(
+            "delivery-menu-open"
+        );
+
+        button.setAttribute(
+            "aria-expanded",
+            opened ? "true" : "false"
+        );
+
+        button.textContent = opened
+            ? "Close ERP Menu"
+            : "ERP Menu";
+
+        if (opened) {
+            const navbar = document.querySelector(
+                ".main-navbar"
+            );
+
+            if (navbar) {
+                navbar.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+        }
+    });
+})();
+</script>
+
+{% endif %}
+{# WCCR_DELIVERY_UI_V1_END #}
+
+<main class="container main-wrapper">
     <!-- ✅ Flash container MUST have id="flash" -->
     <div id="flash" class="mt-2">
       {% with messages = get_flashed_messages(with_categories=true) %}

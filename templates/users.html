@@ -1,6 +1,20 @@
 {% extends "base.html" %}
 
 {% block content %}
+<!-- WCCR_ROLE_AUDIT_NAVIGATION_V1 -->
+{% if current_user.is_authenticated
+      and current_user.is_active
+      and current_user.role == 'superadmin' %}
+
+<div class="d-flex justify-content-end mb-3">
+    <a href="{{ url_for('inventory.user_role_assignment_history_v1') }}"
+       class="btn btn-outline-primary btn-sm">
+        Role Assignment History
+    </a>
+</div>
+
+{% endif %}
+
 
 
 <style>
@@ -251,6 +265,12 @@
                       VIEWER
                     </span>
 
+                  {% elif r == 'delivery' %}
+                    <span class="badge rounded-pill text-dark border"
+                          style="background:#e7f1ff; font-size:.7rem; font-weight:600; padding:.4rem .6rem;">
+                      DELIVERY
+                    </span>
+
                   {% elif r == 'user' %}
                     <span class="badge rounded-pill text-dark border"
                           style="background:#f8f9fa; font-size:.7rem; font-weight:600; padding:.4rem .6rem; border-color:#ced4da !important;">
@@ -318,8 +338,29 @@
                   <td class="text-end">
                     <div class="d-flex flex-wrap justify-content-end gap-2">
 
+                      {# WCCR_MANAGE_USERS_ROLE_UI_V1 #}
+                      {% if current_user.is_authenticated
+                            and current_user.is_active
+                            and (current_user.role or '')|lower == 'superadmin' %}
+
+                        {% from "user_role_control_v1.html" import role_control with context %}
+
+                        <div class="w-100 mb-2">
+                          {{ role_control(
+                              u,
+                              current_user,
+                              'inventory.manage_users_role_assignment_v1',
+                              employee_time_csrf(u.id),
+                              wccr_role_owner_id(),
+                              wccr_role_ui_options(current_user, u)
+                          ) }}
+                        </div>
+
+                      {% endif %}
+
+
                       {% if (current_user.role or '')|lower == 'superadmin'
-                            or ((current_user.role or '')|lower == 'admin' and (u.role or '')|lower in ['user','viewer','technician'])
+                            or ((current_user.role or '')|lower == 'admin' and (u.role or '')|lower in ['user','viewer','technician','delivery'])
                             or u.id == current_user.id %}
 
                         {% if (current_user.role or '')|lower == 'superadmin' %}
@@ -367,7 +408,7 @@
                                 or (
                                   (current_user.role or '')|lower == 'admin'
                                   and users_delete_allowed
-                                  and (u.role or '')|lower in ['user','viewer','technician']
+                                  and (u.role or '')|lower in ['user','viewer','technician','delivery']
                                 )
                               ) %}
                         <!-- Delete -->

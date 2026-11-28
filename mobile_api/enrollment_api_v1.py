@@ -241,7 +241,14 @@ def confirm():
 def revoke():
     try:
         data = _json()
-        _fields(data, ("user_id", "device_id", "reason"))
+        if "action" in data:
+            _fields(data, ("user_id", "device_id", "reason", "action"))
+        else:
+            _fields(data, ("user_id", "device_id", "reason"))
+
+        action = data.get("action", "block")
+        if action not in ("block", "replace", "allow"):
+            raise ValueError("Invalid phone action")
         user_id = _positive_id(data["user_id"])
 
         # Revocation must work even when My Time is disabled.
@@ -256,7 +263,7 @@ def revoke():
         with closing(_connection()) as conn:
             revoke_device(
                 conn, current_user, user_id,
-                data["device_id"], reason,
+                data["device_id"], reason, action=action,
             )
 
         return jsonify({"ok": True, "revoked": True})

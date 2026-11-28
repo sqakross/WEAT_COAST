@@ -21,6 +21,15 @@
     </a>
     {% endfor %}
 
+
+    {# WCCR_EMPLOYEE_SETTINGS_V1 #}
+    {% if access.attendance_manage %}
+    <a class="btn btn-sm btn-outline-secondary"
+       href="{{ url_for('inventory.attendance_employee_settings_v1') }}">
+      Employee Settings
+    </a>
+    {% endif %}
+
     <div class="dropdown">
       <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
               type="button" data-bs-toggle="dropdown"

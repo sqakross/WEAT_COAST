@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SupplyHouse Invoice Selection</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f6f8;
+    margin: 0;
+    padding: 40px 20px;
+}
+.panel {
+    max-width: 650px;
+    margin: auto;
+    padding: 28px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+select, input, button {
+    font-size: 16px;
+    padding: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 8px 0 18px;
+}
+button {
+    background: #2459a6;
+    color: white;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="panel">
+<h2>Select SupplyHouse Invoice</h2>
+<p>This PDF contains {{ invoices|length }} invoices.</p>
+<p>File: {{ filename }}</p>
+<form method="POST"
+      action="{{ url_for('inventory.import_parts_upload') }}"
+      enctype="multipart/form-data">
+
+{% if csrf_token is defined %}
+<input type="hidden" name="csrf_token"
+       value="{{ csrf_token() }}">
+{% endif %}
+
+<label>Invoice Number</label>
+<select name="supplyhouse_invoice_selection" required>
+{% for invoice in invoices %}
+<option value="{{ invoice }}">{{ invoice }}</option>
+{% endfor %}
+</select>
+
+<input type="hidden"
+       name="supplyhouse_resume_token"
+       value="{{ resume_token }}">
+
+<p>The PDF is already uploaded.</p>
+
+<button type="submit">Continue to Import Preview</button>
+</form>
+
+<a href="{{ url_for('inventory.import_parts_upload') }}">
+Cancel
+</a>
+</div>
+</body>
+</html>

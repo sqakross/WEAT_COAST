@@ -192,6 +192,16 @@ def wccr_biometric_status_v11():
                 (user_id, device_id)
             ).fetchall()
 
+            active_rows = conn.execute(
+                '''
+                SELECT key_id, public_key_sha256
+                FROM mobile_clock_auth_keys_v37
+                WHERE user_id=? AND device_id=?
+                  AND status='active'
+                ''',
+                (user_id, device_id)
+            ).fetchall()
+
         counts = dict(rows)
         active = counts.get("active", 0)
         pending = counts.get("pending", 0)
@@ -209,8 +219,36 @@ def wccr_biometric_status_v11():
         else:
             state = "blocked"
 
+        # WCCR_V4366_2_KEY_IDENTITY
+        active_key_id = None
+        active_key_sha256 = None
+
+        if state == "active":
+            if active != 1 or len(active_rows) != 1:
+                return jsonify({
+                    "error": "Inconsistent biometric key state"
+                }), 503
+
+            active_key_id, active_key_sha256 = active_rows[0]
+
+            if (
+                not isinstance(active_key_id, str)
+                or not active_key_id
+                or not isinstance(active_key_sha256, str)
+                or len(active_key_sha256) != 64
+                or any(
+                    c not in "0123456789abcdef"
+                    for c in active_key_sha256
+                )
+            ):
+                return jsonify({
+                    "error": "Invalid biometric key identity"
+                }), 503
+
         response = jsonify({
             "state": state,
+            "active_key_id": active_key_id,
+            "active_key_sha256": active_key_sha256,
             "initial_registration_allowed": total == 0,
             "requires_authorized_recovery": total > 0 and active == 0,
         })
@@ -350,6 +388,8 @@ def attestation_register_v389622():
                 + " | STAGE=" + _stage
                 + " | ERROR_TYPE=" + type(exc).__name__
                 + " | CAUSE_TYPE=" + _cause_type
+                # WCCR_V43712_STEP77_CERT_REASON
+                + " | CERT_REASON=" + (str(_cause) if _cause_type == "ClockCertificateChainError" and str(_cause) in ('CA certificate signing not permitted', 'CA path length exceeded', 'Certificate outside validity period', 'Certificate signature invalid', 'Duplicate certificate', 'Invalid certificate type', 'Invalid chain', 'Invalid chain length', 'Invalid trusted root fingerprints', 'Issuer is not a CA', 'Issuer/subject mismatch', 'Leaf cannot be CA', 'Leaf signing usage missing', 'RSA-PSS certificate unsupported', 'Root is not a CA', 'Root must be self-issued', 'Timezone-aware datetime required', 'Trusted roots required', 'Unsupported certificate issuer key', 'Unsupported signature algorithm', 'Untrusted certificate root', 'Weak certificate signature hash') else "NOT_CLASSIFIED")
                 + "\n"
             )
             with _report.open("a", encoding="utf-8") as _file:
@@ -746,3 +786,380 @@ def wccr_recovery_complete_v1():
         return jsonify({"error": "Recovery rejected"}), 409
     except sqlite3.Error:
         return jsonify({"error": "Recovery storage unavailable"}), 503
+
+
+# WCCR_V43712_ORPHAN_AUTHORIZATION
+
+def _orphan_check_v43712(
+    conn, *, user_id, device_id,
+    challenge_id, fingerprints, now
+):
+    import re
+
+    if not conn.in_transaction:
+        raise ValueError("Transaction required")
+
+    if type(user_id) is not int or user_id <= 0:
+        raise ValueError("Invalid employee")
+
+    if type(device_id) is not str or not 1 <= len(device_id) <= 128:
+        raise ValueError("Invalid device")
+
+    if type(challenge_id) is not str or not 1 <= len(challenge_id) <= 64:
+        raise ValueError("Invalid challenge")
+
+    if type(now) is not int or now <= 0:
+        raise ValueError("Invalid timestamp")
+
+    if type(fingerprints) is not list:
+        raise ValueError("Invalid fingerprints")
+
+    if not 1 <= len(fingerprints) <= 2:
+        raise ValueError("Invalid fingerprint count")
+
+    if not all(
+        type(value) is str
+        and re.fullmatch(r"[0-9a-f]{64}", value)
+        for value in fingerprints
+    ):
+        raise ValueError("Invalid fingerprint")
+
+    if len(set(fingerprints)) != len(fingerprints):
+        raise ValueError("Duplicate fingerprints")
+
+    active = conn.execute(
+        """
+        SELECT COUNT(*)
+        FROM mobile_registered_devices
+        WHERE user_id=? AND device_id=? AND status='active'
+        """,
+        (user_id, device_id)
+    ).fetchone()[0]
+
+    if active != 1:
+        return False
+
+    history = conn.execute(
+        """
+        SELECT 1
+        FROM mobile_clock_auth_keys_v37
+        WHERE user_id=? AND device_id=?
+        LIMIT 1
+        """,
+        (user_id, device_id)
+    ).fetchone()
+
+    if history is not None:
+        return False
+
+    challenge = conn.execute(
+        """
+        SELECT 1
+        FROM mobile_clock_attestation_challenges_v37
+        WHERE challenge_id=?
+          AND user_id=?
+          AND device_id=?
+          AND issued_at<=?
+          AND expires_at>?
+          AND consumed_at IS NULL
+        """,
+        (challenge_id, user_id, device_id, now, now)
+    ).fetchone()
+
+    if challenge is None:
+        return False
+
+    for fingerprint in fingerprints:
+        known = conn.execute(
+            """
+            SELECT 1
+            FROM mobile_clock_auth_keys_v37
+            WHERE public_key_sha256=?
+            LIMIT 1
+            """,
+            (fingerprint,)
+        ).fetchone()
+
+        if known is not None:
+            return False
+
+    return True
+
+
+@attestation_v37_bp.post(
+    "/api/mobile/v2/attestation/orphan-check"
+)
+def wccr_orphan_check_v43712():
+    import time
+    from contextlib import closing
+    from mobile_api.mobile_clock_api_v37 import (
+        _authenticate_clock_request,
+        _connection,
+    )
+
+    authenticated, error = _authenticate_clock_request()
+
+    if error is not None:
+        return error
+
+    if not isinstance(authenticated, dict):
+        return jsonify({"error": "Unauthorized"}), 401
+
+    user = authenticated.get("user")
+    user_id = getattr(user, "id", None)
+    body = authenticated.get("data")
+
+    if type(user_id) is not int or user_id <= 0:
+        return jsonify({"error": "Unauthorized"}), 401
+
+    # WCCR_V43712_RETIREMENT_HTTP
+
+    legacy_fields = {
+        "device_id",
+        "challenge_id",
+        "fingerprints",
+    }
+
+    retirement_fields = legacy_fields | {
+        "operation",
+        "public_key_b64",
+        "proof_b64",
+    }
+
+    if type(body) is not dict:
+        return jsonify({"error": "Invalid request"}), 400
+
+    retiring = set(body) == retirement_fields
+
+    if not retiring and set(body) != legacy_fields:
+        return jsonify({"error": "Invalid request"}), 400
+
+    if retiring:
+        if body["operation"] != "retire":
+            return jsonify({"error": "Invalid operation"}), 400
+
+        fingerprints = body["fingerprints"]
+
+        if type(fingerprints) is not list or len(fingerprints) != 1:
+            return jsonify({"error": "Invalid fingerprint count"}), 400
+
+        if not _verify_retirement_proof_v43712(
+            user_id=user_id,
+            device_id=body["device_id"],
+            challenge_id=body["challenge_id"],
+            fingerprint=fingerprints[0],
+            public_key_b64=body["public_key_b64"],
+            proof_b64=body["proof_b64"],
+        ):
+            return jsonify({"error": "Key proof rejected"}), 403
+
+    try:
+        with closing(_connection()) as conn:
+            conn.execute("BEGIN IMMEDIATE")
+
+            try:
+                policy = (
+                    _retire_orphan_v43712
+                    if retiring
+                    else _orphan_check_v43712
+                )
+
+                allowed = policy(
+                    conn,
+                    user_id=user_id,
+                    device_id=body["device_id"],
+                    challenge_id=body["challenge_id"],
+                    fingerprints=body["fingerprints"],
+                    now=int(time.time()),
+                )
+
+                conn.commit()
+
+            except BaseException:
+                conn.rollback()
+                raise
+
+        result = {
+            "orphan_recovery_allowed": allowed,
+            "challenge_id": body["challenge_id"],
+            "fingerprints": sorted(body["fingerprints"]),
+        }
+
+        if retiring:
+            result["retirement_committed"] = allowed
+
+        response = jsonify(result)
+        response.headers["Cache-Control"] = "no-store"
+
+        return response, 200 if allowed else 409
+
+    except (ValueError, TypeError):
+        return jsonify({"error": "Invalid request"}), 400
+
+    except sqlite3.Error:
+        return jsonify({"error": "Recovery unavailable"}), 503
+
+
+
+# WCCR_V43712_ORPHAN_RETIREMENT
+
+def _retire_orphan_v43712(
+    conn, *, user_id, device_id,
+    challenge_id, fingerprints, now
+):
+    if not _orphan_check_v43712(
+        conn,
+        user_id=user_id,
+        device_id=device_id,
+        challenge_id=challenge_id,
+        fingerprints=fingerprints,
+        now=now,
+    ):
+        return False
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS
+        mobile_clock_retired_orphans_v43712 (
+            public_key_sha256 TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL,
+            device_id TEXT NOT NULL,
+            retired_at INTEGER NOT NULL
+        )
+    """)
+
+    conn.execute("""
+        CREATE TRIGGER IF NOT EXISTS
+        mobile_clock_retired_orphan_insert_v43712
+        BEFORE INSERT ON mobile_clock_auth_keys_v37
+        WHEN EXISTS (
+            SELECT 1
+            FROM mobile_clock_retired_orphans_v43712
+            WHERE public_key_sha256=NEW.public_key_sha256
+        )
+        BEGIN
+            SELECT RAISE(ABORT, 'Retired biometric key');
+        END
+    """)
+
+    conn.execute("""
+        CREATE TRIGGER IF NOT EXISTS
+        mobile_clock_retired_orphan_update_v43712
+        BEFORE UPDATE OF public_key_sha256
+        ON mobile_clock_auth_keys_v37
+        WHEN EXISTS (
+            SELECT 1
+            FROM mobile_clock_retired_orphans_v43712
+            WHERE public_key_sha256=NEW.public_key_sha256
+        )
+        BEGIN
+            SELECT RAISE(ABORT, 'Retired biometric key');
+        END
+    """)
+
+    for fingerprint in fingerprints:
+        conn.execute("""
+            INSERT OR IGNORE INTO
+            mobile_clock_retired_orphans_v43712 (
+                public_key_sha256,
+                user_id,
+                device_id,
+                retired_at
+            ) VALUES (?, ?, ?, ?)
+        """, (fingerprint, user_id, device_id, now))
+
+    return True
+
+
+
+# WCCR_V43712_RETIREMENT_PROOF
+
+def _verify_retirement_proof_v43712(
+    *, user_id, device_id, challenge_id,
+    fingerprint, public_key_b64, proof_b64
+):
+    import base64
+    import binascii
+    import hashlib
+    import json
+    import re
+
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+
+    if type(user_id) is not int or user_id <= 0:
+        return False
+
+    if type(device_id) is not str or not 1 <= len(device_id) <= 128:
+        return False
+
+    if type(challenge_id) is not str or not 1 <= len(challenge_id) <= 64:
+        return False
+
+    if type(fingerprint) is not str or not re.fullmatch(
+        r"[0-9a-f]{64}", fingerprint
+    ):
+        return False
+
+    if type(public_key_b64) is not str or not 1 <= len(public_key_b64) <= 256:
+        return False
+
+    if type(proof_b64) is not str or not 1 <= len(proof_b64) <= 256:
+        return False
+
+    try:
+        der = base64.b64decode(
+            public_key_b64, validate=True
+        )
+
+        proof = base64.b64decode(
+            proof_b64, validate=True
+        )
+
+        if hashlib.sha256(der).hexdigest() != fingerprint:
+            return False
+
+        public_key = serialization.load_der_public_key(der)
+
+        if not isinstance(public_key, ec.EllipticCurvePublicKey):
+            return False
+
+        if not isinstance(public_key.curve, ec.SECP256R1):
+            return False
+
+        canonical_der = public_key.public_bytes(
+            serialization.Encoding.DER,
+            serialization.PublicFormat.SubjectPublicKeyInfo,
+        )
+
+        if canonical_der != der:
+            return False
+
+        payload = json.dumps(
+            [
+                "WCCR-ORPHAN-RETIRE-V43712",
+                user_id,
+                device_id,
+                challenge_id,
+                fingerprint,
+            ],
+            ensure_ascii=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+
+        public_key.verify(
+            proof,
+            payload,
+            ec.ECDSA(hashes.SHA256()),
+        )
+
+        return True
+
+    except (
+        ValueError,
+        TypeError,
+        binascii.Error,
+        InvalidSignature,
+        UnsupportedAlgorithm,
+    ):
+        return False

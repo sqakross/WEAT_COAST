@@ -1,0 +1,57 @@
+{# WCCR_SHARED_ROLE_CONTROL_V1 #}
+
+{% macro role_control(target, actor, endpoint, csrf_token, owner_id, allowed_roles) %}
+
+  {% set target_role = (target.role or '')|lower %}
+
+  {% if target_role == 'superadmin' %}
+    <div class="mb-1">
+      {% if target.id == owner_id %}
+        <span class="badge bg-dark">PRIMARY OWNER</span>
+      {% else %}
+        <span class="badge bg-secondary">DELEGATED</span>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if allowed_roles %}
+    <form method="post"
+          action="{{ url_for(endpoint, user_id=target.id) }}"
+          class="d-flex align-items-center gap-1 m-0"
+          onsubmit="return confirm('Change employee role?');">
+
+      <input type="hidden"
+             name="employee_time_csrf"
+             value="{{ csrf_token }}">
+
+      <input type="hidden"
+             name="expected_role"
+             value="{{ target_role }}">
+
+      <select name="role"
+              class="form-select form-select-sm"
+              aria-label="Employee role"
+              style="min-width:110px;max-width:150px;">
+
+        {% for value, caption in allowed_roles %}
+          <option value="{{ value }}"
+                  {% if value == target_role %}selected{% endif %}>
+            {{ caption }}
+          </option>
+        {% endfor %}
+
+      </select>
+
+      <button type="submit"
+              class="btn btn-outline-primary btn-sm">
+        Save
+      </button>
+
+    </form>
+  {% else %}
+    <span class="text-muted">
+      {{ target_role|title }}
+    </span>
+  {% endif %}
+
+{% endmacro %}
