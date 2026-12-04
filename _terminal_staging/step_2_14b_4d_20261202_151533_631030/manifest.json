@@ -1,0 +1,17 @@
+{
+  "step": "2.14B.4D",
+  "status": "ISOLATED_RUNTIME_VERIFIED",
+  "checks": 437,
+  "original_env_sha256": "08523EDBA7F41B79149F969A77534764C146055EC4A8FFD3C5DF6B05B4AC8D55",
+  "candidate_env_sha256": "B5953027B4DFB77A529F09E83ED7E313E6096E97059B4AD323D01DE2ADC2E682",
+  "migration_sha256": "B1BE9D86AD0A268DA953363FB3B5B70C7F916797CBE9EB86FD9DF46658376CF7",
+  "baseline_sha256": "D38D7B266E0DD0C32F4DCF66E72BA8B3C1ED5CBC6FC487D0AEAA2849A019E911",
+  "legacy_fk_violations": 246,
+  "new_fk_violations": 0,
+  "terminal_fk_violations": 0,
+  "real_alembic_upgrade": true,
+  "real_alembic_downgrade": true,
+  "real_alembic_rollback": true,
+  "production_database_connected": false,
+  "production_source_modified": false
+}

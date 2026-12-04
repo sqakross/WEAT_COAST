@@ -1,0 +1,13 @@
+{
+  "status": "INSTALLED_PENDING_BROWSER_VERIFICATION",
+  "original_sha256": {
+    "services/terminal_catalog_v1.py": null,
+    "services/terminal_catalog_http_v1.py": null,
+    "mobile_api/enrollment_http_v27.py": "E8366716D6AFAA593836F7ADD9D2A3E08424E5E32A3BDB794ABF6458C648EAEE"
+  },
+  "package_sha256": {
+    "services/terminal_catalog_v1.py": "D131CEB4D3D5E76F763EDBA129D6EFE64D41CC8CD1FE578F78C78E79324C85F1",
+    "services/terminal_catalog_http_v1.py": "F30310ED4BBEE4EFFAAEA45D52599E7EC5AB98224491A84CC6ECCF076A952B6F",
+    "mobile_api/enrollment_http_v27.py": "43A6C8397BCB8B1263A48F6C628A297EB03A2152EF40E57EC3AB947D73F0A2F9"
+  }
+}

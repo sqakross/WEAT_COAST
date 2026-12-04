@@ -1,0 +1,11 @@
+{
+  "schema_tables": [
+    "employee_time_auto_lunch_policy_v3",
+    "employee_time_lunch_recalculation_v3",
+    "employee_time_payroll_period_guard_v3"
+  ],
+  "default_period_state": "locked",
+  "production_migration": false,
+  "production_activation": false,
+  "guard_sha256": "aa5191737e93fb2877c9e8b6585c6ea37df4342d2fbde52834af9320d3ab134f"
+}

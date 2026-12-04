@@ -1,0 +1,63 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4" style="max-width:850px;">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h5>Fingerprint Terminal</h5>
+      <div class="text-muted">
+        {{ user.username }} - {{ user.role|upper }}
+      </div>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm"
+       href="{{ url_for('inventory.user_access', user_id=user.id) }}">
+       Back to Access
+    </a>
+  </div>
+
+  <div class="alert alert-light border">
+    Only explicit ALLOW grants terminal permissions.
+    DEFAULT and DENY block access.
+    These settings are independent of ordinary ERP access.
+  </div>
+
+  <form method="post"
+        action="{{ url_for('inventory.terminal_permissions_v1', user_id=user.id) }}">
+    <input type="hidden" name="terminal_csrf"
+           value="{{ terminal_csrf }}">
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        {% for code in terminal_codes %}
+        <div class="row align-items-center border-bottom py-3">
+          <div class="col-md-8">
+            <div class="fw-semibold">
+              {{ terminal_index[code].get('label', code) }}
+            </div>
+            <small class="text-muted">{{ code }}</small>
+          </div>
+          <div class="col-md-4">
+            <select class="form-select form-select-sm"
+                    name="terminal_override__{{ code }}">
+              {% for effect in ['DEFAULT', 'ALLOW', 'DENY'] %}
+              <option value="{{ effect }}"
+                {% if (terminal_effects.get(code) or 'DEFAULT') == effect %}
+                selected
+                {% endif %}>
+                {{ effect }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="card-footer text-end">
+        <button class="btn btn-primary" type="submit">
+          Save Terminal Permissions
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

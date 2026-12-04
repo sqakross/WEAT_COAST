@@ -1,0 +1,96 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-3">
+
+  <div class="d-flex justify-content-between
+              align-items-center flex-wrap mb-3">
+    <h3>Lunch Recalculation History</h3>
+
+    <a class="btn btn-outline-secondary"
+       href="{{ url_for('inventory.attendance_auto_lunch_policy_v3') }}">
+      Back to Auto Lunch
+    </a>
+  </div>
+
+  <p class="text-muted">
+    Review previous recalculations or undo an eligible batch.
+    Original attendance records are preserved.
+  </p>
+
+  {% if history %}
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Workdays</th>
+          <th>Policy</th>
+          <th>Operator</th>
+          <th>Created</th>
+          <th>Reason</th>
+          <th>Status / Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+      {% for item in history %}
+        <tr>
+          <td>
+            {{ item.first_date }} -
+            {{ item.last_date }}
+          </td>
+
+          <td>{{ item.day_count }}</td>
+          <td>{{ item.policy_version_id }}</td>
+          <td>#{{ item.actor_id }}</td>
+          <td>{{ item.created_at }}</td>
+          <td>{{ item.reason }}</td>
+
+          <td>
+            {% if item.active_count %}
+              <div class="mb-2">
+                Active: {{ item.active_count }}
+              </div>
+
+              <form method="post"
+                    action="{{ url_for('inventory.attendance_lunch_undo_v3') }}"
+                    onsubmit="return confirm('Undo this lunch recalculation?');">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <input type="hidden"
+                       name="batch_id"
+                       value="{{ item.batch_id }}">
+
+                <input type="text"
+                       class="form-control form-control-sm mb-2"
+                       name="reason"
+                       placeholder="Reason for undo"
+                       maxlength="1000"
+                       required>
+
+                <button type="submit"
+                        class="btn btn-outline-danger btn-sm">
+                  Undo Recalculation
+                </button>
+              </form>
+            {% else %}
+              <span class="text-muted">Undone</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+    <p>No recalculations yet.</p>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{
+  "step": "2.14B.3G",
+  "status": "STAGED_NOT_ACTIVE",
+  "integration_checks": 151,
+  "registry": {
+    "original_sha256": "8C4BE081EBFD4EB98897872C56EF1D451E083D42B92367B87E4294C1B98BAC9E",
+    "candidate": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_terminal_staging\\step_2_14b_3g_20261202_141158_915179\\erp_permission_registry.py",
+    "candidate_sha256": "867B9BCAF05C726E9C7DACB739A4E4FD6601FDB0EC3F6C0E8E508A92819259BE"
+  },
+  "writer": {
+    "candidate": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_terminal_staging\\step_2_14b_3f_20261202_141012_228464\\erp_access_service.py",
+    "candidate_sha256": "DB56944E9F4CF0954E8E7862D668CAA562B2A4E517571E7395F4BCB240412806"
+  },
+  "transaction": {
+    "candidate": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_terminal_staging\\step_2_14b_3f_20261202_141012_228464\\terminal_transaction_v1.py",
+    "candidate_sha256": "8866ACE2683CEC80ABB5BEB2483F816104DCA6DEFE430C03CE7EAE664913EB0A"
+  }
+}

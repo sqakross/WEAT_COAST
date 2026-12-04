@@ -27,7 +27,26 @@ def lock_role_transaction():
             "Unsupported role transaction database"
         )
 
-    session.execute(text("BEGIN IMMEDIATE"))
+    # WCCR_ROLE_TRANSACTION_LOCK_FIX
+    try:
+        connection = session.connection()
+        raw = connection.connection.driver_connection
+
+        if raw.in_transaction:
+            connection.exec_driver_sql(
+                "UPDATE user SET role = role WHERE 0"
+            )
+        else:
+            connection.exec_driver_sql("BEGIN IMMEDIATE")
+
+        if not raw.in_transaction:
+            raise RuntimeError(
+                "Unable to acquire role transaction"
+            )
+
+    except Exception:
+        session.rollback()
+        raise
 
 
 def stage_role_change(

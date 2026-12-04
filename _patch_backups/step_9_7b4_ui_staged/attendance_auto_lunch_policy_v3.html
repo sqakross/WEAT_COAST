@@ -1,0 +1,339 @@
+<!-- WCCR_AUTO_LUNCH_SETTINGS_V3 -->
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">Auto Lunch Policy</h5>
+      <span class="badge bg-secondary">
+        Version {{ lunch_policy_version }}
+      </span>
+    </div>
+
+    <p class="small text-muted">
+      Configure automatic meal estimates.
+      Individual employee Auto Lunch settings remain unchanged.
+    </p>
+
+    <form method="post"
+          action="{{ lunch_policy_preview_url }}"
+          id="wccrAutoLunchPolicyV3">
+
+      <input type="hidden"
+             name="csrf_token"
+             value="{{ lunch_policy_csrf }}">
+
+      <input type="hidden"
+             name="expected_version_id"
+             value="{{ lunch_policy_version }}">
+
+      <div class="row g-3">
+
+        <div class="col-md-3">
+          <label class="form-label" for="lunchFirstAfter">
+            First Lunch After (minutes)
+          </label>
+          <input class="form-control"
+                 id="lunchFirstAfter"
+                 name="first_after_minutes"
+                 type="number"
+                 min="1" max="1439" step="1"
+                 required
+                 value="{{ lunch_policy.first_after_minutes }}">
+          <small class="text-muted">300 = 5 hours</small>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label" for="lunchFirstDuration">
+            First Lunch (minutes)
+          </label>
+          <input class="form-control"
+                 id="lunchFirstDuration"
+                 name="first_lunch_minutes"
+                 type="number"
+                 min="1" max="120" step="1"
+                 required
+                 value="{{ lunch_policy.first_lunch_minutes }}">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label" for="lunchSecondAfter">
+            Second Threshold (minutes)
+          </label>
+          <input class="form-control"
+                 id="lunchSecondAfter"
+                 name="second_after_minutes"
+                 type="number"
+                 min="2" max="1440" step="1"
+                 required
+                 value="{{ lunch_policy.second_after_minutes }}">
+          <small class="text-muted">630 = 10 hours 30 minutes</small>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label" for="lunchSecondDuration">
+            Total Lunch (minutes)
+          </label>
+          <input class="form-control"
+                 id="lunchSecondDuration"
+                 name="total_second_lunch_minutes"
+                 type="number"
+                 min="1" max="240" step="1"
+                 required
+                 value="{{ lunch_policy.total_second_lunch_minutes }}">
+          <small class="text-muted">Total, not additional lunch</small>
+        </div>
+
+      </div>
+
+      <hr>
+
+      <h6>Apply Policy</h6>
+
+      <div class="form-check">
+        <input class="form-check-input"
+               type="radio"
+               name="apply_mode"
+               id="lunchFutureOnly"
+               value="future"
+               checked>
+        <label class="form-check-label" for="lunchFutureOnly">
+          New shifts only
+        </label>
+      </div>
+
+      <div class="form-check">
+        <input class="form-check-input"
+               type="radio"
+               name="apply_mode"
+               id="lunchHistorical"
+               value="period">
+        <label class="form-check-label" for="lunchHistorical">
+          New shifts and recalculate selected period
+        </label>
+      </div>
+
+      <fieldset id="lunchHistoricalFields"
+                class="border rounded p-3 mt-3"
+                hidden disabled>
+
+        <legend class="float-none w-auto px-2 fs-6">
+          Recalculation Period
+        </legend>
+
+        <div class="row g-3">
+
+          <div class="col-md-6">
+            <label class="form-label" for="lunchPeriodFirst">
+              From
+            </label>
+            <input class="form-control"
+                   type="date"
+                   id="lunchPeriodFirst"
+                   name="first"
+                   max="{{ lunch_latest_date }}"
+                   value="{{ lunch_default_first }}"
+                   required>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="lunchPeriodLast">
+              To
+            </label>
+            <input class="form-control"
+                   type="date"
+                   id="lunchPeriodLast"
+                   name="last"
+                   max="{{ lunch_latest_date }}"
+                   value="{{ lunch_default_last }}"
+                   required>
+          </div>
+
+        </div>
+
+        <div class="mt-3">
+          <label class="form-label" for="lunchEmployeeScope">
+            Employees
+          </label>
+
+          <select class="form-select"
+                  id="lunchEmployeeScope"
+                  name="employee_scope">
+
+            <option value="all">
+              All eligible Auto Lunch employees
+            </option>
+
+            <option value="selected">
+              Selected employees
+            </option>
+
+          </select>
+        </div>
+
+        <fieldset id="lunchSelectedEmployees"
+                  class="mt-3"
+                  hidden disabled>
+
+          <legend class="fs-6">Select Employees</legend>
+
+          <div style="max-height:240px;overflow:auto">
+
+            {% for employee in lunch_employees %}
+              <div class="form-check">
+
+                <input class="form-check-input"
+                       type="checkbox"
+                       name="employee_ids"
+                       value="{{ employee.id }}"
+                       id="lunchEmployee{{ employee.id }}">
+
+                <label class="form-check-label"
+                       for="lunchEmployee{{ employee.id }}">
+                  {{ employee.name }}
+                </label>
+
+              </div>
+            {% else %}
+              <p class="text-muted">
+                No eligible employees.
+              </p>
+            {% endfor %}
+
+          </div>
+
+        </fieldset>
+
+        <p class="small text-muted mt-3 mb-0">
+          Original Clock In / Out and recorded meals are preserved.
+          Open, voided and protected payroll records are excluded.
+        </p>
+
+      </fieldset>
+
+      <div class="mt-3">
+        <label class="form-label" for="lunchChangeReason">
+          Reason
+        </label>
+
+        <textarea class="form-control"
+                  id="lunchChangeReason"
+                  name="reason"
+                  maxlength="1000"
+                  rows="2"
+                  required></textarea>
+      </div>
+
+      <div class="alert alert-warning small mt-3">
+        Auto Lunch is an estimate, not evidence that a meal
+        was taken. Estimated deductions do not authorize
+        reductions in earned wages.
+      </div>
+
+      <button class="btn btn-primary" type="submit">
+        Preview Changes
+      </button>
+
+    </form>
+
+  </div>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const form = document.getElementById("wccrAutoLunchPolicyV3");
+    if (!form) return;
+
+    const historical = document.getElementById("lunchHistorical");
+    const period = document.getElementById("lunchHistoricalFields");
+    const scope = document.getElementById("lunchEmployeeScope");
+    const employees = document.getElementById("lunchSelectedEmployees");
+
+    const first = document.getElementById("lunchPeriodFirst");
+    const last = document.getElementById("lunchPeriodLast");
+
+    const firstAfter = document.getElementById("lunchFirstAfter");
+    const firstDuration = document.getElementById("lunchFirstDuration");
+    const secondAfter = document.getElementById("lunchSecondAfter");
+    const secondDuration = document.getElementById("lunchSecondDuration");
+
+    function refresh() {
+        const active = historical.checked;
+        period.hidden = !active;
+        period.disabled = !active;
+
+        const selected = active && scope.value === "selected";
+        employees.hidden = !selected;
+        employees.disabled = !selected;
+    }
+
+    function validate() {
+        secondAfter.setCustomValidity("");
+        secondDuration.setCustomValidity("");
+        firstDuration.setCustomValidity("");
+        last.setCustomValidity("");
+
+        if (Number(secondAfter.value) <= Number(firstAfter.value)) {
+            secondAfter.setCustomValidity(
+                "Second threshold must exceed first threshold."
+            );
+        }
+
+        if (Number(secondDuration.value) < Number(firstDuration.value)) {
+            secondDuration.setCustomValidity(
+                "Total lunch cannot be smaller than first lunch."
+            );
+        }
+
+        if (Number(firstDuration.value) > Number(firstAfter.value)) {
+            firstDuration.setCustomValidity(
+                "Lunch cannot exceed its threshold."
+            );
+        }
+
+        if (Number(secondDuration.value) > Number(secondAfter.value)) {
+            secondDuration.setCustomValidity(
+                "Total lunch cannot exceed its threshold."
+            );
+        }
+
+        if (historical.checked && first.value && last.value &&
+            first.value > last.value) {
+            last.setCustomValidity("Invalid date range.");
+        }
+    }
+
+    form.addEventListener("change", function () {
+        refresh();
+        validate();
+    });
+
+    form.addEventListener("input", validate);
+
+    form.addEventListener("submit", function (event) {
+        refresh();
+        validate();
+
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            form.reportValidity();
+            return;
+        }
+
+        if (historical.checked && scope.value === "selected") {
+            const checked = employees.querySelectorAll(
+                'input[name="employee_ids"]:checked'
+            );
+
+            if (!checked.length) {
+                event.preventDefault();
+                window.alert("Select at least one employee.");
+            }
+        }
+    });
+
+    refresh();
+    validate();
+})();
+</script>

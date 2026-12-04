@@ -1,0 +1,164 @@
+
+{% extends "base.html" %}
+{% block content %}
+<!-- WCCR_ROLE_AUDIT_NAVIGATION_V1 -->
+{% if current_user.is_authenticated
+      and current_user.is_active
+      and current_user.role == 'superadmin' %}
+
+<div class="d-flex justify-content-end mb-3">
+    <a href="{{ url_for('inventory.user_role_assignment_history_v1') }}"
+       class="btn btn-outline-primary btn-sm">
+        Role Assignment History
+    </a>
+</div>
+
+{% endif %}
+
+<div class="container-fluid py-3">
+  <h3 class="mb-2">Attendance &amp; Payroll</h3>
+
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-sm btn-outline-secondary"
+       href="{{ url_for('inventory.attendance_payroll_dashboard') }}">
+      Back to Attendance &amp; Payroll
+    </a>
+    <span class="btn btn-sm btn-primary">Employee Settings</span>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+
+      {% if current_user.is_authenticated
+            and current_user.is_active
+            and current_user.role == 'superadmin' %}
+      <div class="mb-3">
+        <a class="btn btn-outline-primary"
+           href="{{ url_for('inventory.attendance_payroll_periods_v3') }}">
+          Payroll Periods
+        </a>
+      </div>
+      {% endif %}
+      <h5>Employee Settings</h5>
+      <p class="small text-muted">
+        Manage attendance settings independently of payroll rates.
+        Auto Lunch changes do not modify historical shifts.
+      </p>
+
+      <input id="employeeSettingsSearch"
+             class="form-control form-control-sm mb-3"
+             placeholder="Search employee..."
+             style="max-width:320px">
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Employee</th>
+              <th>Role</th>
+              <th>Time Tracking</th>
+              <th>Clock Mode</th>
+              <th>Auto Lunch</th>
+            </tr>
+          </thead>
+          <tbody id="employeeSettingsRows">
+          {% for u in employees %}
+          {% set r = (u.role or '')|lower %}
+          {% if r != 'technician' %}
+          <tr>
+            <td class="fw-semibold">{{ u.username }}</td>
+            
+<td>
+  {# WCCR_ATTENDANCE_SHARED_ROLE_UI_V1 #}
+  {% from "user_role_control_v1.html" import role_control with context %}
+
+  {{ role_control(
+      u,
+      current_user,
+      'inventory.attendance_employee_role_v1',
+      employee_time_csrf(u.id),
+      wccr_role_owner_id(),
+      wccr_role_ui_options(current_user, u)
+  ) }}
+</td>
+
+
+            <td>
+              <form method="post"
+                    action="{{ url_for('inventory.employee_time_tracking_setting', user_id=u.id) }}">
+                <input type="hidden" name="employee_time_csrf"
+                       value="{{ employee_time_csrf(u.id) }}">
+                <input type="hidden" name="return_to"
+                       value="employee-settings">
+                <input type="hidden" name="enabled"
+                       value="{{ '0' if u.employee_time_tracking_enabled else '1' }}">
+                <button class="btn btn-sm {{ 'btn-success' if u.employee_time_tracking_enabled else 'btn-outline-secondary' }}"
+                        style="min-width:65px"
+                        onclick="return confirm('Change Time Tracking?');">
+                  {{ 'ON' if u.employee_time_tracking_enabled else 'OFF' }}
+                </button>
+              </form>
+            </td>
+
+            <td>
+              <form method="post"
+                    action="{{ url_for('inventory.employee_time_mode_setting', user_id=u.id) }}">
+                <input type="hidden" name="employee_time_csrf"
+                       value="{{ employee_time_csrf(u.id) }}">
+                <input type="hidden" name="return_to"
+                       value="employee-settings">
+                <select name="mode"
+                        aria-label="Clock Mode"
+                        class="form-select form-select-sm"
+                        style="max-width:150px"
+                        onchange="this.form.requestSubmit()">
+                  <option value="automatic"
+                    {% if u.employee_time_tracking_mode == 'automatic' %}selected{% endif %}>
+                    Automatic
+                  </option>
+                  <option value="manual"
+                    {% if u.employee_time_tracking_mode == 'manual' %}selected{% endif %}>
+                    Manual
+                  </option>
+                </select>
+              </form>
+            </td>
+
+            <td>
+              <form method="post"
+                    action="{{ url_for('inventory.attendance_auto_lunch_setting_v1', user_id=u.id) }}">
+                <input type="hidden" name="employee_time_csrf"
+                       value="{{ employee_time_csrf(u.id) }}">
+                <input type="hidden" name="enabled"
+                       value="{{ '0' if u.employee_auto_lunch_enabled else '1' }}">
+                <button class="btn btn-sm {{ 'btn-success' if u.employee_auto_lunch_enabled else 'btn-outline-secondary' }}"
+                        style="min-width:65px"
+                        onclick="return confirm('Change Auto Lunch?');">
+                  {{ 'ON' if u.employee_auto_lunch_enabled else 'OFF' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+    const input = document.getElementById('employeeSettingsSearch');
+    const rows = document.querySelectorAll('#employeeSettingsRows tr');
+
+    input.addEventListener('input', function () {
+        const query = input.value.trim().toLowerCase();
+        rows.forEach(function (row) {
+            row.hidden = !row.textContent.toLowerCase().includes(query);
+        });
+    });
+})();
+</script>
+{% endblock %}

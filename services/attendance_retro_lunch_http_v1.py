@@ -65,20 +65,17 @@ def parse_period(first, last, *, today):
 
 
 def historical_period_guard(conn, user_id, work_date):
-    # Payroll Periods locking is intentionally deferred.
-    # This guard does not assert that wages were unpaid.
-    if not conn.in_transaction:
-        return False
+    # WCCR_PAYROLL_PERIOD_GUARD_V3
+    from services.attendance_payroll_period_guard_v3 import (
+        day_is_editable,
+    )
 
-    if type(user_id) is not int or user_id <= 0:
-        return False
-
-    try:
-        day = parse_date(work_date)
-    except (TypeError, ValueError):
-        return False
-
-    return day < local_today()
+    return day_is_editable(
+        conn,
+        user_id,
+        work_date,
+        today=local_today(),
+    )
 
 
 def format_duration(seconds):

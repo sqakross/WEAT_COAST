@@ -641,9 +641,13 @@
           <td>{{ row.employee_name }}</td>
           <td>
             {{ row.started }} &ndash; {{ row.ended }}
-            {% if row.parts|length > 1 %}
+            {# WCCR_ACTIVE_SEGMENT_COUNTER_V1 #}
+            {% set active_segment_count = row.parts
+                |rejectattr("status", "equalto", "voided")
+                |list|length %}
+            {% if active_segment_count > 1 %}
             <div class="small text-muted">
-              {{ row.parts|length }} segments
+              {{ active_segment_count }} segments
             </div>
             {% endif %}
           </td>
@@ -674,7 +678,9 @@
             {% else %}
             {% if retro_display and retro_display.status in ("applied", "already_included") %}
             <span class="badge bg-info text-dark">Auto Lunch Estimate</span>
-            {% elif retro_display %}
+            {% elif retro_display and retro_display.status == "calculated" %}
+<span class="badge bg-secondary">Normal</span>
+{% elif retro_display %}
             <span class="badge bg-warning text-dark">Review Required</span>
             {% else %}
             <span class="badge bg-secondary">Normal</span>
@@ -884,20 +890,15 @@
                     </button>
                   </form>
                   {% else %}
-                  <form method="post"
-                        action="{{ url_for('inventory.attendance_retro_lunch_apply_v1', user_id=row.user_id) }}"
-                        onsubmit="return confirm('Apply estimated lunch for this entire workday? Confirm that the meal breaks were actually taken.');">
-                    <input type="hidden" name="employee_time_csrf"
-                           value="{{ control.csrf }}">
-                    <input type="hidden" name="first"
-                           value="{{ row.date }}">
-                    <input type="hidden" name="last"
-                           value="{{ row.date }}">
-                    <button type="submit"
-                            class="btn btn-sm btn-outline-primary">
-                      Recalculate Lunch
-                    </button>
-                  </form>
+                  {# WCCR_DIRECT_LUNCH_PREVIEW_V3 #}
+                  <a class="btn btn-sm btn-outline-primary"
+                     href="{{ url_for(
+                         'inventory.attendance_auto_lunch_policy_v3',
+                         employee_id=row.user_id,
+                         work_date=row.date
+                     ) }}">
+                    Recalculate Lunch
+                  </a>
                   {% endif %}
                   <div class="small text-muted mt-1">
                     Applies to all shifts on this workday.

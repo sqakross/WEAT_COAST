@@ -1,0 +1,17 @@
+{
+  "step": "2.14B.4A",
+  "status": "STAGED_NOT_ACTIVE",
+  "revision": "wccrterminal01",
+  "down_revision": "f26b1104mob3",
+  "migration": "wccrterminal01_fingerprint_terminal_v1.py",
+  "sha256": "EBD4BDBEA71D7D1DDFAA3BDE7E71EEEB449D244AC9066AC24A44321B94118915",
+  "tables": [
+    "wccr_terminals_v1",
+    "wccr_terminal_employee_policy_v1",
+    "wccr_terminal_fingerprint_v1",
+    "wccr_terminal_audit_v1"
+  ],
+  "schema_statements": 15,
+  "migration_checks": 36,
+  "production_db_connected": false
+}

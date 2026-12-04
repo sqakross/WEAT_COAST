@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid py-3">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Payroll Periods</h3>
+    <a class="btn btn-outline-secondary"
+       href="{{ url_for('inventory.attendance_employee_settings_v1') }}">
+      Back to Employee Settings
+    </a>
+  </div>
+
+  <div class="alert alert-warning">
+    Historical periods are locked by default.
+    Opening a period permits eligible lunch recalculations
+    for all employees in that date range.
+    This does not approve payroll or confirm unpaid meals.
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h5 class="mb-3">Change Period State</h5>
+
+      <form method="post"
+            action="{{ url_for('inventory.attendance_payroll_periods_v3') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">From</label>
+            <input class="form-control"
+                   type="date"
+                   name="first"
+                   max="{{ latest }}"
+                   required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">To</label>
+            <input class="form-control"
+                   type="date"
+                   name="last"
+                   max="{{ latest }}"
+                   required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Period State</label>
+            <select class="form-select" name="state">
+              <option value="locked">Locked</option>
+              <option value="open">Open for recalculation</option>
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">Reason</label>
+            <textarea class="form-control"
+                      name="reason"
+                      maxlength="1000"
+                      rows="2"
+                      required></textarea>
+          </div>
+
+          <div class="col-12">
+            <button class="btn btn-primary"
+                    type="submit">
+              Save Period State
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5>Period Change History</h5>
+
+      <p class="text-muted small">
+        Latest 100 audit records.
+        The latest applicable record determines the period state.
+      </p>
+
+      {% if history %}
+      <div class="table-responsive">
+        <table class="table table-sm table-striped">
+          <thead>
+            <tr>
+              {% for column in history_columns %}
+              <th>{{ column|replace('_', ' ')|title }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in history %}
+            <tr>
+              {% for column in history_columns %}
+              <td>{{ item[column] }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p>No periods have been opened or changed.</p>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

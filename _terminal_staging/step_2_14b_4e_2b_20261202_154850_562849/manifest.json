@@ -1,0 +1,24 @@
+{
+  "step": "2.14B.4E.2B",
+  "status": "PRODUCTION_SCHEMA_INSTALLED",
+  "checks": 314,
+  "revision": "wccrterminal01",
+  "previous_revision": "f26b1104mob3",
+  "backup": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_terminal_staging\\step_2_14b_4e_2b_20261202_154850_562849\\erp_final_before_terminal.sqlite3",
+  "backup_sha256": "BA03E7FED822B48315E9FFF85D2681D05C688992BD21D9A7C7B9C6331CA77909",
+  "migration_sha256": "B1BE9D86AD0A268DA953363FB3B5B70C7F916797CBE9EB86FD9DF46658376CF7",
+  "environment_sha256": "B5953027B4DFB77A529F09E83ED7E313E6096E97059B4AD323D01DE2ADC2E682",
+  "legacy_fk_before": 246,
+  "legacy_fk_after": 246,
+  "new_fk_violations": 0,
+  "legacy_data_changes": 0,
+  "terminal_tables": [
+    "wccr_terminal_audit_v1",
+    "wccr_terminal_employee_policy_v1",
+    "wccr_terminal_fingerprint_v1",
+    "wccr_terminals_v1"
+  ],
+  "terminal_permissions_activated": false,
+  "terminal_api_activated": false,
+  "production_committed": true
+}

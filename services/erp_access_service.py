@@ -103,6 +103,15 @@ class ErpAccessService:
     ) -> str | None:
 
         # WCCR_SUPERADMIN_FULL_V14C_AST
+
+        # WCCR_TERMINAL_ACCESS_GUARD_V1
+        _terminal_code = str(permission_code or "").strip()
+
+        if _terminal_code.startswith("erp.attendance.terminal."):
+            return _wccr_terminal_effect(
+                cls, user, _terminal_code
+            )
+
         if user is not None and cls.is_superadmin(user):
             return cls.EFFECT_ALLOW
         if user is None:
@@ -152,6 +161,17 @@ class ErpAccessService:
     ) -> bool:
 
         # WCCR_SUPERADMIN_FULL_V14C_AST
+
+        # WCCR_TERMINAL_ACCESS_GUARD_V1
+        _terminal_code = str(permission_code or "").strip()
+
+        if _terminal_code.startswith("erp.attendance.terminal."):
+            return (
+                _wccr_terminal_effect(
+                    cls, user, _terminal_code
+                ) == cls.EFFECT_ALLOW
+            )
+
         if user is not None and cls.is_superadmin(user):
             return True
         if user is None:
@@ -187,6 +207,53 @@ class ErpAccessService:
         actor: User,
         commit: bool = True,
     ):
+
+        # WCCR_AUTO_LUNCH_DELEGATION_GUARD_V3
+        # WCCR_TERMINAL_PRIMARY_WRITER_V1
+        from services.terminal_permission_registry_v1 import (
+            PERMISSION_CODES as _terminal_codes,
+        )
+        _terminal_code = (
+            str(permission_code or "").strip()
+        )
+        if _terminal_code in _terminal_codes:
+            from services.primary_superadmin_v1 import (
+                is_primary_superadmin as _terminal_is_primary,
+            )
+            if (
+                actor is None
+                or not getattr(actor, "is_authenticated", False)
+                or not getattr(actor, "is_active", False)
+                or not _terminal_is_primary(actor)
+            ):
+                raise PermissionError(
+                    "Only Primary Superadmin may change "
+                    "Fingerprint Terminal permissions"
+                )
+            if user is None:
+                raise PermissionError(
+                    "Terminal permission target required"
+                )
+            if getattr(actor, "id", None) == getattr(user, "id", None):
+                raise PermissionError(
+                    "Cannot change own Fingerprint Terminal permissions"
+                )
+
+        from services.attendance_lunch_access_v3 import (
+            PERMISSIONS as _lunch_permissions,
+            can_delegate as _can_delegate_lunch,
+        )
+
+        _lunch_code = str(
+            permission_code or ""
+        ).strip().lower()
+
+        if _lunch_code in _lunch_permissions:
+            if not _can_delegate_lunch(actor, _lunch_code):
+                raise PermissionError(
+                    "Only Primary Superadmin may change "
+                    "Auto Lunch permissions"
+                )
 
         if user is None:
             raise ErpAccessError(
@@ -315,7 +382,7 @@ class ErpAccessService:
                             cls.EFFECT_ALLOW, cls.EFFECT_DENY
                         ) else cls.EFFECT_DENY
                     )
-            return result
+            return _wccr_terminal_map(cls, user, result)
 
         rows = (
             ErpAccessOverride.query
@@ -325,12 +392,13 @@ class ErpAccessService:
             .all()
         )
 
-        return {
+        result = {
             row.permission_code: row.effect
             for row in rows
             if row.permission_code
             in ERP_PERMISSION_CODES
         }
+        return _wccr_terminal_map(cls, user, result)
 
     @classmethod
     def clear_user_overrides(
@@ -350,6 +418,11 @@ class ErpAccessService:
             ErpAccessOverride.query
             .filter_by(
                 user_id=user.id
+            )
+            .filter(
+                ~ErpAccessOverride.permission_code.startswith(
+                    "erp.attendance.terminal."
+                )
             )
             .delete(
                 synchronize_session=False
@@ -374,3 +447,88 @@ class ErpAccessService:
         return get_erp_permission(
             permission_code
         )
+
+
+# WCCR_TERMINAL_ACCESS_HELPERS_V1
+
+def _wccr_terminal_primary(user):
+    try:
+        from services.primary_superadmin_v1 import (
+            is_primary_superadmin
+        )
+        return is_primary_superadmin(user) is True
+    except Exception:
+        return False
+
+
+def _wccr_terminal_effect(cls, user, code):
+    from services.terminal_permission_registry_v1 import (
+        PERMISSION_CODES
+    )
+
+    if (
+        code not in PERMISSION_CODES
+        or code not in ERP_PERMISSION_CODES
+    ):
+        return cls.EFFECT_DENY
+
+    if user is None:
+        return cls.EFFECT_DENY
+
+    if getattr(user, "is_active", False) is not True:
+        return cls.EFFECT_DENY
+
+    user_id = getattr(user, "id", None)
+
+    if type(user_id) is not int or user_id <= 0:
+        return cls.EFFECT_DENY
+
+    if _wccr_terminal_primary(user):
+        return cls.EFFECT_ALLOW
+
+    rows = (
+        ErpAccessOverride.query
+        .filter_by(
+            user_id=user_id,
+            permission_code=code,
+        )
+        .all()
+    )
+
+    if not rows:
+        return None
+
+    if len(rows) != 1:
+        return cls.EFFECT_DENY
+
+    effect = (rows[0].effect or "").strip().upper()
+
+    if effect == cls.EFFECT_ALLOW:
+        return cls.EFFECT_ALLOW
+
+    return cls.EFFECT_DENY
+
+
+def _wccr_terminal_map(cls, user, result):
+    from services.terminal_permission_registry_v1 import (
+        PERMISSION_CODES
+    )
+
+    result = {
+        code: effect
+        for code, effect in result.items()
+        if not code.startswith("erp.attendance.terminal.")
+    }
+
+    for code in sorted(PERMISSION_CODES):
+
+        if code not in ERP_PERMISSION_CODES:
+            continue
+
+        effect = _wccr_terminal_effect(cls, user, code)
+
+        if effect is not None:
+            result[code] = effect
+
+    return result
+

@@ -1,0 +1,15 @@
+{
+  "database": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\instance\\inventory.db",
+  "backup": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_patch_backups\\step_9_7b7d_migration_20261128_100206_904295\\inventory_before_migration.db",
+  "backup_sha256": "dfd94864d303e0238acbd36fa6a7a76dbafaa9dbb7cc5c3f7bcec5261c3c1326",
+  "new_tables": [
+    "employee_time_auto_lunch_policy_v3",
+    "employee_time_lunch_recalculation_v3",
+    "employee_time_payroll_period_guard_v3"
+  ],
+  "guard_sha256": "aa5191737e93fb2877c9e8b6585c6ea37df4342d2fbde52834af9320d3ab134f",
+  "guard_newly_installed": true,
+  "original_tables_verified": 91,
+  "production_activation": false,
+  "historical_recalculation": false
+}

@@ -60,12 +60,31 @@ def normalize(value):
     raise ValueError("Unsupported attendance fingerprint value")
 
 
+# WCCR_VOIDED_FINGERPRINT_FIX_V2
 def attendance_fingerprint(row):
     parts = []
 
     for part in row["parts"]:
         item = {
-            key: normalize(part[key])
+            key: normalize(
+                part[key]
+                if key in part
+                else (
+                    None
+                    if (
+                        part.get("status") == "voided"
+                        and key in (
+                            "approved_effective",
+                            "auto_lunch_enabled",
+                            "paid_break",
+                            "unpaid_break",
+                            "actual_work",
+                            "paid_time",
+                        )
+                    )
+                    else part[key]
+                )
+            )
             for key in PART_KEYS
         }
 
@@ -489,3 +508,343 @@ def load_pending_corrections(conn, rows):
         )
 
     return rows
+
+
+# WCCR_SHARED_LUNCH_READER_V3
+
+_V3_ALLOCATION_KEY = "_wccr_lunch_allocation_v3"
+
+_attach_allocations_legacy_v1 = attach_allocations
+_project_daily_report_legacy_v1 = project_daily_report
+
+
+def attach_allocations(conn, rows):
+    from services.attendance_lunch_recalculation_v3 import (
+        current_allocation,
+    )
+
+    rows = _attach_allocations_legacy_v1(conn, rows)
+
+    if not rows:
+        return rows
+
+    selected = []
+
+    for row in rows:
+        row.pop(_V3_ALLOCATION_KEY, None)
+
+        allocation = current_allocation(
+            conn,
+            row["user_id"],
+            row["date"],
+        )
+
+        if allocation is not None:
+            row[_V3_ALLOCATION_KEY] = allocation
+            selected.append(row)
+
+    if selected:
+        load_revision_context(conn, selected)
+        load_pending_corrections(conn, selected)
+
+    return rows
+
+
+def project_daily_report(row, daily, *, today):
+    allocation = row.get(_V3_ALLOCATION_KEY)
+
+    if allocation is None:
+        return _project_daily_report_legacy_v1(
+            row, daily, today=today
+        )
+
+    result = dict(daily)
+
+    recorded = result.get("recorded_worked_seconds")
+    recorded_lunch = result.get("recorded_lunch_seconds")
+
+    def review(reason):
+        if (
+            type(recorded) is int
+            and recorded >= 0
+            and type(recorded_lunch) is int
+            and recorded_lunch >= 0
+        ):
+            result["worked_seconds"] = recorded
+            result["lunch_seconds"] = recorded_lunch
+            result["auto_lunch_seconds"] = 0
+
+        result["partial"] = True
+        result["status"] = "Partial / Review"
+        result["lunch_v3_status"] = reason
+        result["calculation_only"] = True
+        result["payroll_approved"] = False
+
+        return result
+
+    if (
+        result.get("available") is not True
+        or result.get("partial")
+        or result.get("open")
+        or row.get(PENDING_KEY) is not False
+        or row["date"] >= today.isoformat()
+    ):
+        return review("attendance_review_required")
+
+    try:
+        fingerprint = attendance_fingerprint(row)
+    except (KeyError, TypeError, ValueError):
+        return review("invalid_attendance")
+
+    if fingerprint != allocation["attendance_fingerprint"]:
+        return review("attendance_changed")
+
+    proposed = allocation["proposed_lunch_seconds"]
+    estimated = allocation["estimated_worked_seconds"]
+
+    if (
+        type(recorded) is not int
+        or type(recorded_lunch) is not int
+        or type(proposed) is not int
+        or type(estimated) is not int
+        or recorded < 0
+        or recorded_lunch < 0
+        or not 0 <= proposed <= recorded
+        or estimated != recorded - proposed
+    ):
+        return review("invalid_allocation")
+
+    accepted_ids = set(result["accepted_shift_ids"])
+
+    if not accepted_ids:
+        return review("no_active_shifts")
+
+    if any(
+        part.get("has_idle")
+        or part.get("requires_review")
+        or part.get("unverified")
+        or part.get("open")
+        for part in row["parts"]
+        if part["shift_id"] in accepted_ids
+    ):
+        return review("shift_review_required")
+
+    result.update({
+        "worked_seconds": estimated,
+        "lunch_seconds": recorded_lunch + proposed,
+        "auto_lunch_seconds": proposed,
+        "lunch_v3_status": "applied",
+        "lunch_v3_allocation_id": allocation["id"],
+        "lunch_v3_policy_version_id":
+            allocation["policy_version_id"],
+        "status": (
+            "Auto Lunch Estimate"
+            if proposed else "Calculated"
+        ),
+        "calculation_only": True,
+        "payroll_approved": False,
+    })
+
+    return result
+
+# END WCCR_SHARED_LUNCH_READER_V3
+
+
+# WCCR_SHIFT_POLICY_ACTIVATION_V3
+
+_attach_allocations_with_v3 = attach_allocations
+_project_daily_report_with_v3 = project_daily_report
+
+_SHIFT_POLICY_KEY = "_wccr_shift_policy_versions_v3"
+
+
+def attach_allocations(conn, rows):
+    from services.auto_lunch_policy_storage_v3 import load_version
+
+    rows = _attach_allocations_with_v3(conn, rows)
+
+    if not rows:
+        return rows
+
+    shift_ids = sorted({
+        part["shift_id"]
+        for row in rows
+        for part in row["parts"]
+        if part.get("status") != "voided"
+    })
+
+    snapshots = {}
+    policies = {}
+
+    for offset in range(0, len(shift_ids), 500):
+        chunk = shift_ids[offset:offset + 500]
+        placeholders = ",".join("?" for _ in chunk)
+
+        records = conn.execute(
+            "SELECT shift_id, policy_version_id "
+            "FROM employee_time_shift_lunch_policy_v3 "
+            "WHERE shift_id IN (" + placeholders + ")",
+            chunk,
+        ).fetchall()
+
+        for shift_id, version_id in records:
+            if version_id not in policies:
+                policies[version_id] = load_version(
+                    conn, version_id
+                )["policy"]
+
+            snapshots[shift_id] = (
+                version_id, policies[version_id]
+            )
+
+    selected = []
+
+    for row in rows:
+        row[_SHIFT_POLICY_KEY] = {
+            part["shift_id"]: snapshots[part["shift_id"]]
+            for part in row["parts"]
+            if part["shift_id"] in snapshots
+        }
+
+        if row[_SHIFT_POLICY_KEY]:
+            selected.append(row)
+
+    if selected:
+        load_pending_corrections(conn, selected)
+
+    return rows
+
+
+def project_daily_report(row, daily, *, today):
+    from services.auto_lunch_policy_v3 import (
+        calculate_lunch_estimate,
+    )
+
+    # Explicit historical allocations always take priority.
+    if (
+        row.get(_V3_ALLOCATION_KEY) is not None
+        or row.get(ALLOCATION_KEY) is not None
+    ):
+        return _project_daily_report_with_v3(
+            row, daily, today=today
+        )
+
+    snapshots = row.get(_SHIFT_POLICY_KEY, {})
+
+    if not snapshots:
+        return _project_daily_report_with_v3(
+            row, daily, today=today
+        )
+
+    result = dict(daily)
+
+    if result.get("available") is not True:
+        return result
+
+    recorded = result["recorded_worked_seconds"]
+    lunch = result["recorded_lunch_seconds"]
+
+    if (
+        type(recorded) is not int
+        or recorded < 0
+        or type(lunch) is not int
+        or lunch < 0
+    ):
+        raise ValueError("Invalid recorded attendance")
+
+    # Reset the legacy estimate before calculating V3.
+    result.update({
+        "worked_seconds": recorded,
+        "lunch_seconds": lunch,
+        "auto_lunch_seconds": 0,
+        "calculation_only": True,
+        "payroll_approved": False,
+    })
+
+    accepted_ids = set(result["accepted_shift_ids"])
+
+    parts = [
+        part for part in row["parts"]
+        if part["shift_id"] in accepted_ids
+        and part.get("status") != "voided"
+    ]
+
+    if not parts:
+        return result
+
+    def review(reason):
+        result["partial"] = True
+        result["status"] = "Partial / Review"
+        result["lunch_v3_status"] = reason
+        return result
+
+    if (
+        result.get("partial")
+        or result.get("open")
+        or row.get(PENDING_KEY) is not False
+        or any(
+            part.get("has_idle")
+            or part.get("requires_review")
+            or part.get("unverified")
+            or part.get("open")
+            for part in parts
+        )
+    ):
+        return review("attendance_review_required")
+
+    # WCCR_CLOSED_TODAY_AUTO_LUNCH_V1
+    if row["date"] > today.isoformat():
+        result["status"] = "Preliminary"
+        return result
+
+    if not all(
+        part["shift_id"] in snapshots
+        for part in parts
+    ):
+        return review("mixed_legacy_and_v3_shifts")
+
+    if not all(
+        part.get("auto_lunch_enabled")
+        for part in parts
+    ):
+        result["status"] = "Calculated"
+        return result
+
+    first = min(
+        parts,
+        key=lambda part: (
+            part["daily_start"],
+            part["shift_id"],
+        )
+    )
+
+    version_id, policy = snapshots[first["shift_id"]]
+
+    estimate = calculate_lunch_estimate(
+        worked_seconds=recorded,
+        recorded_lunch_seconds=lunch,
+        enabled=True,
+        policy=policy,
+    )
+
+    proposed = estimate["proposed_lunch_seconds"]
+
+    result.update({
+        "worked_seconds":
+            estimate["estimated_worked_seconds"],
+        "lunch_seconds":
+            estimate["estimated_total_lunch_seconds"],
+        "auto_lunch_seconds": proposed,
+        "lunch_v3_policy_version_id": version_id,
+        "lunch_v3_status": "policy_estimate",
+        "status": (
+            "Auto Lunch Estimate"
+            if proposed else "Calculated"
+        ),
+        "calculation_only": True,
+        "payroll_approved": False,
+    })
+
+    return result
+
+# END WCCR_SHIFT_POLICY_ACTIVATION_V3

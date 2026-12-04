@@ -1,0 +1,11 @@
+{
+  "step": "2.14C.2",
+  "status": "ACCESS_GUARDS_STAGED_NOT_ACTIVE",
+  "checks": 783,
+  "candidate_sha256": "863081B98E48D4F1EC4C4EFDEA4124B703E846C1B395B5930F9E44A83B767387",
+  "terminal_permissions_active": false,
+  "production_source_modified": false,
+  "production_database_modified": false,
+  "tested_database": "sqlite_memory",
+  "route_integration_verified": false
+}

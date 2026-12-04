@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% macro duration(seconds) -%}
+  {%- if seconds is none -%}
+    -
+  {%- else -%}
+    {{ "%02d:%02d:%02d"|format(
+        seconds // 3600,
+        (seconds % 3600) // 60,
+        seconds % 60
+    ) }}
+  {%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+<div class="container-fluid py-3">
+  <h3>Auto Lunch Policy Preview</h3>
+
+  <div class="alert alert-warning">
+    Preview only. No policy or attendance records have changed.
+    Estimated lunch is not approved payroll.
+  </div>
+
+  <p>Current policy version: {{ policy_version }}</p>
+  <p>Reason: {{ reason }}</p>
+
+  <table class="table table-sm table-bordered">
+    <thead>
+      <tr>
+        <th>Setting</th>
+        <th>Current</th>
+        <th>Proposed</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for key, label in [
+        ('first_after_minutes', 'First Lunch After'),
+        ('first_lunch_minutes', 'First Lunch Duration'),
+        ('second_after_minutes', 'Second Lunch After'),
+        ('total_second_lunch_minutes', 'Total Lunch Duration')
+      ] %}
+      <tr>
+        <td>{{ label }}</td>
+        <td>{{ current_policy[key] }} min</td>
+        <td>{{ proposed_policy[key] }} min</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if apply_mode == 'future' %}
+    <p>Scope: future shifts only.</p>
+  {% else %}
+    <p>Period: {{ first }} through {{ last }}</p>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-striped">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Date</th>
+            <th>Recorded Worked</th>
+            <th>Old Lunch Estimate</th>
+            <th>New Lunch Estimate</th>
+            <th>Old Worked Estimate</th>
+            <th>New Worked Estimate</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in previews %}
+          <tr>
+            <td>{{ item.employee }}</td>
+            <td>{{ item.date }}</td>
+            <td>{{ duration(item.recorded_worked) }}</td>
+            <td>{{ duration(item.old_lunch) }}</td>
+            <td>{{ duration(item.new_lunch) }}</td>
+            <td>{{ duration(item.old_worked) }}</td>
+            <td>{{ duration(item.new_worked) }}</td>
+            <td>{{ item.status }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8">No attendance records found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+
+  {% if apply_mode == 'future' and preview_token %}
+  <form method="post"
+        action="{{ url_for('inventory.attendance_auto_lunch_policy_save_v3') }}"
+        class="mb-3">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ save_csrf_token }}">
+
+    <input type="hidden"
+           name="preview_token"
+           value="{{ preview_token }}">
+
+    <div class="alert alert-info">
+      Save a new policy version.
+      Existing attendance will not change.
+      The V3 calculator is not active yet.
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      Save Policy
+    </button>
+  </form>
+  {% endif %}
+
+
+{% if apply_mode == "period" and historical_prepared %}
+<div class="card my-3">
+  <div class="card-body">
+    <h5>Recalculate selected period</h5>
+
+    <p>
+      Eligible workdays:
+      <strong>{{ historical_prepared.days|length }}</strong>
+    </p>
+
+    {% if historical_prepared.skipped %}
+      <div class="alert alert-warning">
+        Some workdays require review before recalculation.
+        No changes will be applied.
+      </div>
+
+      <ul>
+        {% for item in historical_prepared.skipped %}
+        <li>
+          Employee #{{ item.user_id }} -
+          {{ item.work_date }}:
+          {{ item.reason }}
+        </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if historical_token %}
+      <p class="text-muted">
+        This saves lunch estimates only.
+        It does not approve payroll or verify
+        that meal breaks were actually taken.
+      </p>
+
+      <form method="post"
+            action="{{ url_for('inventory.attendance_lunch_apply_v3') }}">
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ save_csrf_token }}">
+
+        <input type="hidden"
+               name="preview_token"
+               value="{{ historical_token }}">
+
+        <button type="submit"
+                class="btn btn-primary">
+          Apply Recalculation
+        </button>
+      </form>
+    {% else %}
+      <p class="text-muted">
+        Recalculation is not available for this selection.
+      </p>
+    {% endif %}
+
+    <a class="btn btn-outline-secondary mt-3"
+       href="{{ url_for('inventory.attendance_lunch_history_v3') }}">
+      Recalculation History
+    </a>
+  </div>
+</div>
+{% endif %}
+
+  <a class="btn btn-outline-secondary"
+     href="{{ url_for('inventory.attendance_auto_lunch_policy_v3') }}">
+    Back to Settings
+  </a>
+</div>
+{% endblock %}

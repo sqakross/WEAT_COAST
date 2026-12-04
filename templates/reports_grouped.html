@@ -651,6 +651,47 @@
                       </td>
                     {% else %}
                       {% set cur_to = (it.return_to or '') %}
+{# WCCR_RETURN_AUTO_SOURCE_V1 #}
+{% set auto = namespace(company='', destination_id=none) %}
+{% set issue_ref = (it.inv_ref or '')|trim|upper %}
+{% set issue_source = (it.cost_source or '')|trim|upper %}
+
+{% if cur_to == 'VENDOR' and it.return_destination %}
+  {% set auto.company = it.return_destination.name or '' %}
+{% endif %}
+
+{% if not cur_to and (it.quantity or 0) > 0
+      and not it.is_insurance_supplied
+      and not ((it.reference_job or '')|trim|upper).startswith('RETURN') %}
+  {% if issue_ref == 'STOCK'
+        or (not issue_ref and issue_source == 'PART_UNIT_COST_STOCK') %}
+    {% set cur_to = 'STOCK' %}
+  {% elif issue_ref and issue_ref != 'STOCK'
+        and issue_source == 'RECEIPT_INV_MATCH'
+        and it.source_receipt_line
+        and it.source_receipt_line.goods_receipt %}
+    {% set receipt = it.source_receipt_line.goods_receipt %}
+    {% set receipt_ref = (receipt.invoice_number or '')|trim|upper %}
+    {% set supplier = (receipt.supplier_name or '')|trim %}
+    {% if receipt_ref
+          and receipt_ref.lstrip('0') == issue_ref.lstrip('0')
+          and (receipt.status or '')|trim|upper == 'POSTED'
+          and supplier
+          and supplier|upper not in ['UNKNOWN', 'STOCK', 'N/A'] %}
+      {% set cur_to = 'VENDOR' %}
+      {% set auto.company = supplier %}
+    {% endif %}
+  {% endif %}
+{% endif %}
+
+{% if cur_to == 'VENDOR' and auto.company %}
+  {% for v in (return_destinations or []) %}
+    {% if auto.destination_id is none
+          and (v.name or '')|trim|upper == auto.company|trim|upper %}
+      {% set auto.destination_id = v.id %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
                       <td>
                         <select name="return_to_{{ it.id }}"
                                 class="form-select form-select-sm return-to"
@@ -669,7 +710,7 @@
                                   {% if not (return_destinations or []) %}disabled{% endif %}>
                             <option value="">Company…</option>
                             {% for v in (return_destinations or []) %}
-                              <option value="{{ v.id }}">{{ v.name }}</option>
+                              <option value="{{ v.id }}" {% if auto.destination_id == v.id %}selected{% endif %}>{{ v.name }}</option>
                             {% endfor %}
                           </select>
 
@@ -677,7 +718,7 @@
                                  name="return_dest_text_{{ it.id }}"
                                  class="form-control form-control-sm return-dest-text"
                                  style="min-width: 170px;"
-                                 placeholder="or type company…"
+                                 value="{{ auto.company if cur_to == 'VENDOR' and auto.destination_id is none else '' }}" placeholder="or type company…"
                                  list="return_dest_list"
                                  disabled
                                  form="{{ form_id }}">

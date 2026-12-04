@@ -19753,13 +19753,45 @@ def attendance_employee_settings_v1():
         .all()
     )
 
-    return render_template(
-        "attendance_employee_settings.html",
-        employees=employees,
-        employee_time_csrf=lambda uid: make_csrf_token(
-            current_user.id, uid
-        ),
+    # WCCR_TERMINAL_EMPLOYEE_RUNTIME_V1
+    from flask import current_app
+    from services.terminal_employee_runtime_v1 import (
+        employee_terminal_context,
     )
+
+    from services.terminal_employee_policy_http_v1 import (
+        terminal_policy_csrf,
+    )
+
+    terminal_status = {}
+
+    try:
+        terminal_status = employee_terminal_context(
+            actor=current_user,
+            employees=employees,
+            session=db.session(),
+        )
+    except Exception:
+        current_app.logger.exception(
+            "Fingerprint Terminal status unavailable"
+        )
+
+    terminal_registration = None
+    try:
+        from services.terminal_registration_http_v1 import (
+            registration_context
+        )
+        terminal_registration = registration_context(
+            current_user, db.session()
+        )
+    except Exception:
+        from flask import current_app
+        current_app.logger.exception(
+            "Terminal registration context failed"
+        )
+
+    return render_template('attendance_employee_settings.html', employees=employees, terminal_employee_status=terminal_status, terminal_employee_ui_enabled=bool(terminal_status), terminal_policy_csrf=lambda uid: terminal_policy_csrf(current_user.id, uid), employee_time_csrf=lambda uid: make_csrf_token(current_user.id, uid), terminal_registration=terminal_registration)
+
 
 
 @inventory_bp.route(
@@ -20450,6 +20482,21 @@ def user_access(user_id):
 
                 erp_code = erp_permission["code"]
 
+                # WCCR_AUTO_LUNCH_DELEGATION_ROUTE_V3
+                from services.attendance_lunch_access_v3 import (
+                    PERMISSIONS as _lunch_permissions,
+                    can_delegate as _can_delegate_lunch,
+                )
+
+                if (
+                    erp_code in _lunch_permissions
+                    and not _can_delegate_lunch(
+                        current_user, erp_code
+                    )
+                ):
+                    continue
+
+
                 requested_effect = (
                     request.form.get(
                         f"erp_override__{erp_code}",
@@ -20465,6 +20512,9 @@ def user_access(user_id):
                 }:
                     requested_effect = "DEFAULT"
 
+                # WCCR_TERMINAL_ROUTE_GUARD_V1
+                if str(erp_code or '').strip().startswith('erp.attendance.terminal.'):
+                    continue
                 ErpAccessService.set_override(
                     user=user,
                     permission_code=erp_code,
@@ -20561,6 +20611,17 @@ def user_access(user_id):
     # ERP ACCESS USERS UI - HIDE MANAGE ACCESS
     # Keep erp.users.manage_access registered for possible future use,
     # but do not expose it in Access / Permissions UI.
+
+    # WCCR_AUTO_LUNCH_DELEGATION_UI_V3
+    from services.attendance_lunch_access_v3 import (
+        PERMISSIONS as _lunch_ui_permissions,
+    )
+    from services.primary_superadmin_v1 import (
+        is_primary_superadmin as _lunch_is_primary,
+    )
+
+    _lunch_ui_primary = _lunch_is_primary(current_user)
+
     erp_permission_groups = []
 
     for group in ERP_PERMISSION_GROUPS:
@@ -20579,11 +20640,58 @@ def user_access(user_id):
             dict(permission)
             for permission in group.get("permissions", [])
             if permission.get("code") not in hidden_erp_permissions
+            and not str(permission.get("code") or "").startswith("erp.attendance.terminal.")
+            and (
+                permission.get("code")
+                not in _lunch_ui_permissions
+                or _lunch_ui_primary
+            )
         ]
 
-        erp_permission_groups.append(ui_group)
+        if ui_group.get("key") != "fingerprint_terminal":
+            erp_permission_groups.append(ui_group)
 
     erp_override_map = ErpAccessService.override_map(user)
+
+    # WCCR_TERMINAL_UNIFIED_UI_V1
+    from flask import session as _terminal_ui_session
+    from services.primary_superadmin_v1 import (
+        is_primary_superadmin as _terminal_ui_primary
+    )
+    from services.terminal_permission_registry_v1 import (
+        PERMISSION_GROUP as _terminal_ui_group
+    )
+    import secrets as _terminal_ui_secrets
+
+    terminal_ui_allowed = (
+        _terminal_ui_primary(current_user) is True
+        and current_user.id != user.id
+    )
+
+    terminal_ui_permissions = []
+    terminal_ui_effects = {}
+    terminal_ui_csrf = None
+
+    if terminal_ui_allowed:
+        terminal_ui_permissions = _terminal_ui_group["permissions"]
+
+        terminal_ui_effects = {
+            item["code"]: (
+                ErpAccessService.get_override(user, item["code"]) or "DEFAULT"
+            )
+            for item in terminal_ui_permissions
+        }
+
+        terminal_ui_csrf = _terminal_ui_secrets.token_urlsafe(32)
+
+        _terminal_ui_session[
+            "wccr_terminal_permission_csrf_v1"
+        ] = {
+            "actor": current_user.id,
+            "target": user.id,
+            "token": terminal_ui_csrf,
+        }
+
 
     # ---------------------------------------------------------
     # Recent access audit
@@ -20733,6 +20841,10 @@ def user_access(user_id):
             ).REVIEW_PERMISSIONS.values()
         ),
         erp_override_map=erp_override_map,
+        terminal_permission_manage_allowed=terminal_ui_allowed,
+        terminal_ui_permissions=terminal_ui_permissions,
+        terminal_ui_effects=terminal_ui_effects,
+        terminal_ui_csrf=terminal_ui_csrf,
         recent_audit_groups=recent_audit_groups,
         is_target_superadmin=is_target_superadmin,
     )
@@ -26984,16 +27096,44 @@ def attendance_payroll_dashboard(section="overview"):
                 _retro_allocation_key
             )
 
-            if _retro_enabled and _retro_saved:
+            # WCCR_TIMESHEET_V3_DISPLAY_FIX_V2
+            from services.attendance_retro_lunch_shared_v1 import (
+                _V3_ALLOCATION_KEY,
+                _SHIFT_POLICY_KEY,
+            )
+
+            _has_v3_display = bool(
+                _retro_row.get(_V3_ALLOCATION_KEY)
+                or _retro_row.get(_SHIFT_POLICY_KEY)
+            )
+
+            if _retro_enabled and (_retro_saved or _has_v3_display):
                 _retro_result = _retro_daily(
                     _retro_row,
                     today=_retro_date,
                 )
 
+                _display_status = _retro_result.get(
+                    "retro_lunch_status"
+                )
+
+                if _has_v3_display:
+                    if (
+                        _retro_result.get("partial")
+                        or _retro_result.get("available") is not True
+                    ):
+                        _display_status = "review_required"
+                    elif _retro_result.get("open"):
+                        _display_status = "calculated"
+                    elif _retro_result.get("auto_lunch_seconds", 0) > 0:
+                        _display_status = "applied"
+                    else:
+                        _display_status = "calculated"
+
                 _retro_row["_retro_display"] = {
                     "worked": _retro_result.get("worked_seconds"),
                     "lunch": _retro_result.get("lunch_seconds"),
-                    "status": _retro_result.get("retro_lunch_status"),
+                    "status": _display_status,
                 }
 
             if not _retro_can_edit:
@@ -29178,3 +29318,1203 @@ def _wccr_role_ui_context_v1():
         "wccr_role_ui_options": _wccr_role_ui_options_v1,
         "wccr_role_owner_id": role_owner_id,
     }
+
+
+# WCCR_PAYROLL_PERIOD_MANAGEMENT_V3_BEGIN
+@inventory_bp.route(
+    "/attendance-payroll/payroll-periods",
+    methods=["GET", "POST"],
+)
+@login_required
+def attendance_payroll_periods_v3():
+    from datetime import timedelta
+    from flask import (
+        abort, request, render_template,
+        redirect, url_for, flash, current_app,
+    )
+    from flask_login import current_user
+    from services.employee_time_settings import (
+        make_csrf_token,
+        verify_csrf_token,
+    )
+    from services.attendance_retro_lunch_http_v1 import (
+        local_today,
+        parse_date,
+    )
+    from services.attendance_payroll_period_guard_v3 import (
+        record_period_state,
+    )
+
+    from services.attendance_lunch_access_v3 import (
+        has_permission,
+        can_view_settings,
+        MANAGE_POLICY,
+        RECALCULATE,
+        MANAGE_PERIODS,
+    )
+    from services.attendance_lunch_transaction_access_v3 import (
+        has_transaction_permission,
+    )
+
+    if not has_permission(current_user, MANAGE_PERIODS):
+        abort(403)
+
+    actor_id = int(current_user.id)
+    today = local_today()
+    latest = today - timedelta(days=1)
+
+    # Separate CSRF target for company-wide period controls.
+    csrf_target = 0
+
+    if request.method == "POST":
+        fields = {
+            "csrf_token", "first", "last",
+            "state", "reason",
+        }
+
+        if set(request.form.keys()) != fields:
+            abort(400)
+
+        if any(
+            len(request.form.getlist(key)) != 1
+            for key in fields
+        ):
+            abort(400)
+
+        if not verify_csrf_token(
+            request.form["csrf_token"],
+            actor_id,
+            csrf_target,
+        ):
+            abort(400)
+
+        try:
+            first = parse_date(request.form["first"])
+            last = parse_date(request.form["last"])
+        except (TypeError, ValueError):
+            abort(400)
+
+        state = request.form["state"]
+        reason = request.form["reason"].strip()
+
+        if (
+            first > last
+            or last >= today
+            or (last - first).days > 92
+            or state not in ("open", "locked")
+            or not 1 <= len(reason) <= 1000
+        ):
+            abort(400)
+
+        try:
+            conn = (
+                db.session.connection()
+                .connection.driver_connection
+            )
+
+            if conn.in_transaction:
+                raise RuntimeError(
+                    "Unexpected existing write transaction"
+                )
+
+            conn.execute("PRAGMA foreign_keys=ON")
+            conn.execute("PRAGMA recursive_triggers=ON")
+            conn.execute("BEGIN IMMEDIATE")
+
+            # Recheck the actor against authoritative DB state.
+            if not has_transaction_permission(conn, actor_id, MANAGE_PERIODS):
+                raise PermissionError(
+                    "Superadmin authorization required"
+                )
+
+            record_period_state(
+                conn,
+                first=first.isoformat(),
+                last=last.isoformat(),
+                state=state,
+                actor_id=actor_id,
+                reason=reason,
+                today=today,
+                verified_authorized=True,
+            )
+
+            db.session.commit()
+
+        except PermissionError:
+            db.session.rollback()
+            abort(403)
+
+        except Exception:
+            db.session.rollback()
+            current_app.logger.exception(
+                "Payroll period state update failed"
+            )
+            flash(
+                "Payroll period was not changed.",
+                "danger",
+            )
+
+        else:
+            flash(
+                "Payroll period state saved.",
+                "success",
+            )
+
+        return redirect(url_for(
+            "inventory.attendance_payroll_periods_v3"
+        ))
+
+    conn = (
+        db.session.connection()
+        .connection.driver_connection
+    )
+
+    cursor = conn.execute(
+        "SELECT * "
+        "FROM employee_time_payroll_period_guard_v3 "
+        "ORDER BY id DESC LIMIT 100"
+    )
+
+    columns = [item[0] for item in cursor.description]
+
+    history = [
+        dict(zip(columns, row))
+        for row in cursor.fetchall()
+    ]
+
+    return render_template(
+        "attendance_payroll_periods_v3.html",
+        csrf_token=make_csrf_token(
+            actor_id, csrf_target
+        ),
+        latest=latest.isoformat(),
+        history=history,
+        history_columns=columns,
+    )
+# WCCR_PAYROLL_PERIOD_MANAGEMENT_V3_END
+
+
+# WCCR_AUTO_LUNCH_POLICY_PREVIEW_V3_BEGIN
+
+
+@inventory_bp.route(
+    "/attendance-payroll/auto-lunch-policy",
+    methods=["GET", "POST"],
+)
+@login_required
+def attendance_auto_lunch_policy_v3():
+    from datetime import datetime, timedelta, timezone
+    from flask import abort, request, render_template
+    from flask_login import current_user
+    from dataclasses import asdict
+
+    from services.employee_time_settings import (
+        make_csrf_token,
+        verify_csrf_token,
+    )
+    from services.employee_time_policy import load_policy
+    from services.attendance_retro_lunch_http_v1 import (
+        local_today,
+        historical_period_guard,
+    )
+    from services.auto_lunch_policy_storage_v3 import (
+        load_current,
+    )
+    from services.auto_lunch_policy_request_v3 import (
+        parse_policy_request,
+    )
+    from services.attendance_retro_lunch_apply_v1 import (
+        load_rows,
+        load_protected_ids,
+        reject_unresolved_waivers,
+    )
+    from services.attendance_retro_lunch_shared_v1 import (
+        load_revision_context,
+        load_pending_corrections,
+        PENDING_KEY,
+    )
+    from services.attendance_report_daily_v2 import (
+        calculate_daily_report,
+    )
+    from services.attendance_lunch_projection_v3 import (
+        build_lunch_projection,
+    )
+
+    from services.attendance_lunch_access_v3 import (
+        has_permission,
+        can_view_settings,
+        MANAGE_POLICY,
+        RECALCULATE,
+        MANAGE_PERIODS,
+    )
+    from services.attendance_lunch_transaction_access_v3 import (
+        has_transaction_permission,
+    )
+
+    if not can_view_settings(current_user):
+        abort(403)
+
+    actor_id = int(current_user.id)
+    csrf_target = -301
+    today = local_today()
+    latest = today - timedelta(days=1)
+
+    if request.method == "POST":
+        tokens = request.form.getlist("csrf_token")
+
+        if len(tokens) != 1 or not verify_csrf_token(
+            tokens[0], actor_id, csrf_target
+        ):
+            abort(400)
+
+    paid_break_minutes = load_policy()["paid_break_minutes"]
+
+    conn = (
+        db.session.connection()
+        .connection.driver_connection
+    )
+
+    # WCCR_AUTO_LUNCH_HTTP409_FIX
+    # Authentication and request hooks may already
+    # have opened a SQLite transaction.
+    # Preview is read-only; never flush pending changes.
+
+    if (
+        db.session.new
+        or db.session.dirty
+        or db.session.deleted
+    ):
+        abort(409)
+
+    if not conn.in_transaction:
+        conn.execute("BEGIN")
+
+    try:
+        if not (
+                    has_transaction_permission(
+                        conn, actor_id, MANAGE_POLICY
+                    )
+                    or has_transaction_permission(
+                        conn, actor_id, RECALCULATE
+                    )
+                ):
+            abort(403)
+
+        current = load_current(conn)
+
+        employees = [
+            {"id": row[0], "name": row[1]}
+            for row in conn.execute(
+                "\n                SELECT id, username\n                FROM user\n                WHERE employee_auto_lunch_enabled=1 AND employee_time_tracking_enabled=1\n                  AND lower(trim(coalesce(role,''))) != 'technician'\n                ORDER BY username, id\n                "
+            ).fetchall()
+        ]
+
+        eligible = {item["id"] for item in employees}
+
+        context = {
+            "lunch_policy_ui_enabled": True,
+            "lunch_policy_version": current["id"],
+            "lunch_policy": asdict(current["policy"]),
+            "lunch_policy_csrf": make_csrf_token(
+                actor_id, csrf_target
+            ),
+            "lunch_policy_preview_url": url_for(
+                "inventory.attendance_auto_lunch_policy_v3"
+            ),
+            "lunch_latest_date": latest.isoformat(),
+            "lunch_default_first": (
+                latest - timedelta(days=13)
+            ).isoformat(),
+            "lunch_default_last": latest.isoformat(),
+            "lunch_employees": employees,
+        }
+
+        # WCCR_DIRECT_LUNCH_PREVIEW_V3
+        direct_form = None
+
+        if request.method == "GET":
+            direct_uid = request.args.get("employee_id")
+            direct_day = request.args.get("work_date")
+
+            if direct_uid is None and direct_day is None:
+                return render_template(
+                    "attendance_auto_lunch_policy_page_v3.html",
+                    **context
+                )
+
+            from datetime import date
+            from werkzeug.datastructures import MultiDict
+
+            if not has_transaction_permission(
+                conn, actor_id, RECALCULATE
+            ):
+                abort(403)
+
+            if (
+                not direct_uid
+                or not direct_uid.isdigit()
+                or not direct_day
+            ):
+                abort(400)
+
+            uid = int(direct_uid)
+
+            try:
+                day = date.fromisoformat(direct_day)
+            except ValueError:
+                abort(400)
+
+            if (
+                uid not in eligible
+                or day.isoformat() != direct_day
+                or day >= today
+            ):
+                abort(400)
+
+            policy_values = asdict(current["policy"])
+
+            direct_form = MultiDict([
+                ("csrf_token", context["lunch_policy_csrf"]),
+                ("expected_version_id", str(current["id"])),
+                ("apply_mode", "period"),
+                ("first", direct_day),
+                ("last", direct_day),
+                ("employee_scope", "selected"),
+                ("employee_ids", str(uid)),
+                ("reason", "Daily Auto Lunch recalculation"),
+            ] + [
+                (key, str(value))
+                for key, value in policy_values.items()
+            ])
+
+        try:
+            parsed = parse_policy_request(
+                direct_form if direct_form is not None
+                else request.form,
+                today=today,
+                eligible_employee_ids=eligible,
+                verified_authorized=True,
+                verified_csrf=True,
+            )
+        except (TypeError, ValueError):
+            abort(400)
+
+        if parsed["expected_version_id"] != current["id"]:
+            abort(409)
+
+        # WCCR_SETTINGS_ROUTE_ACCESS_V3
+        policy_changed = (
+            parsed["policy"] != current["policy"]
+        )
+
+        if parsed["apply_mode"] == "future":
+            if not has_transaction_permission(
+                conn, actor_id, MANAGE_POLICY
+            ):
+                abort(403)
+
+        elif parsed["apply_mode"] == "period":
+            if not has_transaction_permission(
+                conn, actor_id, RECALCULATE
+            ):
+                abort(403)
+
+            if policy_changed and not has_transaction_permission(
+                conn, actor_id, MANAGE_POLICY
+            ):
+                abort(403)
+
+        else:
+            abort(400)
+
+        previews = []
+        selected = set(parsed["employee_ids"])
+
+        if parsed["apply_mode"] == "period":
+            rows = load_rows(
+                db,
+                conn,
+                first=parsed["first"],
+                last=parsed["last"],
+                now=datetime.now(timezone.utc),
+                paid_break_minutes=paid_break_minutes,
+            )
+
+            rows = [
+                row for row in rows
+                if row["user_id"] in selected
+            ]
+
+            load_revision_context(conn, rows)
+            load_pending_corrections(conn, rows)
+
+            protected = {
+                uid: load_protected_ids(conn, uid)
+                for uid in selected
+            }
+
+            names = {
+                item["id"]: item["name"]
+                for item in employees
+            }
+
+            for row in rows:
+                uid = row["user_id"]
+                day = row["date"]
+
+                item = {'employee': names[uid], 'date': day, 'old_lunch': None, 'new_lunch': None, 'old_worked': None, 'new_worked': None, 'recorded_worked': None, 'status': 'Review required', 'editable': historical_period_guard(conn, uid, day), 'user_id': uid}
+
+                previews.append(item)
+
+                daily = calculate_daily_report(
+                    row, today=today
+                )
+
+                item["old_lunch"] = daily["auto_lunch_seconds"]
+                item["old_worked"] = daily["worked_seconds"]
+                item["recorded_worked"] = daily[
+                    "recorded_worked_seconds"
+                ]
+
+                if set(daily["accepted_shift_ids"]) & protected[uid]:
+                    item["status"] = "Protected manual correction"
+                    continue
+
+                try:
+                    reject_unresolved_waivers(conn, uid, day)
+
+                    projection = build_lunch_projection(
+                        row,
+                        daily,
+                        policy=parsed["policy"],
+                        enabled=True,
+                        today=today,
+                        waivers_resolved=True,
+                        no_pending_correction=(
+                            row.get(PENDING_KEY) is False
+                        ),
+                    )
+
+                except (ValueError, RuntimeError):
+                    item["status"] = "Review required"
+                    continue
+
+                if projection["payroll_approved"] is not False:
+                    raise RuntimeError(
+                        "Unsafe preview approval state"
+                    )
+
+                item["new_lunch"] = projection[
+                    "proposed_lunch_seconds"
+                ]
+
+                item["new_worked"] = projection[
+                    "estimated_worked_seconds"
+                ]
+
+                item["status"] = (
+                    "Estimate only"
+                    if item["editable"]
+                    else "Locked period - preview only"
+                )
+
+        previews.sort(
+            key=lambda item: (
+                item["employee"],
+                item["date"],
+            )
+        )
+
+        preview_token = None
+
+        if parsed["apply_mode"] == "future":
+            from flask import current_app
+            from itsdangerous import URLSafeTimedSerializer
+
+            serializer = URLSafeTimedSerializer(
+                current_app.secret_key,
+                salt="wccr-auto-lunch-preview-v3",
+            )
+
+            preview_token = serializer.dumps({
+                "actor_id": actor_id,
+                "version_id": current["id"],
+                "policy": asdict(parsed["policy"]),
+                "reason": parsed["reason"],
+                "mode": "future",
+            })
+
+
+        historical_token = None
+        historical_prepared = None
+
+        if parsed["apply_mode"] == "period":
+            from services.attendance_lunch_http_v3 import (
+                make_apply_token,
+            )
+            from services.auto_lunch_policy_v3 import (
+                calculate_lunch_estimate,
+            )
+
+            try:
+                historical_token, historical_prepared = make_apply_token(
+                    db,
+                    conn,
+                    parsed=parsed,
+                    uid=actor_id,
+                    today=today,
+                    paid_break_minutes=paid_break_minutes,
+                )
+            except PermissionError:
+                abort(403)
+            except (RuntimeError, ValueError):
+                abort(409)
+
+            # Display amounts derived from the same
+            # prepared records used by the signed token.
+            prepared_days = {
+                (item["user_id"], item["work_date"]): item
+                for item in historical_prepared["days"]
+            }
+
+
+            for item in previews:
+                uid = item["user_id"]
+                key = (uid, str(item["date"]))
+                prepared_day = prepared_days.get(key)
+
+                if prepared_day is None:
+                    continue
+
+                estimate = calculate_lunch_estimate(
+                    worked_seconds=prepared_day[
+                        "recorded_worked_seconds"
+                    ],
+                    recorded_lunch_seconds=prepared_day[
+                        "recorded_lunch_seconds"
+                    ],
+                    enabled=True,
+                    policy=parsed["policy"],
+                )
+
+                item["old_lunch"] = prepared_day[
+                    "previous_estimate_seconds"
+                ]
+
+                item["old_worked"] = (
+                    prepared_day["recorded_worked_seconds"]
+                    - prepared_day["previous_estimate_seconds"]
+                )
+
+                item["new_lunch"] = estimate[
+                    "proposed_lunch_seconds"
+                ]
+
+                item["new_worked"] = estimate[
+                    "estimated_worked_seconds"
+                ]
+
+                item["status"] = "Estimate only"
+
+        return render_template('attendance_auto_lunch_preview_v3.html', preview_token=preview_token, save_csrf_token=context['lunch_policy_csrf'], current_policy=asdict(current['policy']), proposed_policy=asdict(parsed['policy']), apply_mode=parsed['apply_mode'], first=parsed['first'], last=parsed['last'], previews=previews, policy_version=current['id'], reason=parsed['reason'], historical_token=historical_token, historical_prepared=historical_prepared)
+
+    finally:
+        db.session.rollback()
+
+# WCCR_AUTO_LUNCH_POLICY_PREVIEW_V3_END
+
+
+# WCCR_AUTO_LUNCH_POLICY_SAVE_V3_BEGIN
+@inventory_bp.route(
+    "/attendance-payroll/auto-lunch-policy/save",
+    methods=["POST"],
+)
+@login_required
+def attendance_auto_lunch_policy_save_v3():
+    from flask import (
+        abort, request, redirect, url_for,
+        flash, current_app,
+    )
+    from flask_login import current_user
+    from itsdangerous import (
+        URLSafeTimedSerializer, BadData,
+    )
+    from services.employee_time_settings import (
+        verify_csrf_token,
+    )
+    from services.auto_lunch_policy_v3 import (
+        AutoLunchPolicy,
+    )
+    from services.auto_lunch_policy_storage_v3 import (
+        load_current, save_version,
+    )
+
+    from services.attendance_lunch_access_v3 import (
+        has_permission,
+        can_view_settings,
+        MANAGE_POLICY,
+        RECALCULATE,
+        MANAGE_PERIODS,
+    )
+    from services.attendance_lunch_transaction_access_v3 import (
+        has_transaction_permission,
+    )
+
+    if not has_permission(current_user, MANAGE_POLICY):
+        abort(403)
+
+    actor_id = int(current_user.id)
+
+    if set(request.form.keys()) != {
+        "csrf_token", "preview_token"
+    }:
+        abort(400)
+
+    if any(
+        len(request.form.getlist(key)) != 1
+        for key in request.form.keys()
+    ):
+        abort(400)
+
+    if not verify_csrf_token(
+        request.form["csrf_token"],
+        actor_id,
+        -301,
+    ):
+        abort(400)
+
+    serializer = URLSafeTimedSerializer(
+        current_app.secret_key,
+        salt="wccr-auto-lunch-preview-v3",
+    )
+
+    try:
+        payload = serializer.loads(
+            request.form["preview_token"],
+            max_age=900,
+        )
+
+        if set(payload) != {
+            "actor_id", "version_id",
+            "policy", "reason", "mode",
+        }:
+            abort(400)
+
+        if (
+            payload["actor_id"] != actor_id
+            or payload["mode"] != "future"
+        ):
+            abort(403)
+
+        policy = AutoLunchPolicy(**payload["policy"])
+
+        expected_version = payload["version_id"]
+        reason = payload["reason"]
+
+        if (
+            type(expected_version) is not int
+            or expected_version <= 0
+            or not isinstance(reason, str)
+            or not 1 <= len(reason.strip()) <= 1000
+        ):
+            abort(400)
+
+    except (BadData, TypeError, ValueError, KeyError):
+        abort(400)
+
+    try:
+        conn = (
+            db.session.connection()
+            .connection.driver_connection
+        )
+
+        if conn.in_transaction:
+            raise RuntimeError(
+                "Unexpected existing transaction"
+            )
+
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA recursive_triggers=ON")
+        conn.execute("BEGIN IMMEDIATE")
+
+        if not has_transaction_permission(conn, actor_id, MANAGE_POLICY):
+            db.session.rollback()
+            abort(403)
+
+        current = load_current(conn)
+
+        if current["id"] != expected_version:
+            db.session.rollback()
+            abort(409)
+
+        saved = save_version(
+            conn,
+            policy=policy,
+            actor_id=actor_id,
+            expected_version_id=expected_version,
+            reason=reason,
+            verified_authorized=True,
+        )
+
+        db.session.commit()
+
+    except Exception as error:
+        db.session.rollback()
+
+        from werkzeug.exceptions import HTTPException
+
+        if isinstance(error, HTTPException):
+            raise
+
+        current_app.logger.exception(
+            "Auto Lunch policy save failed"
+        )
+
+        abort(500)
+
+    flash(
+        "Policy version %s saved. "
+        "V3 calculator activation is pending."
+        % saved["id"],
+        "success",
+    )
+
+    return redirect(url_for(
+        "inventory.attendance_auto_lunch_policy_v3"
+    ))
+
+# WCCR_AUTO_LUNCH_POLICY_SAVE_V3_END
+
+
+# WCCR_HISTORICAL_HTTP_ROUTES_V3_BEGIN
+
+@inventory_bp.route(
+    "/attendance-payroll/auto-lunch-policy/apply",
+    methods=["POST"],
+)
+@login_required
+def attendance_lunch_apply_v3():
+    from flask import flash, redirect, url_for
+    from services.attendance_lunch_http_v3 import apply_request
+
+    result = apply_request(db)
+
+    flash(
+        "Lunch estimates saved. Recorded work time "
+        "and payroll approval remain unchanged.",
+        "success",
+    )
+
+    return redirect(url_for(
+        "inventory.attendance_lunch_history_v3"
+    ))
+
+
+@inventory_bp.route(
+    "/attendance-payroll/auto-lunch-policy/undo",
+    methods=["POST"],
+)
+@login_required
+def attendance_lunch_undo_v3():
+    from flask import flash, redirect, url_for
+    from services.attendance_lunch_http_v3 import undo_request
+
+    result = undo_request(db)
+
+    flash(
+        "Lunch recalculation undone. "
+        "The current global policy was not changed.",
+        "success",
+    )
+
+    return redirect(url_for(
+        "inventory.attendance_lunch_history_v3"
+    ))
+
+
+@inventory_bp.route(
+    "/attendance-payroll/auto-lunch-policy/history",
+    methods=["GET"],
+)
+@login_required
+def attendance_lunch_history_v3():
+    from flask import render_template, abort
+    from services.attendance_lunch_http_v3 import actor_id
+    from services.employee_time_settings import make_csrf_token
+    from services.attendance_lunch_transaction_access_v3 import (
+        has_transaction_permission,
+    )
+    from services.attendance_lunch_access_v3 import RECALCULATE
+
+    uid = actor_id()
+
+    conn = (
+        db.session.connection()
+        .connection.driver_connection
+    )
+
+    # WCCR_HISTORY_READ_TRANSACTION_V1
+    if not conn.in_transaction:
+        conn.execute("BEGIN")
+
+    try:
+        if not has_transaction_permission(
+            conn, uid, RECALCULATE
+        ):
+            abort(403)
+
+        cursor = conn.execute(
+            """
+            SELECT
+                batch_id,
+                policy_version_id,
+                actor_id,
+                MIN(work_date) AS first_date,
+                MAX(work_date) AS last_date,
+                COUNT(*) AS day_count,
+                SUM(
+                    CASE WHEN undone_at IS NULL
+                    THEN 1 ELSE 0 END
+                ) AS active_count,
+                MIN(created_at) AS created_at,
+                MIN(reason) AS reason
+            FROM employee_time_lunch_recalculation_v3
+            GROUP BY batch_id, policy_version_id, actor_id
+            ORDER BY MAX(id) DESC
+            LIMIT 100
+            """
+        )
+
+        columns = [
+            item[0] for item in cursor.description
+        ]
+
+        history = [
+            dict(zip(columns, row))
+            for row in cursor.fetchall()
+        ]
+
+        return render_template(
+            "attendance_lunch_history_v3.html",
+            history=history,
+            csrf_token=make_csrf_token(uid, -301),
+        )
+
+    finally:
+        db.session.rollback()
+
+# WCCR_HISTORICAL_HTTP_ROUTES_V3_END
+
+
+
+# WCCR_TERMINAL_PERMISSION_HTTP_V1
+@inventory_bp.route(
+    "/users/<int:user_id>/terminal-permissions",
+    methods=["GET", "POST"]
+)
+@login_required
+def terminal_permissions_v1(user_id):
+    from flask import (
+        abort, request, session, render_template,
+        redirect, url_for, flash
+    )
+    from services.primary_superadmin_v1 import (
+        is_primary_superadmin
+    )
+    from services.erp_access_service import ErpAccessService
+    from services.erp_permission_registry import (
+        ERP_PERMISSION_CODES,
+        ERP_PERMISSION_INDEX
+    )
+    import secrets
+    import hmac
+
+    if is_primary_superadmin(current_user) is not True:
+        abort(403)
+
+    if current_user.id == user_id:
+        abort(403)
+
+    user = User.query.get_or_404(user_id)
+
+    codes = tuple(sorted(
+        code for code in ERP_PERMISSION_CODES
+        if code.startswith("erp.attendance.terminal.")
+    ))
+
+    if len(codes) != 7:
+        abort(503)
+
+    csrf_key = "wccr_terminal_permission_csrf_v1"
+
+    if request.method == "POST":
+
+        expected = session.get(csrf_key)
+        submitted = request.form.getlist("terminal_csrf")
+
+        if (
+            not isinstance(expected, dict)
+            or expected.get("actor") != current_user.id
+            or expected.get("target") != user_id
+            or len(submitted) != 1
+            or not isinstance(expected.get("token"), str)
+            or not hmac.compare_digest(
+                expected["token"].encode("utf-8"),
+                submitted[0].encode("utf-8")
+            )
+        ):
+            abort(403)
+
+        allowed_fields = {"terminal_csrf"} | {
+            "terminal_override__" + code for code in codes
+        }
+
+        if set(request.form.keys()) != allowed_fields:
+            abort(400)
+
+        requested = {}
+
+        for code in codes:
+            values = request.form.getlist(
+                "terminal_override__" + code
+            )
+
+            if (
+                len(values) != 1
+                or values[0] not in {"DEFAULT", "ALLOW", "DENY"}
+            ):
+                abort(400)
+
+            requested[code] = values[0]
+
+        session.pop(csrf_key, None)
+
+        try:
+            for code, effect in requested.items():
+                ErpAccessService.set_override(
+                    user=user,
+                    permission_code=code,
+                    effect=effect,
+                    actor=current_user,
+                    commit=False
+                )
+
+            db.session.commit()
+
+        except Exception:
+            db.session.rollback()
+            abort(500)
+
+        flash("Fingerprint Terminal permissions updated.", "success")
+
+        return redirect(url_for(
+            "inventory.user_access",
+            user_id=user_id,
+            _anchor="fingerprint-terminal"
+        ))
+
+    token = secrets.token_urlsafe(32)
+
+    session[csrf_key] = {
+        "actor": current_user.id,
+        "target": user_id,
+        "token": token
+    }
+
+    effects = {
+        code: ErpAccessService.get_override(user, code)
+        for code in codes
+    }
+
+    return render_template(
+        "terminal_permissions_v1.html",
+        user=user,
+        terminal_codes=codes,
+        terminal_effects=effects,
+        terminal_index=ERP_PERMISSION_INDEX,
+        terminal_csrf=token
+    )
+
+# END WCCR_TERMINAL_PERMISSION_HTTP_V1
+
+
+# WCCR_TERMINAL_EMPLOYEE_POLICY_HTTP_V1
+@inventory_bp.route(
+    "/attendance-payroll/employee-settings/<int:user_id>/terminal-policy",
+    methods=["POST"],
+)
+@login_required
+def terminal_employee_policy_v1(user_id):
+    from flask import (
+        abort, current_app, request,
+        flash, redirect, url_for,
+    )
+    from services.attendance_permissions import (
+        can_manage_attendance_users,
+    )
+    from services.terminal_employee_policy_http_v1 import (
+        verify_terminal_policy_csrf,
+        save_terminal_policy_from_erp,
+    )
+    from services.terminal_employee_policy_write_v1 import (
+        parse_policy_form,
+        StaleTerminalPolicy,
+    )
+
+    if (
+        not current_user.is_authenticated
+        or current_user.is_active is not True
+        or not can_manage_attendance_users(current_user)
+    ):
+        abort(403)
+
+    if user_id <= 0:
+        abort(400)
+
+    if request.mimetype != "application/x-www-form-urlencoded":
+        abort(415)
+
+    if request.content_length is None:
+        abort(400)
+
+    if request.content_length > 8192:
+        abort(413)
+
+    try:
+        values = parse_policy_form(request.form)
+    except ValueError:
+        abort(400)
+
+    if not verify_terminal_policy_csrf(
+        values["csrf"],
+        current_user.id,
+        user_id,
+    ):
+        abort(403)
+
+    destination = url_for(
+        "inventory.attendance_employee_settings_v1"
+    )
+
+    try:
+        save_terminal_policy_from_erp(
+            actor=current_user,
+            target_id=user_id,
+            values=values,
+            orm_session=db.session(),
+        )
+    except PermissionError:
+        abort(403)
+    except LookupError:
+        abort(404)
+    except StaleTerminalPolicy:
+        flash(
+            "Settings changed. Refresh and try again.",
+            "warning",
+        )
+        return redirect(destination, code=303)
+    except ValueError:
+        flash(
+            "Invalid Fingerprint Terminal settings.",
+            "warning",
+        )
+        return redirect(destination, code=303)
+    except Exception:
+        current_app.logger.exception(
+            "Fingerprint Terminal policy save failed"
+        )
+        flash(
+            "Unable to save Fingerprint Terminal settings.",
+            "danger",
+        )
+        return redirect(destination, code=303)
+
+    flash(
+        "Fingerprint Terminal settings saved.",
+        "success",
+    )
+
+    return redirect(destination, code=303)
+
+
+
+# WCCR_TERMINAL_REGISTRATION_V1
+@inventory_bp.route(
+    "/attendance-payroll/employee-settings/register-terminal",
+    methods=["POST"]
+)
+@login_required
+def terminal_register_initial_v1():
+
+    from flask import (
+        abort, request, flash, redirect,
+        url_for, current_app
+    )
+
+    from services.attendance_permissions import (
+        can_manage_attendance_users
+    )
+
+    from services.terminal_registration_http_v1 import (
+        allowed, consume_csrf, register_terminal
+    )
+
+    if (
+        not allowed(current_user)
+        or not can_manage_attendance_users(current_user)
+    ):
+        abort(403)
+
+    if (
+        request.mimetype !=
+            "application/x-www-form-urlencoded"
+        or request.content_length is None
+        or request.content_length > 2048
+    ):
+        abort(400)
+
+    if set(request.form.keys()) != {"registration_csrf"}:
+        abort(400)
+
+    tokens = request.form.getlist("registration_csrf")
+
+    if len(tokens) != 1:
+        abort(400)
+
+    if not consume_csrf(current_user, tokens[0]):
+        abort(403)
+
+    destination = url_for(
+        "inventory.attendance_employee_settings_v1"
+    )
+
+    try:
+
+        register_terminal(
+            current_user,
+            db.session()
+        )
+
+    except PermissionError:
+
+        abort(403)
+
+    except Exception:
+
+        current_app.logger.exception(
+            "Terminal registration failed"
+        )
+
+        flash(
+            "Unable to register terminal. Check server log.",
+            "danger"
+        )
+
+        return redirect(destination, code=303)
+
+    flash(
+        "WCCR terminal registered. Device activation pending.",
+        "success"
+    )
+
+    return redirect(destination, code=303)

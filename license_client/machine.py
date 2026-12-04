@@ -18,46 +18,48 @@ class MachineIdentity:
     bios_serial: str | None
 
 
-def _run_powershell(command: str) -> str | None:
-    """
-    Execute a small PowerShell query and return a normalized single value.
 
-    Failure to read one hardware property must not prevent the application
-    from starting. The final machine fingerprint uses several independent
-    identifiers.
-    """
-    try:
-        result = subprocess.run(
-            [
-                "powershell.exe",
-                "-NoProfile",
-                "-NonInteractive",
-                "-Command",
-                command,
-            ],
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=False,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
+class MachineIdentityUnavailable(RuntimeError):
+    """Hardware identity could not be collected reliably."""
 
-    if result.returncode != 0:
-        return None
 
-    value = result.stdout.strip()
+def _run_powershell(command: str) -> str:
+    import time
 
-    if not value:
-        return None
+    for attempt in range(3):
+        try:
+            result = subprocess.run(
+                [
+                    "powershell.exe",
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-Command",
+                    command,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
 
-    # PowerShell can occasionally return multiple lines.
-    value = value.splitlines()[0].strip()
+            if result.returncode == 0:
+                value = result.stdout.strip()
 
-    if not value:
-        return None
+                if value:
+                    value = value.splitlines()[0].strip()
 
-    return value
+                    if value:
+                        return value
+
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+        if attempt < 2:
+            time.sleep(1)
+
+    raise MachineIdentityUnavailable(
+        "Hardware identity query failed after 3 attempts."
+    )
 
 
 def _normalize(value: str | None) -> str:

@@ -62,20 +62,62 @@ def clock_in(conn, *, user_id, auto_lunch_enabled,
             "event_created": False
         }
 
+    # WCCR_AUTO_LUNCH_ATOMIC_SNAPSHOT_V1
+    # Read authoritative policy inside the attendance transaction.
+    if not conn.in_transaction:
+        raise AttendanceAdapterError(
+            "Atomic transaction required"
+        )
+
+    policy = conn.execute(
+        "SELECT employee_auto_lunch_enabled "
+        "FROM user WHERE id=?",
+        (user_id,)
+    ).fetchone()
+
+    if policy is None or policy[0] not in (0, 1):
+        raise AttendanceAdapterError(
+            "Employee Auto Lunch setting unavailable"
+        )
+
+    auto_lunch_enabled = bool(policy[0])
+
+    # WCCR_SUSPICIOUS_SHIFT_V1
+    recent_end = conn.execute(
+        """SELECT occurred_at
+           FROM employee_time_events
+           WHERE user_id=?
+             AND event_type='END_SHIFT'
+           ORDER BY id DESC LIMIT 1""",
+        (user_id,)
+    ).fetchone()
+    rapid_restart = False
+    if recent_end is not None:
+        try:
+            gap = (
+                now - _parse_time(recent_end[0])
+            ).total_seconds()
+            rapid_restart = gap < 60
+        except (ValueError, TypeError, OverflowError):
+            rapid_restart = True
+    restart_note = (
+        "REVIEW: Rapid restart or invalid END_SHIFT timestamp"
+        if rapid_restart else None
+    )
     stamp = _sql_time(now)
     cursor = conn.execute(
         """INSERT INTO employee_time_shifts
            (user_id, started_at, ended_at, status,
             requires_review, auto_lunch_enabled, created_at)
-           VALUES (?, ?, NULL, 'open', 0, ?, ?)""",
-        (user_id, stamp, int(auto_lunch_enabled), stamp)
+           VALUES (?, ?, NULL, 'open', ?, ?, ?)""",
+        (user_id, stamp, int(rapid_restart), int(auto_lunch_enabled), stamp)
     )
     shift_id = cursor.lastrowid
     conn.execute(
         """INSERT INTO employee_time_events
            (shift_id, user_id, event_type, occurred_at, note)
-           VALUES (?, ?, 'LOGIN', ?, NULL)""",
-        (shift_id, user_id, stamp)
+           VALUES (?, ?, 'LOGIN', ?, ?)""",
+        (shift_id, user_id, stamp, restart_note)
     )
     return {
         "shift_id": shift_id,
@@ -123,9 +165,25 @@ def clock_out(conn, *, user_id, expected_shift_id,
         raise AttendanceAdapterError("No matching open shift")
 
     pause = _active_pause(conn, expected_shift_id)
-    review = bool(current[2]) or pause is not None
+    now = _now()
+    try:
+        elapsed = (
+            now - _parse_time(current[1])
+        ).total_seconds()
+        short_shift = elapsed < 60
+    except (ValueError, TypeError, OverflowError):
+        short_shift = True
+    review = (
+        bool(current[2])
+        or pause is not None
+        or short_shift
+    )
+    end_note = (
+        "REVIEW: Short shift or invalid start timestamp"
+        if short_shift else None
+    )
     status = "pending_review" if review else "closed"
-    stamp = _sql_time(_now())
+    stamp = _sql_time(now)
 
     updated = conn.execute(
         """UPDATE employee_time_shifts
@@ -146,10 +204,8 @@ def clock_out(conn, *, user_id, expected_shift_id,
         )
 
     conn.execute(
-        """INSERT INTO employee_time_events
-           (shift_id,user_id,event_type,occurred_at,note)
-           VALUES (?,?,'END_SHIFT',?,NULL)""",
-        (expected_shift_id, user_id, stamp)
+        "INSERT INTO employee_time_events\n           (shift_id,user_id,event_type,occurred_at,note)\n           VALUES (?,?,'END_SHIFT',?,?)",
+        (expected_shift_id, user_id, stamp, end_note)
     )
 
     return {

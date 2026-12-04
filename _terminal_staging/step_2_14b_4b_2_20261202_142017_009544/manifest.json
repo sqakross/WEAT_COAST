@@ -1,0 +1,16 @@
+{
+  "step": "2.14B.4B.2",
+  "status": "LEGACY_COMPATIBLE_STAGED",
+  "revision": "wccrterminal01",
+  "down_revision": "f26b1104mob3",
+  "original_migration_sha256": "EBD4BDBEA71D7D1DDFAA3BDE7E71EEEB449D244AC9066AC24A44321B94118915",
+  "candidate_sha256": "B1BE9D86AD0A268DA953363FB3B5B70C7F916797CBE9EB86FD9DF46658376CF7",
+  "baseline_backup_sha256": "D38D7B266E0DD0C32F4DCF66E72BA8B3C1ED5CBC6FC487D0AEAA2849A019E911",
+  "legacy_fk_violations": 246,
+  "new_fk_violations": 0,
+  "terminal_fk_violations": 0,
+  "legacy_tables_verified": 95,
+  "checks": 2237,
+  "production_database_connected": false,
+  "production_migration_executed": false
+}

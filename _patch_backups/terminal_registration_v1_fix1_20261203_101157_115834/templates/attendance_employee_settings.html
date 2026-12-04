@@ -1,0 +1,839 @@
+
+{% extends "base.html" %}
+{% block content %}
+<!-- WCCR_ROLE_AUDIT_NAVIGATION_V1 -->
+{% if current_user.is_authenticated
+      and current_user.is_active
+      and current_user.role == 'superadmin' %}
+
+<div class="d-flex justify-content-end mb-3">
+    <a href="{{ url_for('inventory.user_role_assignment_history_v1') }}"
+       class="btn btn-outline-primary btn-sm">
+        Role Assignment History
+    </a>
+</div>
+
+{% endif %}
+
+<div class="container-fluid py-3">
+  <h3 class="mb-2">Attendance &amp; Payroll</h3>
+
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-sm btn-outline-secondary"
+       href="{{ url_for('inventory.attendance_payroll_dashboard') }}">
+      Back to Attendance &amp; Payroll
+    </a>
+    <span class="btn btn-sm btn-primary">Employee Settings</span>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+
+      {% if current_user.is_authenticated
+            and current_user.is_active
+            and current_user.role == 'superadmin' %}
+      <div class="mb-3">
+        <a class="btn btn-outline-primary"
+           href="{{ url_for('inventory.attendance_payroll_periods_v3') }}">
+          Payroll Periods
+        </a>
+      </div>
+      {% endif %}
+
+      {% if current_user.is_authenticated
+            and current_user.is_active
+            and current_user.role == 'superadmin' %}
+      <div class="mb-3">
+        <a class="btn btn-outline-primary"
+           href="{{ url_for('inventory.attendance_auto_lunch_policy_v3') }}">
+          Auto Lunch Policy
+        </a>
+      </div>
+      {% endif %}
+      <h5>Employee Settings</h5>
+      <p class="small text-muted">
+        Manage attendance settings independently of payroll rates.
+        Auto Lunch changes do not modify historical shifts.
+      </p>
+
+      <input id="employeeSettingsSearch"
+             class="form-control form-control-sm mb-3"
+             placeholder="Search employee..."
+             style="max-width:320px">
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Employee</th>
+              <th>Role</th>
+              <th>Time Tracking</th>
+              <th>Clock Mode</th>
+              <th>Auto Lunch</th>
+
+              {% if terminal_employee_ui_enabled %}
+              <th>Fingerprint Terminal</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody id="employeeSettingsRows">
+          {% for u in employees %}
+          {% set r = (u.role or '')|lower %}
+          {% if r != 'technician' %}
+          <tr>
+            <td class="fw-semibold">{{ u.username }}</td>
+            
+<td>
+  {# WCCR_ATTENDANCE_SHARED_ROLE_UI_V1 #}
+  {% from "user_role_control_v1.html" import role_control with context %}
+
+  {{ role_control(
+      u,
+      current_user,
+      'inventory.attendance_employee_role_v1',
+      employee_time_csrf(u.id),
+      wccr_role_owner_id(),
+      wccr_role_ui_options(current_user, u)
+  ) }}
+</td>
+
+
+            <td>
+              <form method="post"
+                    action="{{ url_for('inventory.employee_time_tracking_setting', user_id=u.id) }}">
+                <input type="hidden" name="employee_time_csrf"
+                       value="{{ employee_time_csrf(u.id) }}">
+                <input type="hidden" name="return_to"
+                       value="employee-settings">
+                <input type="hidden" name="enabled"
+                       value="{{ '0' if u.employee_time_tracking_enabled else '1' }}">
+                <button class="btn btn-sm {{ 'btn-success' if u.employee_time_tracking_enabled else 'btn-outline-secondary' }}"
+                        style="min-width:65px"
+                        onclick="return confirm('Change Time Tracking?');">
+                  {{ 'ON' if u.employee_time_tracking_enabled else 'OFF' }}
+                </button>
+              </form>
+            </td>
+
+            <td>
+              <form method="post"
+                    action="{{ url_for('inventory.employee_time_mode_setting', user_id=u.id) }}">
+                <input type="hidden" name="employee_time_csrf"
+                       value="{{ employee_time_csrf(u.id) }}">
+                <input type="hidden" name="return_to"
+                       value="employee-settings">
+                <select name="mode"
+                        aria-label="Clock Mode"
+                        class="form-select form-select-sm"
+                        style="max-width:150px"
+                        onchange="this.form.requestSubmit()">
+                  <option value="automatic"
+                    {% if u.employee_time_tracking_mode == 'automatic' %}selected{% endif %}>
+                    Automatic
+                  </option>
+                  <option value="manual"
+                    {% if u.employee_time_tracking_mode == 'manual' %}selected{% endif %}>
+                    Manual
+                  </option>
+                </select>
+              </form>
+            </td>
+
+            <td>
+              <form method="post"
+                    action="{{ url_for('inventory.attendance_auto_lunch_setting_v1', user_id=u.id) }}">
+                <input type="hidden" name="employee_time_csrf"
+                       value="{{ employee_time_csrf(u.id) }}">
+                <input type="hidden" name="enabled"
+                       value="{{ '0' if u.employee_auto_lunch_enabled else '1' }}">
+                <button class="btn btn-sm {{ 'btn-success' if u.employee_auto_lunch_enabled else 'btn-outline-secondary' }}"
+                        style="min-width:65px"
+                        onclick="return confirm('Change Auto Lunch?');">
+                  {{ 'ON' if u.employee_auto_lunch_enabled else 'OFF' }}
+                </button>
+              </form>
+            </td>
+
+            {# WCCR_TERMINAL_EMPLOYEE_UI_V1 #}
+            {% if terminal_employee_ui_enabled %}
+            <td>
+              {% set ts = terminal_employee_status.get(u.id) %}
+              {% if ts is not none %}
+                
+    {# WCCR_TERMINAL_PROFESSIONAL_UI_V1 #}
+    <div class="wccr-terminal-cell">
+
+      <span class="wccr-terminal-status
+        {% if not ts.time_tracking_enabled %}
+          wccr-status-disabled
+        {% elif not ts.enabled %}
+          wccr-status-disabled
+        {% elif ts.usable_count == 2 %}
+          wccr-status-ready
+        {% else %}
+          wccr-status-pending
+        {% endif %}
+      ">
+        {% if not ts.time_tracking_enabled %}
+          Tracking OFF
+        {% elif not ts.enabled %}
+          Disabled
+        {% else %}
+          {{ ts.usable_count }}/2 Registered
+        {% endif %}
+      </span>
+
+      <button type="button"
+              class="wccr-terminal-gear"
+              data-wccr-terminal-open="{{ u.id }}"
+              data-employee="{{ u.username }}"
+              title="Fingerprint settings"
+              aria-label="Fingerprint settings for {{ u.username }}">
+        <svg width="17" height="17"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.7"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.08a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.08A1.65 1.65 0 0 0 4.59 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.08A1.65 1.65 0 0 0 15 4.59a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.08A1.65 1.65 0 0 0 19.4 15z"/>
+        </svg>
+      </button>
+
+      <template id="wccr-terminal-content-{{ u.id }}">
+        
+
+                  <div class="border rounded bg-light p-3 mt-2">
+                    <div class="fw-semibold mb-2">
+                      Fingerprint Settings
+                    </div>
+
+
+                    <form method="post"
+                          action="{{ url_for(
+                            'inventory.terminal_employee_policy_v1',
+                            user_id=u.id
+                          ) }}"
+                          class="wccr-terminal-policy-form">
+
+                      <input type="hidden"
+                             name="terminal_csrf"
+                             value="{{ terminal_policy_csrf(u.id) }}">
+
+                      <input type="hidden"
+                             name="expected_policy"
+                             value="{{ '1' if ts.enabled else '0' }}{{ '1' if ts.enrollment_allowed else '0' }}{{ '1' if ts.replacement_allowed else '0' }}">
+
+                      {% for field, label in [
+                        ('enabled', 'Terminal Access'),
+                        ('enrollment_allowed', 'Allow Enrollment'),
+                        ('replacement_allowed', 'Allow Replacement')
+                      ] %}
+
+                      <div class="mb-2">
+                        <label class="small fw-semibold"
+                               for="terminal-{{ u.id }}-{{ field }}">
+                          {{ label }}
+                        </label>
+
+                        <select class="form-select form-select-sm"
+                                id="terminal-{{ u.id }}-{{ field }}"
+                                name="{{ field }}">
+                          <option value="0"
+                            {% if not ts[field] %}selected{% endif %}>
+                            OFF
+                          </option>
+                          <option value="1"
+                            {% if ts[field] %}selected{% endif %}>
+                            ON
+                          </option>
+                        </select>
+                      </div>
+
+                      {% endfor %}
+
+                      {% if not ts.time_tracking_enabled %}
+                      <div class="small text-muted mb-2">
+                        Enable Time Tracking before enabling
+                        Terminal Access.
+                      </div>
+                      {% endif %}
+
+                      <button type="submit"
+                              class="btn btn-primary btn-sm mb-3">
+                        Save Settings
+                      </button>
+
+                    </form>
+
+                    {% for slot in ts.slots %}
+                    <div class="small border-top py-2">
+                      Fingerprint {{ slot.slot }}:
+                      {% if slot.state == 'active' and slot.usable %}
+                        <span class="text-success">Registered</span>
+                      {% elif slot.state == 'active' %}
+                        Registered - unavailable
+                      {% elif slot.state == 'pending' %}
+                        Enrollment pending
+                      {% elif slot.state == 'recovery_required' %}
+                        <span class="text-warning">
+                          Recovery required
+                        </span>
+                      {% elif slot.replacement_required %}
+                        Replacement required
+                      {% else %}
+                        Not registered
+                      {% endif %}
+                    </div>
+                    {% endfor %}
+                  </div>
+                
+      </template>
+
+    </div>
+    
+              {% else %}
+                <span class="text-muted">Unavailable</span>
+              {% endif %}
+            </td>
+            {% endif %}
+          </tr>
+          {% endif %}
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+    const input = document.getElementById('employeeSettingsSearch');
+    const rows = document.querySelectorAll('#employeeSettingsRows tr');
+
+    input.addEventListener('input', function () {
+        const query = input.value.trim().toLowerCase();
+        rows.forEach(function (row) {
+            row.hidden = !row.textContent.toLowerCase().includes(query);
+        });
+    });
+})();
+</script>
+
+<style>
+.wccr-terminal-cell {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    min-width:145px;
+    white-space:nowrap;
+}
+
+.wccr-terminal-status {
+    display:inline-flex;
+    align-items:center;
+    padding:4px 8px;
+    border-radius:5px;
+    font-size:11px;
+    font-weight:600;
+    line-height:1.4;
+}
+
+.wccr-status-disabled {
+    background:#f1f3f5;
+    color:#68717d;
+}
+
+.wccr-status-pending {
+    background:#fff4db;
+    color:#805800;
+}
+
+.wccr-status-ready {
+    background:#e6f4eb;
+    color:#167447;
+}
+
+.wccr-terminal-gear {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:29px;
+    height:29px;
+    padding:0;
+    border:1px solid #d9dfe6;
+    border-radius:5px;
+    background:#fff;
+    color:#40556c;
+    cursor:pointer;
+}
+
+.wccr-terminal-gear:hover {
+    background:#edf3f9;
+    border-color:#809ab5;
+}
+
+#wccrTerminalDialog {
+    width:min(480px, calc(100vw - 32px));
+    max-height:calc(100vh - 48px);
+    padding:0;
+    border:1px solid #dce2e9;
+    border-radius:12px;
+    background:#fff;
+    color:#263342;
+    box-shadow:0 18px 60px rgba(0,0,0,.24);
+    overflow:auto;
+}
+
+#wccrTerminalDialog::backdrop {
+    background:rgba(15,29,45,.48);
+}
+
+.wccr-dialog-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px 24px;
+    background:#10263d;
+    color:white;
+}
+
+.wccr-dialog-title {
+    font-size:18px;
+    font-weight:600;
+}
+
+.wccr-dialog-employee {
+    margin-top:4px;
+    font-size:13px;
+    color:#c9d6e4;
+}
+
+.wccr-dialog-close {
+    border:0;
+    background:transparent;
+    color:white;
+    font-size:26px;
+    cursor:pointer;
+    line-height:1;
+}
+
+#wccrTerminalBody {
+    padding:20px 24px;
+}
+
+#wccrTerminalBody > div {
+    border:0 !important;
+    background:white !important;
+    padding:0 !important;
+    margin:0 !important;
+}
+
+#wccrTerminalBody form {
+    margin-bottom:18px;
+}
+
+.wccr-switch-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    padding:13px 0;
+    border-bottom:1px solid #edf0f3;
+}
+
+.wccr-switch-title {
+    font-size:14px;
+    font-weight:600;
+}
+
+.wccr-switch-description {
+    margin-top:3px;
+    font-size:12px;
+    color:#687584;
+}
+
+.wccr-switch {
+    appearance:none;
+    -webkit-appearance:none;
+    position:relative;
+    width:42px;
+    height:24px;
+    min-width:42px;
+    margin:0;
+    border:0;
+    border-radius:20px;
+    background:#aab4bf;
+    cursor:pointer;
+    transition:background .15s;
+}
+
+.wccr-switch::before {
+    content:"";
+    position:absolute;
+    width:18px;
+    height:18px;
+    left:3px;
+    top:3px;
+    border-radius:50%;
+    background:white;
+    transition:transform .15s;
+}
+
+.wccr-switch:checked {
+    background:#198754;
+}
+
+.wccr-switch:checked::before {
+    transform:translateX(18px);
+}
+
+.wccr-switch:disabled {
+    opacity:.45;
+    cursor:not-allowed;
+}
+
+.wccr-switch:focus-visible {
+    outline:3px solid #8bbcff;
+    outline-offset:3px;
+}
+
+.wccr-dialog-actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    padding-top:18px;
+}
+
+.wccr-fingerprint-heading {
+    font-size:14px;
+    font-weight:600;
+    margin:18px 0 8px;
+}
+
+.wccr-dialog-note {
+    font-size:12px;
+    color:#687584;
+    margin-top:10px;
+}
+
+/* WCCR_TERMINAL_MODAL_FIX_V1 */
+
+#wccrTerminalDialog::backdrop {
+    background: rgba(15, 29, 45, .22) !important;
+}
+
+#wccrTerminalDialog {
+    width: min(520px, calc(100vw - 32px)) !important;
+}
+
+#wccrTerminalDialog input.wccr-switch[type="checkbox"] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    display: inline-block !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+    width: 46px !important;
+    min-width: 46px !important;
+    max-width: 46px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    flex: 0 0 46px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 30px !important;
+    background: #aab4bf !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    transform: none !important;
+    opacity: 1 !important;
+    overflow: visible !important;
+}
+
+#wccrTerminalDialog input.wccr-switch[type="checkbox"]::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    width: 20px !important;
+    height: 20px !important;
+    left: 3px !important;
+    top: 3px !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: #fff !important;
+    transform: translateX(0) !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+
+#wccrTerminalDialog input.wccr-switch[type="checkbox"]::after {
+    content: none !important;
+    display: none !important;
+}
+
+#wccrTerminalDialog input.wccr-switch[type="checkbox"]:checked {
+    background: #198754 !important;
+    background-image: none !important;
+}
+
+#wccrTerminalDialog input.wccr-switch[type="checkbox"]:checked::before {
+    transform: translateX(20px) !important;
+}
+
+#wccrTerminalDialog input.wccr-switch[type="checkbox"]:disabled {
+    opacity: .4 !important;
+    cursor: not-allowed !important;
+}
+
+#wccrTerminalDialog .wccr-switch-row {
+    min-height: 62px;
+    gap: 24px;
+}
+
+#wccrTerminalDialog .wccr-dialog-actions {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #e4e8ed;
+}
+
+</style>
+
+<dialog id="wccrTerminalDialog"
+        aria-labelledby="wccrTerminalTitle">
+
+  <div class="wccr-dialog-header">
+    <div>
+      <div class="wccr-dialog-title"
+           id="wccrTerminalTitle">
+        Fingerprint Terminal
+      </div>
+      <div class="wccr-dialog-employee"
+           id="wccrTerminalEmployee"></div>
+    </div>
+
+    <button type="button"
+            class="wccr-dialog-close"
+            id="wccrTerminalClose"
+            aria-label="Close">&times;</button>
+  </div>
+
+  <div id="wccrTerminalBody"></div>
+
+</dialog>
+
+<script>
+(function () {
+    "use strict";
+
+    const dialog = document.getElementById(
+        "wccrTerminalDialog"
+    );
+
+    const body = document.getElementById(
+        "wccrTerminalBody"
+    );
+
+    const employee = document.getElementById(
+        "wccrTerminalEmployee"
+    );
+
+    if (!dialog || !body || !employee) return;
+
+    const fields = [
+        {
+            name: "enabled",
+            title: "Terminal Access",
+            description: "Allow attendance using this terminal."
+        },
+        {
+            name: "enrollment_allowed",
+            title: "Allow Enrollment",
+            description: "Allow registration of fingerprints."
+        },
+        {
+            name: "replacement_allowed",
+            title: "Allow Replacement",
+            description: "Allow replacement of revoked fingerprints."
+        }
+    ];
+
+    function closeDialog() {
+        dialog.close();
+    }
+
+    function enhanceForm(form) {
+        const switches = {};
+
+        fields.forEach(function (field) {
+            const select = form.querySelector(
+                'select[name="' + field.name + '"]'
+            );
+
+            if (!select) {
+                throw new Error(
+                    "Missing terminal field: " + field.name
+                );
+            }
+
+            const row = document.createElement("label");
+            row.className = "wccr-switch-row";
+
+            const info = document.createElement("div");
+
+            const title = document.createElement("div");
+            title.className = "wccr-switch-title";
+            title.textContent = field.title;
+
+            const description = document.createElement("div");
+            description.className = "wccr-switch-description";
+            description.textContent = field.description;
+
+            info.append(title, description);
+
+            const toggle = document.createElement("input");
+            toggle.type = "checkbox";
+            toggle.className = "wccr-switch";
+            toggle.setAttribute("role", "switch");
+            toggle.setAttribute("aria-label", field.title);
+            toggle.checked = select.value === "1";
+            toggle.disabled = select.disabled;
+
+            row.append(info, toggle);
+
+            const wrapper = select.closest(".mb-2");
+
+            if (wrapper &&
+                wrapper.querySelectorAll("select").length === 1) {
+                wrapper.hidden = true;
+                wrapper.after(row);
+            } else {
+                select.hidden = true;
+                select.after(row);
+            }
+
+            switches[field.name] = {
+                select: select,
+                toggle: toggle,
+                originallyDisabled: select.disabled
+            };
+        });
+
+        function synchronize() {
+            const access = switches.enabled.toggle;
+            const enrollment =
+                switches.enrollment_allowed.toggle;
+            const replacement =
+                switches.replacement_allowed.toggle;
+
+            if (!access.checked) {
+                enrollment.checked = false;
+                replacement.checked = false;
+            }
+
+            if (!enrollment.checked) {
+                replacement.checked = false;
+            }
+
+            enrollment.disabled =
+                !access.checked ||
+                switches.enrollment_allowed.originallyDisabled;
+
+            replacement.disabled =
+                !access.checked ||
+                !enrollment.checked ||
+                switches.replacement_allowed.originallyDisabled;
+
+            Object.values(switches).forEach(function (item) {
+                item.select.value =
+                    item.toggle.checked ? "1" : "0";
+            });
+        }
+
+        Object.values(switches).forEach(function (item) {
+            item.toggle.addEventListener(
+                "change", synchronize
+            );
+        });
+
+        synchronize();
+
+        const save = form.querySelector(
+            'button[type="submit"], input[type="submit"]'
+        );
+
+        if (save) {
+            const actions = document.createElement("div");
+            actions.className = "wccr-dialog-actions";
+
+            const cancel = document.createElement("button");
+            cancel.type = "button";
+            cancel.className = "btn btn-outline-secondary";
+            cancel.textContent = "Cancel";
+            cancel.addEventListener("click", closeDialog);
+
+            save.className = "btn btn-primary";
+
+            actions.append(cancel, save);
+            form.id = "wccrTerminalActiveForm";
+            save.setAttribute("form", form.id);
+            body.append(actions);
+        }
+
+        form.addEventListener("submit", synchronize);
+    }
+
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest(
+            "[data-wccr-terminal-open]"
+        );
+
+        if (!button) return;
+
+        const template = document.getElementById(
+            "wccr-terminal-content-" +
+            button.dataset.wccrTerminalOpen
+        );
+
+        if (!template) return;
+
+        body.replaceChildren(
+            template.content.cloneNode(true)
+        );
+
+        employee.textContent = button.dataset.employee;
+
+        const form = body.querySelector("form");
+
+        if (form) {
+            try {
+                enhanceForm(form);
+            } catch (error) {
+                console.error(error);
+
+                // Restore the original protected form
+                // if the visual enhancement fails.
+                body.replaceChildren(
+                    template.content.cloneNode(true)
+                );
+            }
+        }
+
+        dialog.showModal();
+    });
+
+    document.getElementById(
+        "wccrTerminalClose"
+    ).addEventListener("click", closeDialog);
+
+    dialog.addEventListener("close", function () {
+        body.replaceChildren();
+    });
+
+})();
+</script>
+{% endblock %}

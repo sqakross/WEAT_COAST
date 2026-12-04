@@ -1,0 +1,36 @@
+{
+  "activation": false,
+  "database_modified": false,
+  "modules": [
+    {
+      "source": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_patch_backups\\step_9_7b2_policy_staged\\auto_lunch_policy_v3.py",
+      "target": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\services\\auto_lunch_policy_v3.py",
+      "sha256": "302d3c51ab1140226b388dea537c0c4413e77a351c72001fc28c5db350c0f28e",
+      "previously_existed": false
+    },
+    {
+      "source": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_patch_backups\\step_9_7b3_storage_staged\\auto_lunch_policy_storage_v3.py",
+      "target": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\services\\auto_lunch_policy_storage_v3.py",
+      "sha256": "81b344d11a8ad4bd24bd2e8a09faa2eba02f61d56328be93e11a5b013859ec75",
+      "previously_existed": false
+    },
+    {
+      "source": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_patch_backups\\step_9_7b5_backend_staged\\auto_lunch_policy_request_v3.py",
+      "target": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\services\\auto_lunch_policy_request_v3.py",
+      "sha256": "d1cdd2ac25984bb07328c489f059058d527f27c1d8019ed845be8b390f75a3a2",
+      "previously_existed": false
+    },
+    {
+      "source": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_patch_backups\\step_9_7b6a_recalculation_staged\\attendance_lunch_recalculation_v3.py",
+      "target": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\services\\attendance_lunch_recalculation_v3.py",
+      "sha256": "0dff4b3c343fa71f54573946235af0fe8a302f3fb8a0c32ec0abb6ca477dd649",
+      "previously_existed": false
+    },
+    {
+      "source": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_patch_backups\\step_9_7b6c_bridge_staged\\attendance_lunch_projection_v3.py",
+      "target": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\services\\attendance_lunch_projection_v3.py",
+      "sha256": "c6a3e87afb6c1ec8671b39d9c3f0b45a5bc03f5933c08e33078d448474cd740a",
+      "previously_existed": false
+    }
+  ]
+}

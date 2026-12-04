@@ -1,0 +1,20 @@
+{
+  "step": "2.14C.6",
+  "status": "ACTUAL_ERP_WRITER_HTTP_VERIFIED",
+  "checks": 245,
+  "verified_package": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_terminal_staging\\step_2_14c_5_20261202_160438_650593",
+  "package_sha256": {
+    "inventory/routes.py": "7FE48CC3D6A08B0DC929D41EF0D11A36CB849A849683AC4EA67C6B953B1D4EF0",
+    "templates/user_access.html": "BCF19CCC5F4310557989E025BD413FC0F1F76B2BF66175C58B597E5B9A88967B",
+    "templates/terminal_permissions_v1.html": "274C409D5389865B7D8BEF0F2C92338441A6CB4584D798E718F9DFEBECDFAC14",
+    "services/erp_access_service.py": "863081B98E48D4F1EC4C4EFDEA4124B703E846C1B395B5930F9E44A83B767387",
+    "services/erp_permission_registry.py": "867B9BCAF05C726E9C7DACB739A4E4FD6601FDB0EC3F6C0E8E508A92819259BE",
+    "services/terminal_transaction_v1.py": "8866ACE2683CEC80ABB5BEB2483F816104DCA6DEFE430C03CE7EAE664913EB0A"
+  },
+  "actual_erp_writer_http_test": true,
+  "production_source_modified": false,
+  "production_database_modified": false,
+  "terminal_permissions_active": false,
+  "global_csrf_integration_verified": false,
+  "legacy_full_http_route_verified": false
+}

@@ -1,0 +1,32 @@
+{
+  "step": "2.14D.5 FIX 3",
+  "status": "ERP_READ_WRITE_INTEGRATION_VERIFIED",
+  "checks": 71,
+  "package_sha256": {
+    "services/terminal_employee_status_v1.py": "9DE44FCF46FAB48F54D6112CE668ED2C66F7586DC08ADBF8739A3E6C352DECAE",
+    "inventory/routes.py": "BDE249DA710546665A8002A4B974BE454C8BD736F60C115F3D0D189856F0AF31",
+    "templates/attendance_employee_settings.html": "033755945A3688663588125A69FE5CD05B0B1919922BE9EC1E5F93B3B69ADFF5",
+    "services/terminal_employee_read_bridge_v1.py": "9FE52AB837007511C5F3505264617B0FCE3119E74E3444C6375EE4A024AE0677",
+    "services/terminal_employee_runtime_v1.py": "3605BDAC49DDB6180FD09942FF8F7179F68F006BA9AB2C02A081FD3DDD9E123F",
+    "services/terminal_employee_policy_write_v1.py": "5D98CE1D2C4A4C803D52CF55496FB54A22A8445D3BDF29290FA0C13FF895EEB0",
+    "services/terminal_employee_policy_http_v1.py": "CD2C0FAA2FED72C4487888F38E81371A21EA983BAF042597835D7B6F61ECA459"
+  },
+  "protected_sources": {
+    "inventory/routes.py": "E0B2AD2A92B8CC6D318C2AE1A1C65ACF67F9D040062AC6FFC6385939A02CD50D",
+    "templates/attendance_employee_settings.html": "A7D3A14E57A6F6456A6D5348C2A196E4AE6E579827EFDE496E3FFDF24EE7FB5A",
+    "services/terminal_admin_v1.py": "4A603B8FCBBB3DB06B73CEBCB03C00B57E7C66A3445C9A53ADE1571771087D23",
+    "services/terminal_erp_bridge_v1.py": "0FEF3BDB85EF5D7B66000AFB402EF7F8E4D0E88CF5B8FEE7C4507ECADB5C719A",
+    "services/terminal_authorization_v1.py": "F3340772C4E402D23EB2A2958491302C96CE3398A9FB3AFF2AC1803CE72D5BAA",
+    "services/mobile_hours_shared_v2.py": "B219DB1F4D512383168538503D87433A2F95EC26062FC4520E19195BDA6BF9E9",
+    "mobile_api/employee_http_v25.py": "ADDB76C5A7F37DCB5DF159F95B0201BB8653410789E3653F3A2890306B983650",
+    "mobile_api/mobile_clock_api_v37.py": "70AA699ABD378204AAFE0556EAF329A576E9E438BF14EDA64893503BE47ECEBF"
+  },
+  "actual_erp_model_verified": true,
+  "actual_permission_reader_verified": true,
+  "actual_read_write_adapter_verified": true,
+  "central_registry_verified": true,
+  "full_application_hooks_verified": false,
+  "activation_authorized": false,
+  "new_pages": 0,
+  "new_post_routes": 1
+}

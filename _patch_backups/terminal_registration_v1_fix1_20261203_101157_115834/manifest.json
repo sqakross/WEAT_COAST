@@ -1,0 +1,17 @@
+{
+  "step": "2.15B V2 FIX 1",
+  "status": "INSTALLED_PENDING_BROWSER_TEST",
+  "original_sha256": {
+    "inventory/routes.py": "BDE249DA710546665A8002A4B974BE454C8BD736F60C115F3D0D189856F0AF31",
+    "templates/attendance_employee_settings.html": "53BADC894398CEDC4A670E1AC684D16E1EFEA0E8C37CFC0D487C6D441C1CF3EF",
+    "services/terminal_registration_http_v1.py": null
+  },
+  "installed_sha256": {
+    "services/terminal_registration_http_v1.py": "E88C2C96A2A8435E1741F54F168FFF9FC8A4587214A4999A33EDCF8BAE13D43B",
+    "templates/attendance_employee_settings.html": "4C130877882F324AB96ABF32071FEA8411069C24AE2F266DD99D9BCA3EDB105A",
+    "inventory/routes.py": "AFEB6D204B1F27B9D466B809E324C2FDD9C72DEF7599989FB4621BE4BC02E112"
+  },
+  "database_modified": false,
+  "runtime_verified": false,
+  "checks": 54
+}

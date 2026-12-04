@@ -949,6 +949,11 @@ def get_attendance_dashboard_data(
             p for p in parts if p.get("status") != "voided"
 
         ]
+        # WCCR_VOIDED_ACTIVE_TOTALS_V1
+        unverified = any(
+            p.get("unverified", False)
+            for p in _active_parts
+        )
 
         overlapping = False
 
@@ -988,7 +993,7 @@ def get_attendance_dashboard_data(
 
         )
 
-        is_open = any(p["open"] for p in parts)
+        is_open = any(p["open"] for p in _active_parts)
 
         first = _active_parts[0] if _active_parts else parts[0]
 
@@ -1064,7 +1069,7 @@ def get_attendance_dashboard_data(
 
                 None if overlapping or unverified else
 
-                sum(p["worked"] for p in parts)
+                sum(p["worked"] for p in _active_parts)
 
             ),
 
@@ -1072,7 +1077,7 @@ def get_attendance_dashboard_data(
 
                 None if overlapping else
 
-                sum(p["lunch"] for p in parts)
+                sum(p["lunch"] for p in _active_parts)
 
             ),
 
@@ -1080,7 +1085,7 @@ def get_attendance_dashboard_data(
 
                 None if overlapping else
 
-                sum(p["break"] for p in parts)
+                sum(p["break"] for p in _active_parts)
 
             ),
 

@@ -472,6 +472,26 @@ ERP_PERMISSION_GROUPS.append({
     ],
 })
 
+
+# WCCR_AUTO_LUNCH_ACCESS_V3_BEGIN
+_auto_lunch_group = [
+    group for group in ERP_PERMISSION_GROUPS
+    if group["key"] == "time_tracking"
+]
+
+if len(_auto_lunch_group) != 1:
+    raise RuntimeError("Invalid Time Tracking permission group")
+
+_auto_lunch_group[0]["permissions"].extend(
+    [{'code': 'erp.time_tracking.manage_auto_lunch_policy', 'name': 'Manage Auto Lunch Policy', 'description': 'Change company Auto Lunch settings.'}, {'code': 'erp.time_tracking.recalculate_auto_lunch', 'name': 'Recalculate Auto Lunch', 'description': 'Preview, apply and undo historical lunch estimates.'}, {'code': 'erp.time_tracking.manage_payroll_periods', 'name': 'Manage Payroll Periods', 'description': 'Open and lock historical recalculation periods.'}]
+)
+
+del _auto_lunch_group
+# WCCR_AUTO_LUNCH_ACCESS_V3_END
+
+
+ERP_PERMISSION_GROUPS.append({'key': 'fingerprint_terminal', 'label': 'Fingerprint Terminal', 'description': 'Shared employee fingerprint attendance terminal.', 'permissions': [{'code': 'erp.attendance.terminal.manage', 'name': 'Manage Terminals', 'description': 'Register, enable and disable attendance terminals.'}, {'code': 'erp.attendance.terminal.manage_employees', 'name': 'Manage Employee Terminal Access', 'description': 'Configure employee terminal access and enrollment eligibility.'}, {'code': 'erp.attendance.terminal.enroll', 'name': 'Enroll Fingerprints', 'description': 'Register fingerprints for authorized ERP employees.'}, {'code': 'erp.attendance.terminal.replace', 'name': 'Replace Fingerprints', 'description': 'Authorize replacement of revoked fingerprints.'}, {'code': 'erp.attendance.terminal.recover', 'name': 'Recover Enrollment', 'description': 'Recover interrupted fingerprint enrollment.'}, {'code': 'erp.attendance.terminal.revoke', 'name': 'Revoke Fingerprints', 'description': 'Revoke existing fingerprint bindings.'}, {'code': 'erp.attendance.terminal.manage_photos', 'name': 'Manage Employee Photos', 'description': 'Upload, replace and remove employee profile photos.'}]})
+
 ERP_PERMISSION_INDEX = {
     permission["code"]: {
         **permission,

@@ -144,6 +144,68 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
     )
 
+    # WCCR_TERMINAL_MIGRATION_CONNECTION_V1
+    if config.attributes.get("wccr_terminal_migration") is True:
+
+        from sqlalchemy import event
+
+        if connectable.dialect.name != "sqlite":
+            raise RuntimeError("Terminal migration requires SQLite")
+
+        @event.listens_for(connectable, "connect")
+        def _terminal_migration_connect(dbapi_connection, record):
+
+            dbapi_connection.execute("PRAGMA foreign_keys = ON")
+            dbapi_connection.execute("PRAGMA recursive_triggers = ON")
+            dbapi_connection.execute("PRAGMA busy_timeout = 30000")
+
+            if dbapi_connection.execute(
+                "PRAGMA foreign_keys"
+            ).fetchone()[0] != 1:
+                raise RuntimeError("Foreign keys unavailable")
+
+            if dbapi_connection.execute(
+                "PRAGMA recursive_triggers"
+            ).fetchone()[0] != 1:
+                raise RuntimeError("Recursive triggers unavailable")
+
+        try:
+
+            with connectable.connect() as connection:
+
+                configure_context(
+                    connection=connection,
+                    transactional_ddl=True,
+                    transaction_per_migration=False,
+                )
+
+                with context.begin_transaction():
+
+                    raw = connection.connection.driver_connection
+
+                    if not connection.in_transaction():
+                        raise RuntimeError("SQLAlchemy transaction missing")
+
+                    if not raw.in_transaction:
+                        raise RuntimeError("Physical SQLite transaction missing")
+
+                    if connection.exec_driver_sql(
+                        "PRAGMA foreign_keys"
+                    ).scalar() != 1:
+                        raise RuntimeError("Foreign keys disabled")
+
+                    if connection.exec_driver_sql(
+                        "PRAGMA recursive_triggers"
+                    ).scalar() != 1:
+                        raise RuntimeError("Recursive triggers disabled")
+
+                    context.run_migrations()
+
+        finally:
+            connectable.dispose()
+
+        return
+
     with connectable.connect() as connection:
         configure_context(
             connection=connection,

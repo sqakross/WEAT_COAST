@@ -300,6 +300,53 @@ def mobile_devices_admin_page_v1():
                 "WHERE status='active'"
             )
         }
+    # WCCR_UNIFIED_DEVICE_UI_V1
+    from services.primary_superadmin_v1 import (
+        is_primary_superadmin
+    )
+
+    terminal_management_allowed = (
+        is_primary_superadmin(
+            current_user._get_current_object()
+        ) is True
+    )
+
+    terminals = []
+    terminal_load_failed = False
+
+    if terminal_management_allowed:
+        try:
+            with closing(_connection()) as terminal_conn:
+                terminal_conn.execute("PRAGMA query_only=ON")
+                terminals = terminal_conn.execute("""
+                    SELECT
+                        t.id,
+                        t.terminal_uid,
+                        t.display_name,
+                        t.scanner_uid,
+                        t.enabled,
+                        COUNT(DISTINCT CASE
+                            WHEN f.state='active'
+                            AND f.verified_at IS NOT NULL
+                            THEN f.user_id END),
+                        COUNT(CASE
+                            WHEN f.state='active'
+                            AND f.verified_at IS NOT NULL
+                            THEN 1 END),
+                        t.created_at
+                    FROM wccr_terminals_v1 AS t
+                    LEFT JOIN wccr_terminal_fingerprint_v1 AS f
+                        ON f.terminal_id=t.id
+                    GROUP BY t.id
+                    ORDER BY t.display_name, t.id
+                """).fetchall()
+        except sqlite3.Error:
+            from flask import current_app
+            current_app.logger.exception(
+                "Terminal management read failed"
+            )
+            terminal_load_failed = True
+
     response = make_response(render_template_string(
         _WCCR_MOBILE_ADMIN_PAGE_V1,
         requests=rows,
@@ -307,7 +354,14 @@ def mobile_devices_admin_page_v1():
         employee_names=employee_names,
         replacement_states=replacement_states,
         active_employee_ids=active_employee_ids,
+        terminal_management_allowed=terminal_management_allowed,
+        terminals=terminals,
+        terminal_load_failed=terminal_load_failed,
         now=datetime.now(timezone.utc).isoformat(),
+        terminal_catalog_token=_wccr_catalog_ui_token(current_user),
+        terminal_activation_token=_wccr_activation_ui_token(
+            current_user._get_current_object()
+        ),
     ))
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -323,7 +377,7 @@ def mobile_devices_admin_page_v1():
     return response
 
 # WCCR_PHONE_MANAGEMENT_STEP3
-_WCCR_MOBILE_ADMIN_PAGE_V1 = '\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>WCCR | Phone Management</title>\n<style>\n*{box-sizing:border-box}\nbody{margin:0;background:#f4f6fa;color:#172235;\nfont-family:Arial,Helvetica,sans-serif}\nmain{max-width:1120px;margin:25px auto;padding:16px}\nheader{display:flex;justify-content:space-between;\nalign-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}\nh1{font-size:27px;margin:0 0 5px}\nh2{font-size:20px;margin:0 0 6px}\np{line-height:1.5}\na{color:#155eae;text-decoration:none}\na:hover{text-decoration:underline}\n.subtitle,.muted{color:#64748b}\n.subtitle{margin:0}\n.panel{background:#fff;border:1px solid #e2e8f0;\nborder-radius:15px;padding:22px;\nbox-shadow:0 3px 15px #14213d0a}\n.tabs{display:flex;gap:8px;margin-bottom:18px;\nborder-bottom:1px solid #dfe5ed;padding-bottom:12px}\n.tab{background:#e9edf4;color:#334155;border-radius:9px;\npadding:12px 17px;font-size:14px}\n.tab.selected{background:#194d89;color:white}\nbutton{border:0;cursor:pointer;font-weight:600}\nbutton:disabled{opacity:.48;cursor:not-allowed}\n.approve,.reject,.secondary{border-radius:9px;\npadding:11px 15px;color:white;font-size:14px}\n.approve{background:#167347}\n.reject{background:#b93636}\n.secondary{background:#255c9e}\n.notice{background:#e8f0fc;border-radius:9px;\npadding:12px;margin-bottom:18px;font-size:14px}\n.search{width:100%;max-width:420px;\nborder:1px solid #cbd5e1;border-radius:9px;\npadding:12px;font-size:15px;margin:14px 0 18px}\n.grid{display:grid;grid-template-columns:\nrepeat(auto-fill,minmax(310px,1fr));gap:15px}\n.phone{border:1px solid #e2e8f0;\nborder-radius:12px;padding:18px;background:white}\n.phone-head{display:flex;align-items:center;\njustify-content:space-between;gap:12px}\n.name{font-size:19px;font-weight:bold}\n.meta{font-size:13px;color:#64748b;margin-top:5px}\n.status{display:inline-block;padding:6px 10px;\nborder-radius:20px;font-size:12px;font-weight:bold}\n.active{background:#e3f5e9;color:#176b39}\n.revoked{background:#edf0f4;color:#526071}\n.pending{background:#fff2d6;color:#865800}\n.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}\n.actions button{flex:1;min-width:120px}\n.small{font-size:12px;color:#64748b}\n.empty{padding:25px;background:#f8fafc;\nborder-radius:12px;color:#64748b;text-align:center}\ndetails{margin-top:15px;border-top:1px solid #edf0f5;\npadding-top:12px}\nsummary{cursor:pointer;color:#255c9e;font-size:13px}\ndetails p{font-size:12px;overflow-wrap:anywhere}\n.history{margin-top:14px;padding:12px;\nbackground:#f8fafc;border-radius:9px}\n.history-item{padding:9px 0;\nborder-bottom:1px solid #e2e8f0;font-size:13px}\n.history-item:last-child{border-bottom:0}\n[hidden]{display:none!important}\n@media(max-width:650px){\nmain{padding:12px;margin:10px auto}\n.panel{padding:15px}\n.grid{grid-template-columns:1fr}\nh1{font-size:23px}\n.tabs{flex-wrap:wrap}\n.tab{flex:1}\n}\n</style>\n</head>\n<body>\n<main>\n<header>\n<div>\n<h1>Phone Management</h1>\n<p class="subtitle">My Time · Employee phone access</p>\n</div>\n<a href="{{ url_for(\'inventory.users\') }}">Back to Manage Users</a>\n</header>\n\n<div id="message" class="notice">Checking administrator access...</div>\n\n<div class="tabs" role="tablist" aria-label="Phone management sections">\n<button type="button" class="tab selected" id="phonesTab"\nrole="tab" aria-selected="true" aria-controls="phonesPanel">\nEmployee Phones ({{ registered_devices|length }})\n</button>\n<button type="button" class="tab" id="approvalsTab"\nrole="tab" aria-selected="false" aria-controls="approvalsPanel">\nApprovals ({{ requests|length }})\n</button>\n</div>\n\n<section class="panel" id="phonesPanel"\nrole="tabpanel" aria-labelledby="phonesTab">\n<h2>Employee Phones</h2>\n<p class="muted">Manage registered phones and view their history.</p>\n<input class="search" id="phoneSearch" type="search"\nplaceholder="Search employee..." aria-label="Search employee phones">\n\n<div class="grid" id="phoneCards">\n{% for d in registered_devices %}\n<article class="phone" data-phone-card\ndata-user-id="{{ d[0] }}">\n<div class="phone-head">\n<div>\n<div class="name">{{ employee_names.get(d[0], \'Employee #\' ~ d[0]) }}</div>\n<div class="meta">Employee #{{ d[0] }}</div>\n</div>\n{% if d[2] == "active" %}\n<span class="status active">Active</span>\n{% else %}\n<span class="status revoked">Revoked</span>\n{% endif %}\n</div>\n\n{% if d[2] == "active" %}\n<p>This phone is authorized for My Time.</p>\n<div class="actions">\n<button class="reject" data-revoke-user="{{ d[0] }}"\ndata-revoke-device="{{ d[1] }}"\ndata-employee="{{ employee_names.get(d[0], \'Employee #\' ~ d[0]) }}"\ndata-action="block" disabled>Block Phone</button>\n<button class="secondary" data-revoke-user="{{ d[0] }}"\ndata-revoke-device="{{ d[1] }}"\ndata-employee="{{ employee_names.get(d[0], \'Employee #\' ~ d[0]) }}"\ndata-action="replace" disabled>Replace Phone</button>\n</div>\n{% else %}\n<p class="muted">This phone registration is no longer active.</p>\n{% if d[0] not in active_employee_ids %}\n{% if replacement_states.get(d[0]) == "allowed" %}\n<p>New registration permitted. Administrator approval required.</p>\n{% else %}\n<div class="actions">\n<button class="secondary" data-revoke-user="{{ d[0] }}"\ndata-revoke-device="{{ d[1] }}"\ndata-action="allow" disabled>Allow Registration</button>\n</div>\n{% endif %}\n{% endif %}\n{% endif %}\n\n<details>\n<summary>Technical Details</summary>\n<p>Device ID: {{ d[1] }}</p>\n<p>Registered: {{ d[3] }}</p>\n<p>Status: {{ d[2] }}</p>\n</details>\n</article>\n{% else %}\n<div class="empty">No registered phones found.</div>\n{% endfor %}\n</div>\n\n<div style="margin-top:20px">\n<button type="button" class="secondary" id="historyButton">\nView History\n</button>\n</div>\n<div id="historyPanel" class="history" hidden>\n<h2>Phone Registration History</h2>\n{% for d in registered_devices %}\n<div class="history-item">\n<strong>{{ employee_names.get(d[0], \'Employee #\' ~ d[0]) }}</strong>\n· {{ d[2] }} · {{ d[3] }}\n<details>\n<summary>Device details</summary>\n<p>{{ d[1] }}</p>\n</details>\n</div>\n{% else %}\n<p>No phone history available.</p>\n{% endfor %}\n</div>\n</section>\n\n<section class="panel" id="approvalsPanel"\nrole="tabpanel" aria-labelledby="approvalsTab" hidden>\n<h2>Pending Approvals</h2>\n<p class="muted">Review employee phone registration requests.</p>\n<div class="grid">\n{% for r in requests %}\n<article class="phone">\n<div class="phone-head">\n<div>\n<div class="name">{{ employee_names.get(r[1], \'Employee #\' ~ r[1]) }}</div>\n<div class="meta">Employee #{{ r[1] }}</div>\n</div>\n<span class="status pending">\n{{ "Expired" if r[5] <= now else "Pending" }}\n</span>\n</div>\n<p>New phone registration request.</p>\n\n{% if r[3] == "pending" and r[5] > now %}\n<div class="actions">\n<button class="approve" data-request="{{ r[0] }}"\ndata-approve="true" disabled>Approve Phone</button>\n<button class="reject" data-request="{{ r[0] }}"\ndata-approve="false" disabled>Reject Request</button>\n</div>\n{% else %}\n<p class="muted">Request expired. Employee must submit a new request.</p>\n{% endif %}\n\n<details>\n<summary>Technical Details</summary>\n<p>Device ID: {{ r[2] }}</p>\n<p>Request ID: {{ r[0] }}</p>\n<p>Created: {{ r[4] }}</p>\n<p>Expires: {{ r[5] }}</p>\n</details>\n</article>\n{% else %}\n<div class="empty">No pending phone approvals.</div>\n{% endfor %}\n</div>\n</section>\n</main>\n\n<script>\n\n"use strict";\nlet csrfToken = null;\nconst message = document.getElementById("message");\nconst buttons = Array.from(document.querySelectorAll("button[data-request]"));\n\nasync function loadSecurity() {\n    try {\n        const response = await fetch("/api/mobile/admin/csrf", {\n            credentials: "same-origin",\n            cache: "no-store"\n        });\n        const result = await response.json();\n        if (!response.ok || !result.csrf_token) {\n            throw new Error(result.error || "CSRF unavailable");\n        }\n        csrfToken = result.csrf_token;\n        buttons.forEach(button => button.disabled = false);\n        revokeButtons.forEach(button => button.disabled = false);\n        message.textContent = "Ready. Administrator approval required.";\n    } catch (error) {\n        message.textContent = "Security check failed: " + error.message;\n    }\n}\n\nasync function decide(requestId, approve) {\n    if (!csrfToken) return;\n\n    const action = approve ? "APPROVE" : "REJECT";\n    if (!confirm(action + " device registration request " + requestId + "?")) {\n        return;\n    }\n\n    buttons.forEach(button => button.disabled = true);\n    message.textContent = "Submitting decision...";\n\n    try {\n        const response = await fetch(\n            "/api/mobile/admin/v2/enrollment/decision",\n            {\n                method: "POST",\n                credentials: "same-origin",\n                cache: "no-store",\n                headers: {\n                    "Content-Type": "application/json",\n                    "X-WCCR-CSRF": csrfToken\n                },\n                body: JSON.stringify({\n                    request_id: requestId,\n                    approve: approve\n                })\n            }\n        );\n\n        const result = await response.json();\n\n        if (!response.ok) {\n            throw new Error(result.error || result.message ||\n                            "HTTP " + response.status);\n        }\n\n        message.textContent = "Decision saved: " + result.status;\n        window.location.reload();\n    } catch (error) {\n        message.textContent = "Decision failed: " + error.message;\n        buttons.forEach(button => button.disabled = false);\n        revokeButtons.forEach(button => button.disabled = false);\n    }\n}\n\nbuttons.forEach(button => {\n    button.addEventListener("click", () => {\n        decide(\n            button.dataset.request,\n            button.dataset.approve === "true"\n        );\n    });\n});\n\nconst revokeButtons = Array.from(\n    document.querySelectorAll("button[data-revoke-user]")\n);\n\nasync function revokeRegisteredDevice(button) {\n    if (!csrfToken) return;\n\n    const userId = Number(button.dataset.revokeUser);\n    const deviceId = button.dataset.revokeDevice;\n\n    const replacing = button.dataset.action === "replace";\n    const employee = button.dataset.employee || ("#" + userId);\n    const question = button.dataset.action === "allow"\n        ? "Allow a new phone registration for " + employee + "?"\n        : replacing\n        ? "Replace phone for " + employee + "? The current phone will be blocked. The employee must register a new phone and receive approval."\n        : "Block phone for " + employee + "? This phone will no longer be authorized for My Time.";\n    if (!confirm(question)) return;\n\n    button.disabled = true;\n    message.textContent = "Revoking device...";\n\n    try {\n        const response = await fetch(\n            "/api/mobile/admin/device/revoke",\n            {\n                method: "POST",\n                credentials: "same-origin",\n                cache: "no-store",\n                headers: {\n                    "Content-Type": "application/json",\n                    "X-WCCR-CSRF": csrfToken\n                },\n                body: JSON.stringify({\n                    user_id: userId,\n                    device_id: deviceId,\n                    action: button.dataset.action,\n                    reason: "Administrator phone access: " + button.dataset.action\n                })\n            }\n        );\n\n        const result = await response.json();\n\n        if (!response.ok || result.revoked !== true) {\n            throw new Error(result.error || "Revoke failed");\n        }\n\n        window.location.reload();\n    } catch (error) {\n        message.textContent = "Revoke failed: " + error.message;\n        button.disabled = false;\n    }\n}\n\nrevokeButtons.forEach(button => {\n    button.addEventListener("click", () => {\n        revokeRegisteredDevice(button);\n    });\n});\nloadSecurity();\n\n</script>\n<script>\n"use strict";\n(function () {\n    const phonesTab = document.getElementById("phonesTab");\n    const approvalsTab = document.getElementById("approvalsTab");\n    const phonesPanel = document.getElementById("phonesPanel");\n    const approvalsPanel = document.getElementById("approvalsPanel");\n\n    function showTab(approvals) {\n        phonesPanel.hidden = approvals;\n        approvalsPanel.hidden = !approvals;\n        phonesTab.classList.toggle("selected", !approvals);\n        approvalsTab.classList.toggle("selected", approvals);\n        phonesTab.setAttribute("aria-selected", String(!approvals));\n        approvalsTab.setAttribute("aria-selected", String(approvals));\n    }\n\n    phonesTab.addEventListener("click", function () {\n        showTab(false);\n    });\n    approvalsTab.addEventListener("click", function () {\n        showTab(true);\n    });\n\n    const search = document.getElementById("phoneSearch");\n    search.addEventListener("input", function () {\n        const value = search.value.toLowerCase().trim();\n        document.querySelectorAll("[data-phone-card]").forEach(function (card) {\n            card.hidden = !card.textContent.toLowerCase().includes(value);\n        });\n    });\n\n    const historyButton = document.getElementById("historyButton");\n    const historyPanel = document.getElementById("historyPanel");\n    historyButton.addEventListener("click", function () {\n        historyPanel.hidden = !historyPanel.hidden;\n        historyButton.textContent = historyPanel.hidden\n            ? "View History" : "Hide History";\n    });\n})();\n</script>\n</body>\n</html>\n'
+_WCCR_MOBILE_ADMIN_PAGE_V1 = '\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>WCCR | Device Management</title>\n<style>\n*{box-sizing:border-box}\nbody{margin:0;background:#f4f6fa;color:#172235;\nfont-family:Arial,Helvetica,sans-serif}\nmain{max-width:1120px;margin:25px auto;padding:16px}\nheader{display:flex;justify-content:space-between;\nalign-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}\nh1{font-size:27px;margin:0 0 5px}\nh2{font-size:20px;margin:0 0 6px}\np{line-height:1.5}\na{color:#155eae;text-decoration:none}\na:hover{text-decoration:underline}\n.subtitle,.muted{color:#64748b}\n.subtitle{margin:0}\n.panel{background:#fff;border:1px solid #e2e8f0;\nborder-radius:15px;padding:22px;\nbox-shadow:0 3px 15px #14213d0a}\n.tabs{display:flex;gap:8px;margin-bottom:18px;\nborder-bottom:1px solid #dfe5ed;padding-bottom:12px}\n.tab{background:#e9edf4;color:#334155;border-radius:9px;\npadding:12px 17px;font-size:14px}\n.tab.selected{background:#194d89;color:white}\nbutton{border:0;cursor:pointer;font-weight:600}\nbutton:disabled{opacity:.48;cursor:not-allowed}\n.approve,.reject,.secondary{border-radius:9px;\npadding:11px 15px;color:white;font-size:14px}\n.approve{background:#167347}\n.reject{background:#b93636}\n.secondary{background:#255c9e}\n.notice{background:#e8f0fc;border-radius:9px;\npadding:12px;margin-bottom:18px;font-size:14px}\n.search{width:100%;max-width:420px;\nborder:1px solid #cbd5e1;border-radius:9px;\npadding:12px;font-size:15px;margin:14px 0 18px}\n.grid{display:grid;grid-template-columns:\nrepeat(auto-fill,minmax(310px,1fr));gap:15px}\n.phone{border:1px solid #e2e8f0;\nborder-radius:12px;padding:18px;background:white}\n.phone-head{display:flex;align-items:center;\njustify-content:space-between;gap:12px}\n.name{font-size:19px;font-weight:bold}\n.meta{font-size:13px;color:#64748b;margin-top:5px}\n.status{display:inline-block;padding:6px 10px;\nborder-radius:20px;font-size:12px;font-weight:bold}\n.active{background:#e3f5e9;color:#176b39}\n.revoked{background:#edf0f4;color:#526071}\n.pending{background:#fff2d6;color:#865800}\n.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}\n.actions button{flex:1;min-width:120px}\n.small{font-size:12px;color:#64748b}\n.empty{padding:25px;background:#f8fafc;\nborder-radius:12px;color:#64748b;text-align:center}\ndetails{margin-top:15px;border-top:1px solid #edf0f5;\npadding-top:12px}\nsummary{cursor:pointer;color:#255c9e;font-size:13px}\ndetails p{font-size:12px;overflow-wrap:anywhere}\n.history{margin-top:14px;padding:12px;\nbackground:#f8fafc;border-radius:9px}\n.history-item{padding:9px 0;\nborder-bottom:1px solid #e2e8f0;font-size:13px}\n.history-item:last-child{border-bottom:0}\n[hidden]{display:none!important}\n@media(max-width:650px){\nmain{padding:12px;margin:10px auto}\n.panel{padding:15px}\n.grid{grid-template-columns:1fr}\nh1{font-size:23px}\n.tabs{flex-wrap:wrap}\n.tab{flex:1}\n}\n\n.terminal-info{\n    margin-top:18px;\n    border-top:1px solid #edf0f5;\n}\n.terminal-info > div{\n    display:flex;\n    justify-content:space-between;\n    align-items:center;\n    gap:12px;\n    padding:11px 0;\n    border-bottom:1px solid #edf0f5;\n    font-size:13px;\n}\n.terminal-info span{color:#64748b}\n.terminal-info strong{font-weight:600}\n\n\n#terminalsPanel .grid {\n    grid-template-columns:\n        repeat(auto-fit, minmax(min(100%, 340px), 1fr));\n}\n#terminalsPanel .phone-head {\n    flex-wrap: wrap;\n    gap: 12px;\n}\n#terminalsPanel .name {\n    overflow-wrap: anywhere;\n}\n\n</style>\n</head>\n<body>\n<main>\n<header>\n<div>\n<h1>Device Management</h1>\n<p class="subtitle">My Time - Phones and attendance terminals</p>\n</div>\n<a href="{{ url_for(\'inventory.users\') }}">Back to Manage Users</a>\n</header>\n\n<div id="message" class="notice">Checking administrator access...</div>\n\n<div class="tabs" role="tablist" aria-label="Device management sections">\n<button type="button" class="tab selected" id="phonesTab"\nrole="tab" aria-selected="true" aria-controls="phonesPanel">\nEmployee Phones ({{ registered_devices|length }})\n</button>\n\n{% if terminal_management_allowed %}\n<button type="button" class="tab" id="terminalsTab"\nrole="tab" aria-selected="false"\naria-controls="terminalsPanel">\nTerminals ({{ terminals|length }})\n</button>\n{% endif %}\n\n<button type="button" class="tab" id="approvalsTab"\nrole="tab" aria-selected="false" aria-controls="approvalsPanel">\nApprovals ({{ requests|length }})\n</button>\n</div>\n\n<section class="panel" id="phonesPanel"\nrole="tabpanel" aria-labelledby="phonesTab">\n<h2>Employee Phones</h2>\n<p class="muted">Manage registered phones and view their history.</p>\n<input class="search" id="phoneSearch" type="search"\nplaceholder="Search employee..." aria-label="Search employee phones">\n\n<div class="grid" id="phoneCards">\n{% for d in registered_devices %}\n<article class="phone" data-phone-card\ndata-user-id="{{ d[0] }}">\n<div class="phone-head">\n<div>\n<div class="name">{{ employee_names.get(d[0], \'Employee #\' ~ d[0]) }}</div>\n<div class="meta">Employee #{{ d[0] }}</div>\n</div>\n{% if d[2] == "active" %}\n<span class="status active">Active</span>\n{% else %}\n<span class="status revoked">Revoked</span>\n{% endif %}\n</div>\n\n{% if d[2] == "active" %}\n<p>This phone is authorized for My Time.</p>\n<div class="actions">\n<button class="reject" data-revoke-user="{{ d[0] }}"\ndata-revoke-device="{{ d[1] }}"\ndata-employee="{{ employee_names.get(d[0], \'Employee #\' ~ d[0]) }}"\ndata-action="block" disabled>Block Phone</button>\n<button class="secondary" data-revoke-user="{{ d[0] }}"\ndata-revoke-device="{{ d[1] }}"\ndata-employee="{{ employee_names.get(d[0], \'Employee #\' ~ d[0]) }}"\ndata-action="replace" disabled>Replace Phone</button>\n</div>\n{% else %}\n<p class="muted">This phone registration is no longer active.</p>\n{% if d[0] not in active_employee_ids %}\n{% if replacement_states.get(d[0]) == "allowed" %}\n<p>New registration permitted. Administrator approval required.</p>\n{% else %}\n<div class="actions">\n<button class="secondary" data-revoke-user="{{ d[0] }}"\ndata-revoke-device="{{ d[1] }}"\ndata-action="allow" disabled>Allow Registration</button>\n</div>\n{% endif %}\n{% endif %}\n{% endif %}\n\n<details>\n<summary>Technical Details</summary>\n<p>Device ID: {{ d[1] }}</p>\n<p>Registered: {{ d[3] }}</p>\n<p>Status: {{ d[2] }}</p>\n</details>\n</article>\n{% else %}\n<div class="empty">No registered phones found.</div>\n{% endfor %}\n</div>\n\n<div style="margin-top:20px">\n<button type="button" class="secondary" id="historyButton">\nView History\n</button>\n</div>\n<div id="historyPanel" class="history" hidden>\n<h2>Phone Registration History</h2>\n{% for d in registered_devices %}\n<div class="history-item">\n<strong>{{ employee_names.get(d[0], \'Employee #\' ~ d[0]) }}</strong>\n· {{ d[2] }} · {{ d[3] }}\n<details>\n<summary>Device details</summary>\n<p>{{ d[1] }}</p>\n</details>\n</div>\n{% else %}\n<p>No phone history available.</p>\n{% endfor %}\n</div>\n</section>\n\n\n<!-- WCCR_UNIFIED_DEVICE_UI_V1 -->\n{% if terminal_management_allowed %}\n<section class="panel" id="terminalsPanel"\nrole="tabpanel" aria-labelledby="terminalsTab" hidden>\n\n<h2>Attendance Terminals</h2>\n<!-- WCCR_TERMINAL_CATALOG_UI_V1 -->\n{% if terminal_catalog_token|default(none) %}\n\n<div style="display:flex;justify-content:flex-end;\n            margin:0 0 16px">\n\n<button type="button"\n        class="secondary"\n        id="wccrAddTerminalButton">\n    + Add Terminal\n</button>\n\n</div>\n\n<dialog id="wccrAddTerminalDialog"\n        style="width:min(440px,92vw);\n               border:1px solid #dbe2ea;\n               border-radius:12px;\n               padding:0;\n               color:#172235;\n               box-shadow:0 12px 40px #17223526">\n\n<div style="background:#11283f;color:white;\n            padding:18px 22px;\n            font-size:18px;font-weight:600">\n    Add Terminal\n</div>\n\n<form method="post"\n      action="/api/mobile/admin/v2/terminals/register"\n      style="padding:22px">\n\n<input type="hidden"\n       name="catalog_csrf"\n       value="{{ terminal_catalog_token }}">\n\n<label for="wccrTerminalName"\n       style="display:block;font-weight:600;\n              margin-bottom:7px">\n    Terminal Name\n</label>\n\n<input id="wccrTerminalName"\n       name="display_name"\n       maxlength="80"\n       required\n       placeholder="Warehouse Terminal"\n       style="width:100%;padding:11px;\n              border:1px solid #cbd5e1;\n              border-radius:7px;margin-bottom:18px">\n\n<label for="wccrScannerMac"\n       style="display:block;font-weight:600;\n              margin-bottom:7px">\n    Scanner MAC Address\n</label>\n\n<input id="wccrScannerMac"\n       name="scanner_uid"\n       maxlength="17"\n       required\n       placeholder="XX:XX:XX:XX:XX:XX"\n       autocomplete="off"\n       style="width:100%;padding:11px;\n              border:1px solid #cbd5e1;\n              border-radius:7px">\n\n<p class="muted" style="font-size:13px">\n    Device activation is required before use.\n</p>\n\n<div style="display:flex;justify-content:flex-end;\n            gap:8px;margin-top:20px">\n\n<button type="button"\n        id="wccrCancelTerminalButton"\n        style="padding:11px 16px;\n               background:#e9edf4;\n               border-radius:7px;color:#334155">\n    Cancel\n</button>\n\n<button type="submit" class="secondary">\n    Add Terminal\n</button>\n\n</div>\n\n</form>\n</dialog>\n\n<style>\n#wccrAddTerminalDialog::backdrop {\n    background:rgba(15,23,42,.18);\n}\n</style>\n\n{% endif %}\n\n<p class="muted">\nManage shared fingerprint attendance devices.\n</p>\n\n{% if terminal_load_failed %}\n<div class="notice">\nTerminal information is temporarily unavailable.\n</div>\n{% else %}\n\n<div class="grid">\n{% for t in terminals %}\n<article class="phone">\n<div class="phone-head">\n<div>\n<div class="name">{{ t[2] }}</div>\n<div class="meta">{{ t[1] }}</div>\n</div>\n\n{% if t[4] %}\n<span class="status active">Enabled</span>\n{% else %}\n<span class="status pending">Not activated</span>\n{% endif %}\n</div>\n\n<div class="terminal-info">\n<div>\n<span>Connection</span>\n<strong>Not verified</strong>\n</div>\n<div>\n<span>Registered employees</span>\n<strong>{{ t[5] }}</strong>\n</div>\n<div>\n<span>Registered fingerprints</span>\n<strong>{{ t[6] }}</strong>\n</div>\n</div>\n\n\n{% if terminal_activation_token and not t[4] %}\n<div class="actions"\n     data-terminal-activation="{{ t[0] }}"\n     data-activation-csrf="{{ terminal_activation_token }}">\n\n<button type="button"\n        class="approve"\n        data-terminal-action="issue">\nActivate Terminal\n</button>\n\n<button type="button"\n        class="reject"\n        data-terminal-action="cancel">\nCancel Activation\n</button>\n\n</div>\n\n<div class="notice"\n     data-terminal-result="{{ t[0] }}"\n     role="status"\n     aria-live="polite"\n     hidden></div>\n\n<p class="small">\nActivation code expires after 5 minutes.\nThe terminal remains disabled until device verification.\n</p>\n\n{% else %}\n<p class="small">\nDevice connection has not been verified.\n</p>\n{% endif %}\n\n\n<details>\n<summary>Technical Details</summary>\n<p>Terminal ID: {{ t[0] }}</p>\n<p>Scanner UID: {{ t[3] }}</p>\n<p>Created: {{ t[7] }}</p>\n</details>\n</article>\n\n{% else %}\n<div class="empty">No registered terminals.</div>\n{% endfor %}\n</div>\n\n{% endif %}\n</section>\n{% endif %}\n\n<section class="panel" id="approvalsPanel"\nrole="tabpanel" aria-labelledby="approvalsTab" hidden>\n<h2>Pending Approvals</h2>\n<p class="muted">Review employee phone registration requests.</p>\n<div class="grid">\n{% for r in requests %}\n<article class="phone">\n<div class="phone-head">\n<div>\n<div class="name">{{ employee_names.get(r[1], \'Employee #\' ~ r[1]) }}</div>\n<div class="meta">Employee #{{ r[1] }}</div>\n</div>\n<span class="status pending">\n{{ "Expired" if r[5] <= now else "Pending" }}\n</span>\n</div>\n<p>New phone registration request.</p>\n\n{% if r[3] == "pending" and r[5] > now %}\n<div class="actions">\n<button class="approve" data-request="{{ r[0] }}"\ndata-approve="true" disabled>Approve Phone</button>\n<button class="reject" data-request="{{ r[0] }}"\ndata-approve="false" disabled>Reject Request</button>\n</div>\n{% else %}\n<p class="muted">Request expired. Employee must submit a new request.</p>\n{% endif %}\n\n<details>\n<summary>Technical Details</summary>\n<p>Device ID: {{ r[2] }}</p>\n<p>Request ID: {{ r[0] }}</p>\n<p>Created: {{ r[4] }}</p>\n<p>Expires: {{ r[5] }}</p>\n</details>\n</article>\n{% else %}\n<div class="empty">No pending phone approvals.</div>\n{% endfor %}\n</div>\n</section>\n</main>\n\n<script>\n\n"use strict";\nlet csrfToken = null;\nconst message = document.getElementById("message");\nconst buttons = Array.from(document.querySelectorAll("button[data-request]"));\n\nasync function loadSecurity() {\n    try {\n        const response = await fetch("/api/mobile/admin/csrf", {\n            credentials: "same-origin",\n            cache: "no-store"\n        });\n        const result = await response.json();\n        if (!response.ok || !result.csrf_token) {\n            throw new Error(result.error || "CSRF unavailable");\n        }\n        csrfToken = result.csrf_token;\n        buttons.forEach(button => button.disabled = false);\n        revokeButtons.forEach(button => button.disabled = false);\n        message.textContent = "Ready. Administrator approval required.";\n    } catch (error) {\n        message.textContent = "Security check failed: " + error.message;\n    }\n}\n\nasync function decide(requestId, approve) {\n    if (!csrfToken) return;\n\n    const action = approve ? "APPROVE" : "REJECT";\n    if (!confirm(action + " device registration request " + requestId + "?")) {\n        return;\n    }\n\n    buttons.forEach(button => button.disabled = true);\n    message.textContent = "Submitting decision...";\n\n    try {\n        const response = await fetch(\n            "/api/mobile/admin/v2/enrollment/decision",\n            {\n                method: "POST",\n                credentials: "same-origin",\n                cache: "no-store",\n                headers: {\n                    "Content-Type": "application/json",\n                    "X-WCCR-CSRF": csrfToken\n                },\n                body: JSON.stringify({\n                    request_id: requestId,\n                    approve: approve\n                })\n            }\n        );\n\n        const result = await response.json();\n\n        if (!response.ok) {\n            throw new Error(result.error || result.message ||\n                            "HTTP " + response.status);\n        }\n\n        message.textContent = "Decision saved: " + result.status;\n        window.location.reload();\n    } catch (error) {\n        message.textContent = "Decision failed: " + error.message;\n        buttons.forEach(button => button.disabled = false);\n        revokeButtons.forEach(button => button.disabled = false);\n    }\n}\n\nbuttons.forEach(button => {\n    button.addEventListener("click", () => {\n        decide(\n            button.dataset.request,\n            button.dataset.approve === "true"\n        );\n    });\n});\n\nconst revokeButtons = Array.from(\n    document.querySelectorAll("button[data-revoke-user]")\n);\n\nasync function revokeRegisteredDevice(button) {\n    if (!csrfToken) return;\n\n    const userId = Number(button.dataset.revokeUser);\n    const deviceId = button.dataset.revokeDevice;\n\n    const replacing = button.dataset.action === "replace";\n    const employee = button.dataset.employee || ("#" + userId);\n    const question = button.dataset.action === "allow"\n        ? "Allow a new phone registration for " + employee + "?"\n        : replacing\n        ? "Replace phone for " + employee + "? The current phone will be blocked. The employee must register a new phone and receive approval."\n        : "Block phone for " + employee + "? This phone will no longer be authorized for My Time.";\n    if (!confirm(question)) return;\n\n    button.disabled = true;\n    message.textContent = "Revoking device...";\n\n    try {\n        const response = await fetch(\n            "/api/mobile/admin/device/revoke",\n            {\n                method: "POST",\n                credentials: "same-origin",\n                cache: "no-store",\n                headers: {\n                    "Content-Type": "application/json",\n                    "X-WCCR-CSRF": csrfToken\n                },\n                body: JSON.stringify({\n                    user_id: userId,\n                    device_id: deviceId,\n                    action: button.dataset.action,\n                    reason: "Administrator phone access: " + button.dataset.action\n                })\n            }\n        );\n\n        const result = await response.json();\n\n        if (!response.ok || result.revoked !== true) {\n            throw new Error(result.error || "Revoke failed");\n        }\n\n        window.location.reload();\n    } catch (error) {\n        message.textContent = "Revoke failed: " + error.message;\n        button.disabled = false;\n    }\n}\n\nrevokeButtons.forEach(button => {\n    button.addEventListener("click", () => {\n        revokeRegisteredDevice(button);\n    });\n});\nloadSecurity();\n\n</script>\n<script>\n"use strict";\n(function () {\n    const phonesTab = document.getElementById("phonesTab");\n    const approvalsTab = document.getElementById("approvalsTab");\n    const phonesPanel = document.getElementById("phonesPanel");\n    const approvalsPanel = document.getElementById("approvalsPanel");\n\n    const sections = [\n        [phonesTab, phonesPanel],\n        [approvalsTab, approvalsPanel]\n    ];\n\n    const terminalsTab = document.getElementById("terminalsTab");\n    const terminalsPanel = document.getElementById("terminalsPanel");\n\n    if (terminalsTab && terminalsPanel) {\n        sections.push([terminalsTab, terminalsPanel]);\n    }\n\n    function showTab(selectedTab) {\n        sections.forEach(function (section) {\n            const selected = section[0] === selectedTab;\n            section[1].hidden = !selected;\n            section[0].classList.toggle("selected", selected);\n            section[0].setAttribute(\n                "aria-selected", String(selected)\n            );\n        });\n    }\n\n    sections.forEach(function (section) {\n        section[0].addEventListener("click", function () {\n            showTab(section[0]);\n        });\n    });\n\n    const search = document.getElementById("phoneSearch");\n    search.addEventListener("input", function () {\n        const value = search.value.toLowerCase().trim();\n        document.querySelectorAll("[data-phone-card]").forEach(function (card) {\n            card.hidden = !card.textContent.toLowerCase().includes(value);\n        });\n    });\n\n    const historyButton = document.getElementById("historyButton");\n    const historyPanel = document.getElementById("historyPanel");\n    historyButton.addEventListener("click", function () {\n        historyPanel.hidden = !historyPanel.hidden;\n        historyButton.textContent = historyPanel.hidden\n            ? "View History" : "Hide History";\n    });\n})();\n</script>\n\n{% if terminal_catalog_token|default(none) %}\n<script>\n(function () {\n    const dialog = document.getElementById(\n        \'wccrAddTerminalDialog\'\n    );\n\n    const openButton = document.getElementById(\n        \'wccrAddTerminalButton\'\n    );\n\n    const cancelButton = document.getElementById(\n        \'wccrCancelTerminalButton\'\n    );\n\n    if (!dialog || !openButton || !cancelButton) {\n        return;\n    }\n\n    openButton.addEventListener(\'click\', function () {\n        dialog.showModal();\n    });\n\n    cancelButton.addEventListener(\'click\', function () {\n        dialog.close();\n    });\n})();\n</script>\n{% endif %}\n\n\n<script>\n(function () {\n    if (window.location.hash === \'#terminals\') {\n        const tab = document.getElementById(\'terminalsTab\');\n        if (tab) {\n            tab.click();\n        }\n    }\n})();\n</script>\n\n<script>\n(function () {\n    "use strict";\n\n    const timers = new Map();\n\n    function clearCode(id) {\n        const output = document.querySelector(\n            \'[data-terminal-result="\' + id + \'"]\'\n        );\n\n        if (output) {\n            output.textContent = "";\n            output.hidden = true;\n        }\n\n        if (timers.has(id)) {\n            clearInterval(timers.get(id));\n            timers.delete(id);\n        }\n    }\n\n    function showCode(id, result, output) {\n        const deadline = Number(result.expires_at) * 1000;\n\n        function update() {\n            const remaining = Math.max(\n                0,\n                Math.ceil((deadline - Date.now()) / 1000)\n            );\n\n            if (remaining === 0) {\n                clearCode(id);\n                output.hidden = false;\n                output.textContent =\n                    "Activation expired. Generate a new code.";\n                return;\n            }\n\n            const minutes = Math.floor(remaining / 60);\n            const seconds = String(remaining % 60).padStart(2, "0");\n\n            output.hidden = false;\n            output.textContent =\n                "Activation code: " + result.code +\n                " | Expires in " + minutes + ":" + seconds;\n        }\n\n        timers.set(id, setInterval(update, 1000));\n        update();\n    }\n\n    document.querySelectorAll(\n        "[data-terminal-activation]"\n    ).forEach(function (group) {\n\n        const id = Number(group.dataset.terminalActivation);\n\n        const output = document.querySelector(\n            \'[data-terminal-result="\' + id + \'"]\'\n        );\n\n        const controls = Array.from(\n            group.querySelectorAll("[data-terminal-action]")\n        );\n\n        controls.forEach(function (button) {\n\n            button.addEventListener("click", async function () {\n\n                const action = button.dataset.terminalAction;\n\n                if (action === "cancel" &&\n                    !window.confirm("Cancel pending activation?")) {\n                    return;\n                }\n\n                controls.forEach(b => b.disabled = true);\n\n                if (action === "cancel") {\n                    clearCode(id);\n                }\n\n                try {\n                    if (!csrfToken) {\n                        throw new Error(\n                            "Administrator security is not ready."\n                        );\n                    }\n\n                    const response = await fetch(\n                        "/api/mobile/admin/v2/terminals/activation",\n                        {\n                            method: "POST",\n                            credentials: "same-origin",\n                            cache: "no-store",\n                            redirect: "error",\n                            headers: {\n                                "Content-Type": "application/json",\n                                "X-WCCR-CSRF": csrfToken\n                            },\n                            body: JSON.stringify({\n                                terminal_id: id,\n                                csrf: group.dataset.activationCsrf,\n                                action: action\n                            })\n                        }\n                    );\n\n                    const result = await response.json();\n\n                    if (!response.ok) {\n                        throw new Error(\n                            result.error || "Activation unavailable"\n                        );\n                    }\n\n                    clearCode(id);\n\n                    if (result.status === "issued") {\n                        if (!/^[0-9]{8}$/.test(result.code)) {\n                            throw new Error("Invalid activation response");\n                        }\n\n                        showCode(id, result, output);\n\n                    } else {\n                        output.hidden = false;\n                        output.textContent =\n                            result.status === "cancelled"\n                            ? "Activation cancelled."\n                            : "No pending activation.";\n                    }\n\n                } catch (error) {\n                    clearCode(id);\n                    output.hidden = false;\n                    output.textContent = error.message;\n\n                } finally {\n                    controls.forEach(b => b.disabled = false);\n                }\n            });\n        });\n    });\n\n    window.addEventListener("pagehide", function () {\n        Array.from(timers.keys()).forEach(clearCode);\n    });\n\n})();\n</script>\n\n</body>\n</html>\n'
 
 # WCCR_RECOVERY_HTTP_V1_ADMIN
 @mobile_enrollment_admin_v27_bp.post(
@@ -429,3 +483,267 @@ def wccr_recovery_authorize_v1():
         from flask import current_app
         current_app.logger.exception("Recovery authorization failure")
         return _error("Recovery service unavailable", 503)
+
+
+# WCCR_TERMINAL_CATALOG_UI_V1
+
+def _wccr_catalog_ui_token(actor):
+
+    from services.terminal_catalog_http_v1 import (
+        catalog_csrf
+    )
+
+    return catalog_csrf(actor)
+
+
+@mobile_enrollment_admin_v27_bp.post(
+    "/api/mobile/admin/v2/terminals/register"
+)
+def wccr_terminal_catalog_register_v1():
+
+    from flask import (
+        request, redirect, current_app,
+        abort, url_for, make_response
+    )
+
+    from mobile_api.enrollment_policy import (
+        require_enrollment_admin,
+        EnrollmentAccessDenied
+    )
+
+    from services.terminal_registration_http_v1 import (
+        allowed
+    )
+
+    from services.terminal_catalog_http_v1 import (
+        parse_catalog_form,
+        consume_catalog_csrf,
+        register_catalog_terminal
+    )
+
+    from models import db
+
+    actor = current_user._get_current_object()
+
+    if not allowed(actor):
+        abort(403)
+
+    try:
+        require_enrollment_admin(actor, "register")
+    except EnrollmentAccessDenied:
+        abort(403)
+
+    if (
+        request.mimetype !=
+            "application/x-www-form-urlencoded"
+        or request.content_length is None
+        or request.content_length > 4096
+    ):
+        abort(400)
+
+    try:
+        token, name, scanner = parse_catalog_form(
+            request.form
+        )
+    except ValueError:
+        abort(400)
+
+    if not consume_catalog_csrf(actor, token):
+        abort(403)
+
+    try:
+        register_catalog_terminal(
+            actor,
+            db.session(),
+            name,
+            scanner
+        )
+    except PermissionError:
+        abort(403)
+    except (ValueError, sqlite3.IntegrityError):
+        return _error(
+            "Invalid or duplicate terminal",
+            409
+        )
+    except Exception:
+        current_app.logger.exception(
+            "Terminal catalog registration failed"
+        )
+        return _error(
+            "Terminal registration unavailable",
+            503
+        )
+
+    response = redirect(
+        url_for(
+            "mobile_enrollment_admin_v27."
+            "mobile_devices_admin_page_v1",
+            _anchor="terminals"
+        ),
+        code=303
+    )
+
+    response.headers["Cache-Control"] = "no-store"
+
+    return response
+
+
+# WCCR_TERMINAL_ACTIVATION_UI_V1
+
+def _wccr_activation_ui_token(actor):
+    from services.terminal_activation_erp_v1 import (
+        activation_csrf
+    )
+
+    return activation_csrf(actor)
+
+
+@mobile_enrollment_admin_v27_bp.post(
+    "/api/mobile/admin/v2/terminals/activation"
+)
+def wccr_terminal_activation_management_v1():
+
+    from pathlib import Path
+    from flask import current_app
+    from models import db
+
+    from mobile_api.enrollment_policy import (
+        require_enrollment_admin,
+        EnrollmentAccessDenied
+    )
+
+    from services.terminal_activation_v1 import (
+        ActivationRejected
+    )
+
+    from services.terminal_activation_erp_v1 import (
+        authorized_actor,
+        parse_activation_request,
+        valid_activation_csrf,
+        execute_activation_management
+    )
+
+    actor = current_user._get_current_object()
+
+    try:
+        if not authorized_actor(actor):
+            return _error("Forbidden", 403)
+
+        require_enrollment_admin(actor, "register")
+
+        if (
+            request.mimetype != "application/json"
+            or request.content_length is None
+            or not 1 <= request.content_length <= 4096
+        ):
+            return _error("Invalid request", 400)
+
+        def unique_object(pairs):
+            result = {}
+
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError("Duplicate JSON field")
+                result[key] = value
+
+            return result
+
+        import json
+
+        try:
+            data = json.loads(
+                request.get_data(cache=False),
+                object_pairs_hook=unique_object
+            )
+
+            terminal_id, token, action = (
+                parse_activation_request(data)
+            )
+
+        except (ValueError, TypeError, UnicodeError):
+            return _error("Invalid request", 400)
+
+        if not valid_activation_csrf(actor, token):
+            return _error("Forbidden", 403)
+
+        secret_path = (
+            Path(__file__).resolve().parents[1]
+            / "instance"
+            / "terminal_security"
+            / "activation_hmac_v1.key"
+        )
+
+        with secret_path.open("rb") as stream:
+            server_secret = stream.read(33)
+
+        if len(server_secret) != 32:
+            return _error("Activation service unavailable", 503)
+
+        result = execute_activation_management(
+            actor,
+            db.session(),
+            terminal_id=terminal_id,
+            action=action,
+            server_secret=server_secret
+        )
+
+        response = jsonify(result)
+
+        response.headers["Cache-Control"] = (
+            "no-store, private, max-age=0"
+        )
+
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+
+        return response
+
+    except (PermissionError, EnrollmentAccessDenied):
+        return _error("Forbidden", 403)
+
+    except ActivationRejected:
+        return _error(
+            "Activation unavailable. Cancel any pending "
+            "activation or wait until it expires.",
+            409
+        )
+
+    except Exception:
+        current_app.logger.error(
+            "Terminal activation management unavailable"
+        )
+
+        return _error(
+            "Activation service unavailable",
+            503
+        )
+
+
+# WCCR_TERMINAL_ACTIVATION_HTTP_V1
+# Separate terminal bootstrap endpoints.
+# No employee session or attendance authorization.
+
+@mobile_enrollment_v27_bp.route(
+    "/api/mobile/v2/terminal/activation/challenge",
+    methods=["POST"],
+    provide_automatic_options=False
+)
+def wccr_terminal_activation_challenge_v1():
+    from services.terminal_activation_http_v1 import (
+        challenge_http
+    )
+
+    return challenge_http()
+
+
+@mobile_enrollment_v27_bp.route(
+    "/api/mobile/v2/terminal/activation/complete",
+    methods=["POST"],
+    provide_automatic_options=False
+)
+def wccr_terminal_activation_complete_v1():
+    from services.terminal_activation_http_v1 import (
+        complete_http
+    )
+
+    return complete_http()

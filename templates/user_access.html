@@ -41,12 +41,15 @@
           Superadmin has global access
         </div>
         <div style="font-size:.85rem;">
-          Full Access - Always Allowed. Superadmin has unrestricted access to all WCCR modules, including Employee Time, Attendance and Payroll. Saved DENY settings do not restrict this account.
+          Existing Superadmin access rules remain unchanged. Fingerprint Terminal permissions are managed below and require explicit ALLOW for Secondary Superadmin.
         </div>
       </div>
     {% endif %}
 
     
+
+
+
 
 <form method="post"
           action="{{ url_for('inventory.user_access', user_id=user.id) }}"
@@ -402,7 +405,7 @@
                     class="btn btn-outline-secondary btn-sm"
                     onclick="resetAllErpOverrides()"
                     style="border-radius:.6rem;">
-              Reset ALL ERP to Default
+              Reset ERP to Default
             </button>
 
           {% endif %}
@@ -799,6 +802,167 @@
 
             {% endfor %}
 
+{% if terminal_permission_manage_allowed %}
+<div class="border rounded mb-2 erp-module-section"
+     id="fingerprint-terminal"
+     data-erp-module-section
+     data-erp-module="fingerprint-terminal"
+     style="overflow:hidden;">
+
+  <div class="erp-module-header d-flex flex-wrap
+              align-items-center justify-content-between
+              gap-2 px-3 py-2 bg-light"
+       style="cursor:pointer;"
+       role="button"
+       tabindex="0"
+       onclick="toggleErpModule('fingerprint-terminal')"
+       onkeydown="if(event.target === this &&
+                     (event.key === 'Enter' || event.key === ' ')){
+                     event.preventDefault();
+                     toggleErpModule('fingerprint-terminal');
+                  }">
+
+    <div class="d-flex align-items-center gap-2 flex-grow-1">
+
+      <span id="erp-arrow-fingerprint-terminal"
+            class="fw-bold"
+            style="width:14px;font-size:.8rem;">&#9656;</span>
+
+      <div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+
+          <span class="fw-semibold text-uppercase"
+                style="font-size:.76rem;letter-spacing:.05em;">
+            Fingerprint Terminal
+          </span>
+
+          <span class="badge bg-white text-dark border"
+                style="font-size:.57rem;">
+            ERP MODULE
+          </span>
+
+          <span class="badge bg-white text-secondary border"
+                style="font-size:.57rem;">
+            7 permissions
+          </span>
+
+          <span id="erp-status-fingerprint-terminal"
+                class="badge bg-secondary"
+                style="font-size:.57rem;">
+            DEFAULT
+          </span>
+
+        </div>
+
+        <div class="text-muted mt-1"
+             style="font-size:.66rem;">
+          Terminal access and fingerprint administration.
+        </div>
+      </div>
+
+    </div>
+
+    <div class="d-flex align-items-center gap-1"
+         onclick="event.stopPropagation();">
+
+      {% for effect, color in [
+          ('DEFAULT','secondary'),
+          ('ALLOW','success'),
+          ('DENY','danger')
+      ] %}
+      <button type="button"
+              class="btn btn-sm btn-outline-{{ color }}"
+              style="font-size:.64rem;min-width:58px;"
+              onclick="setErpModule('fingerprint-terminal','{{ effect }}')">
+        {{ effect }}
+      </button>
+      {% endfor %}
+
+    </div>
+  </div>
+
+  <div id="erp-module-body-fingerprint-terminal"
+       class="erp-module-body"
+       style="display:none;">
+
+    <div class="px-3 py-2 text-muted"
+         style="font-size:.72rem;">
+      Only ALLOW grants access.
+      DEFAULT and DENY block access.
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-hover
+                    align-middle mb-0"
+             style="font-size:.77rem;">
+
+        <thead>
+          <tr class="text-muted"
+              style="font-size:.64rem;">
+            <th class="ps-3" style="min-width:300px;">
+              Permission
+            </th>
+            <th class="text-center" style="width:95px;">Default</th>
+            <th class="text-center" style="width:95px;">Allow</th>
+            <th class="text-center" style="width:95px;">Deny</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for item in terminal_ui_permissions %}
+          <tr>
+            <td class="ps-3">
+              <div class="fw-semibold"
+                   style="font-size:.78rem;">
+                {{ item.name }}
+              </div>
+              <div class="text-muted"
+                   style="font-size:.64rem;">
+                {{ item.description }}
+              </div>
+            </td>
+
+            {% for effect in ['DEFAULT','ALLOW','DENY'] %}
+            <td class="text-center">
+              <input type="radio"
+                     class="form-check-input erp-override-radio"
+                     form="terminalPermissionForm"
+                     name="terminal_override__{{ item.code }}"
+                     value="{{ effect }}"
+                     aria-label="{{ item.name }} {{ effect }}"
+                     {% if terminal_ui_effects.get(item.code, 'DEFAULT') == effect %}
+                     checked
+                     {% endif %}
+                     onchange="updateErpModuleStatus(this.closest('[data-erp-module-section]'))">
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+
+      </table>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-2 px-3 py-2 border-top">
+
+      <span class="text-muted" style="font-size:.7rem;">
+        Terminal permissions are saved independently.
+      </span>
+
+      <button type="submit"
+              form="terminalPermissionForm"
+              class="btn btn-primary btn-sm">
+        Save Terminal Permissions
+      </button>
+
+    </div>
+  </div>
+</div>
+{% endif %}
+
+
+
           </div>
 
         </div>
@@ -836,6 +1000,17 @@
       </div>
 
 </form>
+
+{% if terminal_permission_manage_allowed %}
+<form method="post"
+      id="terminalPermissionForm"
+      action="{{ url_for('inventory.terminal_permissions_v1', user_id=user.id) }}">
+  <input type="hidden"
+         name="terminal_csrf"
+         value="{{ terminal_ui_csrf }}">
+</form>
+{% endif %}
+
 
     <div class="card shadow-sm border-0 mt-4"
          style="border-radius:1rem; overflow:hidden;">
@@ -1264,7 +1439,7 @@
 
     document
       .querySelectorAll(
-        '.erp-override-radio[value="DEFAULT"]'
+        '.erp-override-radio[value="DEFAULT"]:not([form="terminalPermissionForm"])'
       )
       .forEach(
         radio => {
@@ -1601,5 +1776,28 @@
   );
 
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.location.hash === '#fingerprint-terminal') {
+        if (typeof window.showAccessArea === 'function') {
+            window.showAccessArea('erp');
+        }
+        const body = document.getElementById(
+            'erp-module-body-fingerprint-terminal'
+        );
+        if (body && body.style.display === 'none') {
+            window.toggleErpModule('fingerprint-terminal');
+        }
+        const section = document.getElementById(
+            'fingerprint-terminal'
+        );
+        if (section) {
+            section.scrollIntoView({block:'center'});
+        }
+    }
+});
+</script>
+
 {% endblock %}
 

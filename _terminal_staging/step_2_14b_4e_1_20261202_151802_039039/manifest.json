@@ -1,0 +1,2325 @@
+{
+  "step": "2.14B.4E.1",
+  "status": "INSTALLATION_PREPARED_NOT_ACTIVE",
+  "checks": 206,
+  "database_path": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\instance\\inventory.db",
+  "backup_path": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_terminal_staging\\step_2_14b_4e_1_20261202_151802_039039\\erp_preinstallation.sqlite3",
+  "backup_sha256": "9FF6D45B1C9B0E2A94714C1A7006D1D18FF450DA7AB6ECB1195675C4F04110DA",
+  "backup_created_at": "20261202_151802_039039",
+  "backup_table_count": 96,
+  "legacy_fk_count": 246,
+  "legacy_fk_set": [
+    {
+      "row": [
+        "email_outbox",
+        1,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        1,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        10,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        1011,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        11,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        1106,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        12,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        1202,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        1262,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        1263,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        1371,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        14,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        1430,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        1438,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        1453,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        15,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        1552,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        16,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        17,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        18,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        19,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        2025,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        3,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        333,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        368,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        368,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        373,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        373,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        4,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        50,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        6,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        6,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        62,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        62,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        63,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        63,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        644,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        8,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        845,
+        "issued_batch",
+        0
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "email_outbox",
+        9,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1005,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1006,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1061,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1071,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1072,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1073,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1108,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1109,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1110,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1111,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1112,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1279,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1280,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        13,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1301,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1310,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1311,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1420,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        150,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1549,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1550,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1633,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1703,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1722,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1745,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1746,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1747,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1786,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1787,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1825,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1826,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1827,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        183,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        184,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1945,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1946,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1960,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1961,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        1969,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        205,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2050,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2051,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2073,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2111,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2128,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2323,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2398,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2476,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2518,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2536,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2537,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2577,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2578,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        260,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2680,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2681,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2846,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2859,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2863,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2996,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        2997,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3287,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3288,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3459,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3585,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3586,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3587,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3700,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3715,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3728,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3729,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3732,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3733,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3734,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3744,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3777,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3778,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3787,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3957,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        3958,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        4012,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        4013,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        4122,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        560,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        673,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "technician_ledger_entry",
+        679,
+        "issued_part_record",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        10165,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        10168,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        10382,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        10390,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        18389,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        19330,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        20246,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21455,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21456,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21457,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21463,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21464,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21465,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21466,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21467,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21473,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21474,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21475,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21476,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        21477,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        22309,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        22310,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        22886,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        22887,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2737,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2850,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2851,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2855,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2876,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2879,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2880,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2881,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2882,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2883,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2885,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2888,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2900,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2901,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2902,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2903,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2904,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2905,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2906,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2907,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2908,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2909,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2910,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2911,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2912,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2913,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2914,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2915,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2916,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2918,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2920,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2921,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2922,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2923,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2924,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2925,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2926,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2927,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2928,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2929,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2930,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2931,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2932,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2933,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2934,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2935,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2936,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2937,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2938,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        2939,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        3263,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        3264,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        3267,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        3268,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        3269,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        3270,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        3913,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        3923,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        3935,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        3998,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        4183,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        4184,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        4185,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        4186,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        4187,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        4188,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        5813,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        5814,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        5816,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        5834,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        5835,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        6241,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        6292,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7824,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7825,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7826,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7831,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7832,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7833,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7834,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7835,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7839,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7840,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7841,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7842,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7846,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7847,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7848,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7887,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7888,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7889,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        7890,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        808,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        809,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        825,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    },
+    {
+      "row": [
+        "work_order_audit",
+        826,
+        "work_orders",
+        1
+      ],
+      "count": 1
+    }
+  ],
+  "original_revision": "f26b1104mob3",
+  "target_revision": "wccrterminal01",
+  "original_env_sha256": "08523EDBA7F41B79149F969A77534764C146055EC4A8FFD3C5DF6B05B4AC8D55",
+  "candidate_env_sha256": "B5953027B4DFB77A529F09E83ED7E313E6096E97059B4AD323D01DE2ADC2E682",
+  "migration_sha256": "B1BE9D86AD0A268DA953363FB3B5B70C7F916797CBE9EB86FD9DF46658376CF7",
+  "production_source_modified": false,
+  "production_database_modified": false,
+  "production_migration_executed": false,
+  "requires_maintenance_backup": true,
+  "protected_sources": {
+    "app.py": "AC100C24027D2514F1421A7FA063903CD005BB8ABB8230CCDC4BF9BD08582A2B",
+    "config.py": "9800BC5BEBF512DCD5B046749C4890BC690C13F64A62FF537D344DBA26183623",
+    "extensions.py": "708EDFAE17394F6B10FBE8579A226F988DD8897CDF080692E1440E0ADFD1AF5E",
+    "models.py": "227E64EDF7159FF4520DC5067BB81BF3251032D88A9E07B2857EA680F75AF4BA",
+    "inventory\\routes.py": "3272D0E7806933D4993E5AA5AB8BFCE6F6CDB3ADD0DB36165C4202A8302AE7C6",
+    "migrations\\env.py": "08523EDBA7F41B79149F969A77534764C146055EC4A8FFD3C5DF6B05B4AC8D55",
+    "services\\erp_access_service.py": "FC997648E7A6D8817392984E841C4A31AFB0CEC60CC710B74B9BA2787C5D1230",
+    "services\\erp_permission_registry.py": "8C4BE081EBFD4EB98897872C56EF1D451E083D42B92367B87E4294C1B98BAC9E",
+    "services\\terminal_storage_v1.py": "E3A5FA141BC6C2220D9D7602141EB6DAEAADFC0FCF85629EAA9941613A0C95F7",
+    "services\\terminal_transaction_v1.py": "20CCBAFC6BB8D2E11E264B860C474569FFA6D639147C211B24158DA7AE296134",
+    "services\\terminal_admin_v1.py": "4A603B8FCBBB3DB06B73CEBCB03C00B57E7C66A3445C9A53ADE1571771087D23",
+    "services\\terminal_authorization_v1.py": "F3340772C4E402D23EB2A2958491302C96CE3398A9FB3AFF2AC1803CE72D5BAA",
+    "services\\terminal_permission_registry_v1.py": "504E67100EF43A0201D0E4BC6D63566A4DBECB0185BEB0DBA77F51D529F79BD3",
+    "services\\terminal_erp_bridge_v1.py": "0FEF3BDB85EF5D7B66000AFB402EF7F8E4D0E88CF5B8FEE7C4507ECADB5C719A",
+    "services\\mobile_hours_shared_v2.py": "B219DB1F4D512383168538503D87433A2F95EC26062FC4520E19195BDA6BF9E9",
+    "templates\\attendance_employee_settings.html": "A7D3A14E57A6F6456A6D5348C2A196E4AE6E579827EFDE496E3FFDF24EE7FB5A",
+    "mobile_api\\employee_http_v25.py": "ADDB76C5A7F37DCB5DF159F95B0201BB8653410789E3653F3A2890306B983650",
+    "mobile_api\\mobile_clock_api_v37.py": "70AA699ABD378204AAFE0556EAF329A576E9E438BF14EDA64893503BE47ECEBF",
+    "instance\\config.py": "ABC0AD9B4139861D2B45A77CE264A5C31D9255E9488C3DDEB318A8FD5240E390",
+    "migrations\\versions\\097c8034d48e_add_quantity_to_tool_assets.py": "124F6B6CBD57A2811042264C39771E0918F72234067402EF5ACE410DA02A0542",
+    "migrations\\versions\\10122025_add_receiving_table.py": "973BB6B37D8E6A56C4D0DD01E22A10D64ECEB67E61142EDC1905EA767B816AA1",
+    "migrations\\versions\\10132025_add_attachment_path_to_goods_receipts.py": "792C1737FC1D952732B48E58E0422BC4138B6C631ED94121597F526EA3F43443",
+    "migrations\\versions\\102720251_applied_qty.py": "5C0B13264DDAF7119CDD1D2278CD033403A16A76D3FE96E1391E2DE2C2E789AF",
+    "migrations\\versions\\11072025_add_stock.py": "83EEE70A9F6AF8C3321059F5BFFDFB747EC97A63565E183711BC46CA56A1ECC1",
+    "migrations\\versions\\13278e3c9f46_add_appliance_stock_class.py": "CD4133818DC5B249A648015F79AEBF4B48031D19452C3B615DD28512BBA6CA0D",
+    "migrations\\versions\\1c799d3a6825_technician_receipts_receipts_table.py": "5E0F27B8D55A8432C8D31A14B150BC35F82CE82481F7FEFDDE60316F82B12A67",
+    "migrations\\versions\\20251010_add_ordered_date_to_wop.py": "B5F5787ED0250D8FEFE5DE16DB70B0D380D90835E3107BE06160BAA63060327B",
+    "migrations\\versions\\20251030_extra_expenses.py": "463F4C55CE8CDA65829364E99CC9A71EABDD8768CE339591877C31FDD5322474",
+    "migrations\\versions\\20251108_supplier_returns.py": "1970F4AADC386CB3B36BB9C7A74CEB1530E059585D0E2D6F80F3475BEA45F1DA",
+    "migrations\\versions\\20251124_add_tech_note_to_supplier_return_item.py": "724BB47AA2340561448E1716F748AB07B97B358B1711A2C01CCF0ED2569D99B2",
+    "migrations\\versions\\20251124_supplier_return_tech_note.py": "0316D347F9CEF62D139B1BB1D8333CF4E0F7F10C79ABF1A6C9FFDAF03E18CFA1",
+    "migrations\\versions\\20251126_add_consumed_job_ref.py": "36D998E24C1C8255809BF284E65F0BDD8B5DB7B9EA8AAAB0B001036C1367BD7E",
+    "migrations\\versions\\20251126_add_issued_consumption_log.py": "8E5575651E78DEE6378616E152850001D45B982B79B20F556DC148330EC28B90",
+    "migrations\\versions\\20251208_add_insurance_supplied_flags.py": "61CFF43D45B5D7A04FCB16B0CF7F138C433968BC5A6C1A00AC7EB21E2A0349E8",
+    "migrations\\versions\\20251214_add_po_and_invoice_fields.py": "F575C5F8CD4D3A9292EE346069E9698C10C6C002250D0D635B1FBBF986913AEA",
+    "migrations\\versions\\20251215_add_inv_ref_to_issued_part_record.py": "B6740AF5CF6A54C2717CAA5DC137137F8B741CA30228C992162F70D511250919",
+    "migrations\\versions\\20251221_add_indexes_for_wo_and_issued.py": "3310F19543222D41C2439BA7E440A791E9257839E3B2DB0465C544DEE9BAB80E",
+    "migrations\\versions\\20260103_add_wo_audit_created_updated_by.py": "ABE06DC81FCB06C9241823B8BB3E86F3769DEE60F44DF141BE2DAD74585E48BB",
+    "migrations\\versions\\20260131_add_return_destination_meta.py": "2882EEC37A4A7F3D40392D5A40214C82425BB662366A2EB538FB83BD5F0BF949",
+    "migrations\\versions\\20260201_add_job_reservation.py": "E65AD6BC48256C248DE053A2D64B21D6FCF9A4F1DB4AC91F8CD1D36524AF2E96",
+    "migrations\\versions\\20260214_add_work_order_audit.py": "5DAD364BEC2465BEFF8A678E5D9252EAC34A75F1C4107A50A9B2A3626F94E18F",
+    "migrations\\versions\\20260219_add_cost_link_to_issued_part_record.py": "9C803FC31D69EA2DBF38B03767B33042C2986585A90F6EE022421BE405D58E13",
+    "migrations\\versions\\20260219_add_receiving_lot_costs.py": "523DBC5435F7F8469F5F22B3510176A3525E1FDB159E4A718F7403E52C8F09DC",
+    "migrations\\versions\\20260307_add_goods_receipts_updated_audit.py": "4C4EC2C90C593D06B73E1988544BD067A20CE6B01E091986880E74A7D4B85F88",
+    "migrations\\versions\\20260403_add_note_to_work_orders.py": "694B5814D99D29EA4354BE6DCA6205F985F9A02E25E2A420A912A2B763B497F6",
+    "migrations\\versions\\20260410_add_email_outbox_first_confirm.py": "538D79996748F304F9ECC7B9CE402C03C59D0E1719CC2F9958C292304104AEBB",
+    "migrations\\versions\\20260411_add_retry_fields_to_email_outbox.py": "93D7385530EF71FD7D52919E7976B0A5256DF012B0B4D5E284BEB6188D293B77",
+    "migrations\\versions\\20260414_link_supplier_return_to_reports.py": "0A248C8E1A99B5F5FA811F3E23270EA8958AB0B31A8F831B966E1FC5CC41CCE8",
+    "migrations\\versions\\2449cf189f88_add_supplier_statement_invoice_.py": "23FE6C9688C5962CC7C828BD273A3D7FC06E354ECD1C1B5E22650091C7606FC7",
+    "migrations\\versions\\28245b15c982_add_warehouse_and_permission_foundation.py": "B2001B7DA666506D6674AF798E8CC03F80419FDD07AC2E7270C9A975E1C82B31",
+    "migrations\\versions\\43b93daf2f26_add_appliance_color.py": "3C343848522DAEC7827A5495CADC0DBBF2ED975514D80733F2BA5946BF023E25",
+    "migrations\\versions\\43d42458ba81_add_supplier_return_reconciliation_.py": "91FE902955F7EBC1E4EEED4DC6BB055953D0C2866D4F1ABC0A4853461AE2CCBA",
+    "migrations\\versions\\4893e0c10a2a_add_appliance_model_specs_catalog.py": "8727F7BAFE6251935B82D9654A9B98AE8753CFEB6D615969548C3798989756BB",
+    "migrations\\versions\\48e9f313dce8_add_goods_receipts_and_goods_receipt_.py": "4C64492AB5A2B01CDADC8FAEDB68CAB464F364980FBDC432793881189DC9C151",
+    "migrations\\versions\\50ce3abeb7be_add_tools_system.py": "F2A5CF3D9B5EC72C2A9E646421083DDB81C1B60FD2BB52C20A4CEE83F445B125",
+    "migrations\\versions\\673e135df7d2_add_warehouse_to_work_order_parts.py": "31672963B2A523827DDEF250C65778FBE92658025CD33D80D82BAB93D1663415",
+    "migrations\\versions\\6e8ac2df9352_add_appliance_repair_order.py": "1620FFBDD69C04D531C58D60F75A3B86760A2CEE8EA88A769BD4D31F4A53FFBC",
+    "migrations\\versions\\739b7f1d176a_link_supplier_return_item_to_issued_part_record.py": "1E27D6B5D5E5BDDA11390ED3F3E78DDDEBD6BA27AF9D73FDF3DA82D2FA1BBF40",
+    "migrations\\versions\\854efa97974c_add_warehouse_to_work_order_parts.py": "63DF46CAC37DF781B97DD5C1CEED47E9D08272000294AFC3DD3DE69E3EFE9BDE",
+    "migrations\\versions\\87dc3aa9b0c4_add_appliance_issue_and_movement.py": "CAAD26FF36229D76AE496B8237F3B463894FF583B2679D5EB6C500D7F263116C",
+    "migrations\\versions\\8e50ed0a9440_add_work_order_edit_session.py": "9CE1DBB1EC541C4CAB2805EDC81C1A43E276D11CF9D500EA20561AE887C9AF02",
+    "migrations\\versions\\9f2c1a7b4d10_add_supplier_statement_line_components.py": "69557B35F6CCCCFBC4AD62877EC8ED5EFC35CBD0237245B151AD39AA64AEC9B7",
+    "migrations\\versions\\a2b60dbcddfd_add_tech_confirmation_fields_to_issued_.py": "9B72769A8B9E6F634ECCDDC5DB7A03E25E484BAA9C3D7A0D49DEF066B2986EF7",
+    "migrations\\versions\\a91f36d4c7b2_add_statement_component_type.py": "5B8321AF81B4EB2C0CDB1045516DF07E8E4580813532866AAD47233AC0C74501",
+    "migrations\\versions\\ab9ee67cc6c1_add_appliance_inventory_core.py": "C4266A36035CEE387F215A197BDB116C403CD0EF6CD0B92BFD5F360DCB056701",
+    "migrations\\versions\\b2c04705d903_add_issued_batch_table_and_batch_id_fk.py": "6FDACDB19C66B6A0963EBEFDFFAFDAD2D80271108D1EB53890C02FE3F2619302",
+    "migrations\\versions\\b7c4e2a91f30_add_rereceive_existing_appliance_link.py": "0E537176DE07D788B1DE24AB3123FE60F3FFC9ECF9B58016C84706A94A6B4BBE",
+    "migrations\\versions\\bce4b147ac5a_add_quantity_to_tool_movements.py": "CD4BF59E677B37C3304F3508F456E40E24ECA4AA635B14770A2A4E95769D87DB",
+    "migrations\\versions\\c07f2122b00f_merge_heads.py": "AB1413A77C3182C40EB54614846E0E5FF1EB7CF338FD2A1E772475F34EC6C7AA",
+    "migrations\\versions\\c26a1024pay10_payroll_active_dates.py": "E5CDB814BE4876D0F842D9B64405CB2165213B2BBACAFA6E555C0B783C88021B",
+    "migrations\\versions\\c26a1024pay1_payroll_rate_history.py": "A7582B23C26740255FDB4E87538343B0574A5417A88DB3BB34E34992E55864C4",
+    "migrations\\versions\\c26a1024pay2_payroll_status_history.py": "CFA5EFC06CB99E5F251154A98ACB5A59ED8C7988BDB0839908A603AEAB5FE632",
+    "migrations\\versions\\c26a1024pay8_payroll_cancellation_audit.py": "D923C036EE1099F023C7D351BC84468DE35AE91C9D819CC733EE3FAEC371CA08",
+    "migrations\\versions\\c26a1024pay9_payroll_corrections.py": "663286DD56184D4240445ED7A733E9EAA27CB425605D0C9379F2C4BDA6909C45",
+    "migrations\\versions\\c26a1027ca12_employee_california_rules.py": "DD24A99402A4D84F8B882BA62AA7CED258BDBC2B4CC27031528BD37366A806E3",
+    "migrations\\versions\\c31f4a2e9d70_appliance_manual_work_order_reference.py": "73574025D68CB517AE6B06F8209ABB1DF4AE29D7B5A868716BE1F04AE1E2D0B6",
+    "migrations\\versions\\cb7e71206e30_add_appliance_receiving_void_audit_.py": "D9BA5BA0EDE7DFCE542641EF1F1AEC99E1C4BA387AD0EE042C3485481F8FE371",
+    "migrations\\versions\\d26b1104mob1_mobile_device_registry.py": "C03DE4C37C1439768AD8D713875E96714EA999318A16BF179628D14484BD83BF",
+    "migrations\\versions\\da0dc262ace1_add_technician_id_to_work_orders_and_.py": "362828504288F2474D02DB4A45CBC44326AF563A46920EC9CB2233C02973B455",
+    "migrations\\versions\\dccaf46c9bac_pre_drop_v_parts_search.py": "257567BAC5B19CC2BFD462C7D83A4B393CA3ECDE4778E96728A74AB025083C93",
+    "migrations\\versions\\e26b1104mob2_mobile_device_crypto_v3.py": "AF051133ACC687E7EFD8F4B1B9FF4D652EC72912A8ED16EDE1DA41C23371D62D",
+    "migrations\\versions\\f26b1104mob3_mobile_enrollment_audit.py": "486D669AE3112B163C2D0E6CB16260D2335BD1665F38162C2CB449C8790439DE",
+    "migrations\\versions\\fa00164a1011_add_asset_assignments_and_assignment_.py": "1059301659E4F5A1CF0961D101C2FCB8FD18AF206F412772E4D1B67DAE217DEA",
+    "migrations\\versions\\fb55c44e6b4e_merge_heads.py": "BE378E3B826541A1321A8BA90F5D47CF683137CF57C755C4ECF7A07C3EE61DFE",
+    "migrations\\versions\\ffea2646ab9d_add_invoice_number_and_location_to_.py": "08040FEC1D138C178BD2EFC34E1C4DBEE67E31F1B7F617C442734AC2730D6BAF",
+    "_terminal_staging\\step_2_14b_4b_2_20261202_142017_009544\\wccrterminal01_fingerprint_terminal_v1.py": "B1BE9D86AD0A268DA953363FB3B5B70C7F916797CBE9EB86FD9DF46658376CF7",
+    "_terminal_staging\\step_2_14b_4d_20261202_151533_631030\\env.py": "B5953027B4DFB77A529F09E83ED7E313E6096E97059B4AD323D01DE2ADC2E682"
+  }
+}
