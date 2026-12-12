@@ -747,3 +747,946 @@ def wccr_terminal_activation_complete_v1():
     )
 
     return complete_http()
+
+
+# WCCR_TERMINAL_RECOVERY_ROUTES_V1
+
+@mobile_enrollment_v27_bp.route(
+    "/api/mobile/v2/terminal/recovery/challenge",
+    methods=["POST"],
+    provide_automatic_options=False
+)
+def wccr_terminal_recovery_challenge_v1():
+
+    from services.terminal_recovery_http_v2 import (
+        challenge_http
+    )
+
+    return challenge_http()
+
+
+@mobile_enrollment_v27_bp.route(
+    "/api/mobile/v2/terminal/recovery/complete",
+    methods=["POST"],
+    provide_automatic_options=False
+)
+def wccr_terminal_recovery_complete_v1():
+
+    from services.terminal_recovery_http_v2 import (
+        complete_http
+    )
+
+    return complete_http()
+
+# END WCCR_TERMINAL_RECOVERY_ROUTES_V1
+
+
+# WCCR_TERMINAL_SESSION_ROUTES_V1
+
+@mobile_enrollment_v27_bp.route(
+    "/api/mobile/v2/terminal/session/challenge",
+    methods=["POST"],
+    provide_automatic_options=False
+)
+def wccr_terminal_session_challenge_v1():
+    from services.terminal_session_http_v1 import challenge_http
+    return challenge_http()
+
+
+@mobile_enrollment_v27_bp.route(
+    "/api/mobile/v2/terminal/session/complete",
+    methods=["POST"],
+    provide_automatic_options=False
+)
+def wccr_terminal_session_complete_v1():
+    from services.terminal_session_http_v1 import complete_http
+    return complete_http()
+
+
+@mobile_enrollment_v27_bp.route(
+    "/api/mobile/v2/terminal/session/status",
+    methods=["POST"],
+    provide_automatic_options=False
+)
+def wccr_terminal_session_status_v1():
+    from services.terminal_session_http_v1 import status_http
+    return status_http()
+
+
+# WCCR_TERMINAL_ENROLLMENT_ROUTES_V2
+
+def _wccr_terminal_enrollment_service_v2():
+
+    from services.terminal_enrollment_http_v2 import (
+        EnrollmentHttpService,
+    )
+
+    from services.terminal_enrollment_runtime_v1 import (
+        authorization_factory,
+        evidence_factory,
+    )
+
+    return EnrollmentHttpService(
+        authorization_factory=authorization_factory,
+        evidence_factory=evidence_factory,
+    )
+
+
+@mobile_enrollment_v27_bp.route(
+    "/api/mobile/v2/terminal/enrollment/get",
+    methods=["POST"],
+    provide_automatic_options=False,
+)
+def wccr_terminal_enrollment_get_v2():
+    return _wccr_terminal_enrollment_service_v2().get_http()
+
+
+@mobile_enrollment_v27_bp.route(
+    "/api/mobile/v2/terminal/enrollment/confirm",
+    methods=["POST"],
+    provide_automatic_options=False,
+)
+def wccr_terminal_enrollment_confirm_v2():
+    return _wccr_terminal_enrollment_service_v2().confirm_http()
+
+
+@mobile_enrollment_v27_bp.route(
+    "/api/mobile/v2/terminal/enrollment/recovery",
+    methods=["POST"],
+    provide_automatic_options=False,
+)
+def wccr_terminal_enrollment_recovery_v2():
+    return _wccr_terminal_enrollment_service_v2().recovery_http()
+
+# END WCCR_TERMINAL_ENROLLMENT_ROUTES_V2
+
+
+# WCCR_FINGERPRINT_MANAGEMENT_UI_V1
+
+_WCCR_FINGERPRINT_PAGE_V1 = '\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Fingerprint Management</title>\n<style>\n*{box-sizing:border-box}\nbody{margin:0;background:#f4f6fa;color:#172235;\nfont-family:Arial,Helvetica,sans-serif}\nmain{max-width:820px;margin:32px auto;padding:16px}\nh1{font-size:26px;margin:0 0 8px}\nh2{font-size:19px;margin:0 0 16px}\np{line-height:1.5}\na{color:#255c9e;text-decoration:none}\n.panel{background:white;border:1px solid #e2e8f0;\nborder-radius:14px;padding:24px;margin-top:20px}\nlabel{display:block;font-weight:600;margin-bottom:8px}\nselect{width:100%;padding:12px;border:1px solid #cbd5e1;\nborder-radius:8px;background:white;font-size:15px}\nbutton{border:0;border-radius:8px;padding:12px 18px;\nbackground:#255c9e;color:white;font-weight:600;\nfont-size:14px;cursor:pointer}\nbutton:disabled{opacity:.5;cursor:not-allowed}\n.muted{color:#64748b;font-size:14px}\n.status{padding:14px;border-radius:8px;background:#edf2f7;\nmargin:18px 0;font-weight:600}\n.registered{background:#e3f5e9;color:#176b39}\n.waiting,.enrolling{background:#fff2d6;color:#865800}\n.recovery{background:#fee2e2;color:#991b1b}\n.notice{padding:14px;border-radius:8px;background:#e8f0fc}\n.error{background:#fee2e2;color:#991b1b}\n.field{margin-bottom:20px}\nheader{display:flex;justify-content:space-between;\ngap:16px;flex-wrap:wrap;align-items:center}\n\n.terminal-name{\n    font-size:16px;\n    font-weight:600;\n    padding:12px;\n    background:#f1f5f9;\n    border-radius:8px\n}\n[hidden]{display:none!important}\n#wccrRegisterButton{\n    min-height:44px;\n    width:100%;\n    font-size:15px\n}\n</style>\n</head>\n<body>\n<main>\n<header>\n<div>\n<h1>Fingerprint Terminals</h1>\n<p class="muted">Manage employee fingerprints.</p>\n\n<!-- WCCR_USER_FINGERPRINT_INTEGRATION_V1 -->\n<p style="margin:12px 0 0;">\n    <a href="/users"\n       style="font-size:14px;text-decoration:none;">\n        &larr; Back to User Management\n    </a>\n</p>\n</div>\n</header>\n<!-- WCCR_UNIFIED_TERMINAL_NAVIGATION_V1 -->\n<nav aria-label="Fingerprint terminal management" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;padding:8px;background:white;border:1px solid #e2e8f0;border-radius:12px;"><a href="/api/mobile/admin/v2/enrollment/devices#terminals" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#edf2f7;color:#334155;">Terminals</a><a href="/api/mobile/admin/v2/terminals/fingerprints?terminal_id={{ terminal_id or \'\' }}" aria-current="page" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#255c9e;color:white;">Employees</a><a href="/api/mobile/admin/v2/terminals/scanner-management?terminal_id={{ terminal_id or \'\' }}" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#edf2f7;color:#334155;">Maintenance</a></nav>\n\n\n{% if message %}\n<p class="notice" role="status">{{ message }}</p>\n{% endif %}\n\n<section class="panel">\n<form method="get" id="wccrSelectionForm">\n<div class="field">\n{% if terminals|length == 1 %}\n<label>Terminal</label>\n<div class="terminal-name">\n{{ terminals[0][1] }}\n</div>\n{% else %}\n<label for="terminal">Terminal</label>\n{% endif %}\n<select id="terminal"\nname="terminal_id" required\n{% if terminals|length == 1 %}hidden{% endif %}>\n{% for terminal in terminals %}\n<option value="{{ terminal[0] }}"\n{% if terminal[0] == terminal_id %}selected{% endif %}>\n{{ terminal[1] }}\n</option>\n{% endfor %}\n</select>\n</div>\n\n<div class="field">\n<label for="employee">Employee</label>\n<select id="employee" name="user_id" required>\n<option value="">Select employee</option>\n{% for employee in employees %}\n<option value="{{ employee[0] }}"\n{% if employee[0] == user_id %}selected{% endif %}>\n{{ employee[1] }}\n</option>\n{% endfor %}\n</select>\n</div>\n<button type="submit"\nid="wccrViewEmployee">\nView Employee\n</button>\n</form>\n</section>\n\n{% if selected %}\n<section class="panel">\n<h2>{{ selected }}</h2>\n\n<div style="margin:20px 0;">\n    <div style="display:flex;justify-content:space-between;\n                align-items:center;gap:12px;">\n        <strong>Employee Fingerprints</strong>\n        <span class="muted">\n            {{ registered_count }} of 2 registered\n        </span>\n    </div>\n\n    <div style="height:7px;background:#e2e8f0;\n                border-radius:8px;margin:12px 0 18px;\n                overflow:hidden;">\n        <div style="height:7px;background:#198754;\n                    width:{{ registered_count * 50 }}%;">\n        </div>\n    </div>\n\n    {% for finger in fingerprint_slots %}\n\n    <div style="border:1px solid #dce3ed;\n                border-radius:10px;padding:16px;\n                margin-bottom:12px;">\n\n        <div style="display:flex;align-items:center;\n                    justify-content:space-between;gap:12px;">\n\n            <strong>Fingerprint {{ finger.slot }}</strong>\n\n            {% if finger.state == "active" %}\n                <span style="color:#176b39;font-weight:600;">\n                    Registered\n                </span>\n            {% elif finger.state == "pending" %}\n                <span style="color:#865800;">\n                    Registration in progress\n                </span>\n            {% elif finger.state == "recovery_required" %}\n                <span style="color:#991b1b;">\n                    Recovery required\n                </span>\n            {% elif finger.state == "unverified" %}\n                <span style="color:#991b1b;">\n                    Verification required\n                </span>\n            {% else %}\n                <span class="muted">Not registered</span>\n            {% endif %}\n\n        </div>\n\n        {% if finger.fingerprint_id is not none %}\n        <p class="muted" style="margin:8px 0 0;">\n            Fingerprint ID: {{ finger.fingerprint_id }}\n        </p>\n        {% endif %}\n\n    </div>\n\n    {% endfor %}\n</div>\n\n<div id="wccrFingerprintStatus"\nclass="status {{ status_class }}"\ndata-state="{{ status_class }}"\nrole="status" aria-live="polite">\n{{ status_label }}\n</div>\n\n{% if recovery_binding %}\n<div style="margin-top:16px;padding:14px;\n            border:1px solid #d1d5db;border-radius:8px;">\n\n    {% if recovery_pending %}\n\n    <strong>Waiting for Terminal</strong>\n\n    <p>The terminal is checking the scanner.\n       Keep the terminal online.</p>\n\n    {% else %}\n\n    <strong>Interrupted Registration</strong>\n\n    <p>Resolve the interrupted registration before\n       registering this employee again.</p>\n\n    <p>No physical fingerprint will be deleted.</p>\n\n    <form method="post">\n\n        <input type="hidden"\n               name="action"\n               value="resolve_recovery">\n\n        <input type="hidden"\n               name="terminal_id"\n               value="{{ terminal_id }}">\n\n        <input type="hidden"\n               name="user_id"\n               value="{{ user_id }}">\n\n        <input type="hidden"\n               name="binding_id"\n               value="{{ recovery_binding }}">\n\n        <input type="hidden"\n               name="csrf"\n               value="{{ recovery_base_csrf }}">\n\n        <input type="hidden"\n               name="recovery_csrf"\n               value="{{ recovery_csrf }}">\n\n        <button type="submit">\n            Resolve Recovery\n        </button>\n\n    \n        <input type="hidden" name="wccr_admin_csrf"\nvalue="{{ wccr_admin_csrf }}">\n</form>\n\n    {% endif %}\n\n</div>\n{% endif %}\n\n{% if can_register %}\n<form method="post" id="wccrRegisterForm">\n<input type="hidden" name="terminal_id"\nvalue="{{ terminal_id }}">\n<input type="hidden" name="user_id"\nvalue="{{ user_id }}">\n<input type="hidden" name="csrf"\nvalue="{{ csrf }}">\n<input type="hidden" name="wccr_admin_csrf"\nvalue="{{ wccr_admin_csrf }}">\n<!-- WCCR_FINGERPRINT_DUAL_CSRF_V1 -->\n<button type="submit"\nid="wccrRegisterButton">\nRegister Fingerprint {{ next_finger_slot }}\n</button>\n</form>\n<p class="muted">\nAsk the employee to follow the instructions on the terminal. {% if next_finger_slot == 2 %}Use a different finger from Fingerprint 1.{% endif %}\n</p>\n{% elif status_class == "waiting" %}\n<p>Waiting for the terminal to receive the registration request.</p>\n{% elif status_class == "enrolling" %}\n<p>Follow the fingerprint registration instructions on the terminal.</p>\n{% elif status_class == "recovery" %}\n<p>Registration was interrupted. Administrator assistance is required.</p>\n{% endif %}\n<a id="wccrRefreshStatus"\nhref="?terminal_id={{ terminal_id }}&amp;user_id={{ user_id }}">\nRefresh Status\n</a>\n</section>\n{% endif %}\n</main>\n<!-- WCCR_FINGERPRINT_UI_SIMPLE_V1 -->\n<script>\n(function () {\n    "use strict";\n\n    const form = document.getElementById(\n        "wccrSelectionForm"\n    );\n\n    const terminal = document.getElementById(\n        "terminal"\n    );\n\n    const employee = document.getElementById(\n        "employee"\n    );\n\n    const view = document.getElementById(\n        "wccrViewEmployee"\n    );\n\n    const refresh = document.getElementById(\n        "wccrRefreshStatus"\n    );\n\n    const registration = document.getElementById(\n        "wccrRegisterForm"\n    );\n\n    const registerButton = document.getElementById(\n        "wccrRegisterButton"\n    );\n\n    const status = document.getElementById(\n        "wccrFingerprintStatus"\n    );\n\n    let navigating = false;\n    let submitting = false;\n    let timer = null;\n\n    function cancelRefresh() {\n\n        if (timer !== null) {\n            window.clearTimeout(timer);\n            timer = null;\n        }\n    }\n\n    function openSelection(clearEmployee) {\n\n        if (navigating || submitting) return;\n\n        navigating = true;\n        cancelRefresh();\n\n        const url = new URL(\n            window.location.href\n        );\n\n        url.search = "";\n\n        url.searchParams.set(\n            "terminal_id",terminal.value\n        );\n\n        if (!clearEmployee && employee.value) {\n\n            url.searchParams.set(\n                "user_id",employee.value\n            );\n        }\n\n        window.location.assign(url.toString());\n    }\n\n    if (form && terminal && employee && view) {\n\n        terminal.addEventListener(\n            "change",\n            function () {\n                openSelection(true);\n            }\n        );\n\n        employee.addEventListener(\n            "change",\n            function () {\n                openSelection(false);\n            }\n        );\n\n        view.hidden = true;\n    }\n\n    if (registration && registerButton) {\n\n        registration.addEventListener(\n            "submit",\n            function (event) {\n\n                if (submitting || navigating) {\n                    event.preventDefault();\n                    return;\n                }\n\n                submitting = true;\n                cancelRefresh();\n\n                registerButton.disabled = true;\n\n                registerButton.textContent =\n                    "Starting registration...";\n            }\n        );\n    }\n\n    function scheduleRefresh() {\n\n        cancelRefresh();\n\n        if (\n            navigating ||\n            submitting ||\n            document.hidden ||\n            !status\n        ) {\n            return;\n        }\n\n        const state = status.dataset.state;\n\n        if (\n            state !== "waiting" &&\n            state !== "enrolling"\n        ) {\n            return;\n        }\n\n        timer = window.setTimeout(\n            function () {\n\n                if (\n                    !document.hidden &&\n                    !navigating &&\n                    !submitting\n                ) {\n                    window.location.reload();\n                }\n            },\n            3000\n        );\n    }\n\n    if (refresh && status) {\n\n        const state = status.dataset.state;\n\n        if (\n            state === "waiting" ||\n            state === "enrolling"\n        ) {\n            refresh.hidden = true;\n        }\n    }\n\n    document.addEventListener(\n        "visibilitychange",\n        scheduleRefresh\n    );\n\n    window.addEventListener(\n        "pagehide",\n        cancelRefresh\n    );\n\n    window.addEventListener(\n        "pageshow",\n        function (event) {\n\n            if (event.persisted) {\n                window.location.reload();\n            }\n        }\n    );\n\n    scheduleRefresh();\n\n})();\n</script>\n</body>\n</html>\n'
+
+
+def _wccr_fingerprint_admin_bridge(connection,actor_id):
+
+    from services.terminal_erp_bridge_v1 import TerminalErpBridge
+    from services.erp_permission_registry import ERP_PERMISSION_INDEX
+    from services.terminal_permission_registry_v1 import PERMISSION_CODES
+
+    return TerminalErpBridge(
+        connection,
+        authenticated_actor_id=actor_id,
+        account_active=lambda uid: (
+            connection.execute(
+                'SELECT 1 FROM "user" WHERE id=?',
+                (uid,)
+            ).fetchone() is not None
+        ),
+        permission_registered=lambda code: (
+            code in PERMISSION_CODES
+            and code in ERP_PERMISSION_INDEX
+        ),
+        runtime_enabled=True,
+    )
+
+
+def _wccr_fingerprint_admin_token():
+    # WCCR_FINGERPRINT_DUAL_CSRF_V1
+    from mobile_api.enrollment_api_v1 import _csrf_token
+    from flask import abort
+
+    token = _csrf_token()
+    if not isinstance(token, str) or not token:
+        abort(403)
+    return token
+
+
+def _wccr_fingerprint_csrf(actor_id,terminal_id,user_id):
+
+    import hashlib
+    import hmac
+    import secrets
+    from flask import session
+
+    key = "wccr_fingerprint_csrf_v1"
+
+    item = session.get(key)
+
+    if (
+        not isinstance(item,dict)
+        or item.get("actor") != actor_id
+        or not isinstance(item.get("secret"),str)
+        or len(item["secret"]) != 64
+    ):
+        item = {
+            "actor": actor_id,
+            "secret": secrets.token_hex(32)
+        }
+        session[key] = item
+
+    payload = (
+        f"WCCR:FINGERPRINT:REGISTER:V1:"
+        f"{actor_id}:{terminal_id}:{user_id}"
+    ).encode("ascii")
+
+    return hmac.new(
+        item["secret"].encode("ascii"),
+        payload,
+        hashlib.sha256
+    ).hexdigest()
+
+
+def _wccr_fingerprint_status(connection,terminal_id,user_id):
+
+    intent = connection.execute(
+        """
+        SELECT state
+        FROM wccr_terminal_enrollment_intent_v1
+        WHERE terminal_id=? AND user_id=?
+          AND state IN (
+              'queued','reserved','recovery_required'
+          )
+        ORDER BY id DESC LIMIT 1
+        """,
+        (terminal_id,user_id)
+    ).fetchone()
+
+    if intent is not None:
+
+        return {
+            "queued": ("Waiting for Terminal","waiting"),
+            "reserved": ("Registration in Progress","enrolling"),
+            "recovery_required": ("Recovery Required","recovery")
+        }[intent[0]]
+
+    fingerprint = connection.execute(
+        """
+        SELECT state
+        FROM wccr_terminal_fingerprint_v1
+        WHERE terminal_id=? AND user_id=?
+          AND state IN (
+              'active','pending','recovery_required'
+          )
+        ORDER BY
+            CASE state
+                WHEN 'recovery_required' THEN 0
+                WHEN 'pending' THEN 1
+                ELSE 2
+            END
+        LIMIT 1
+        """,
+        (terminal_id,user_id)
+    ).fetchone()
+
+    if fingerprint is not None:
+
+        return {
+            "active": ("Registered","registered"),
+            "pending": ("Registration in Progress","enrolling"),
+            "recovery_required": ("Recovery Required","recovery")
+        }[fingerprint[0]]
+
+    return ("Not Registered","unregistered")
+
+
+@mobile_enrollment_admin_v27_bp.route(
+    "/api/mobile/admin/v2/terminals/fingerprints",
+    methods=["GET","POST"]
+)
+def wccr_fingerprint_management_v1():
+    from models import db
+
+
+    import hmac
+    import sqlite3
+
+    from contextlib import closing
+
+    from flask import (
+        abort,request,redirect,url_for,
+        render_template_string,make_response,
+        flash,get_flashed_messages
+    )
+
+    from flask_login import current_user
+
+    from services.terminal_enrollment_admin_v1 import (
+        require_actor,
+        create_enrollment_intent,
+        employee_fingerprint_slots,
+    )
+
+    from services.terminal_employee_policy_http_v1 import (
+        terminal_database_path,
+    )
+
+    try:
+        actor_id = require_actor(current_user)
+    except (ValueError,PermissionError):
+        abort(403)
+
+    database = terminal_database_path(db.session())
+
+    message = ""
+
+    with closing(
+        sqlite3.connect(
+            database.as_uri() + (
+                "?mode=rw"
+                if request.method == "POST"
+                else "?mode=ro"
+            ),
+            uri=True,
+            timeout=3.0
+        )
+    ) as connection:
+
+        connection.execute("PRAGMA foreign_keys=ON")
+        connection.execute("PRAGMA recursive_triggers=ON")
+
+        if request.method == "POST":
+            connection.execute("BEGIN IMMEDIATE")
+        else:
+            connection.execute("PRAGMA query_only=ON")
+            connection.execute("BEGIN")
+
+        bridge = _wccr_fingerprint_admin_bridge(
+            connection,actor_id
+        )
+
+        all_terminals = connection.execute(
+            """
+            SELECT id,display_name
+            FROM wccr_terminals_v1
+            WHERE enabled=1
+            ORDER BY display_name
+            """
+        ).fetchall()
+
+        all_employees = connection.execute(
+            """
+            SELECT id,username
+            FROM "user"
+            WHERE employee_time_tracking_enabled=1
+              AND lower(trim(role)) != 'technician'
+            ORDER BY username
+            """
+        ).fetchall()
+
+        allowed = {}
+
+        for tid,name in all_terminals:
+
+            permitted = [
+                (uid,username)
+                for uid,username in all_employees
+                if bridge(actor_id,"enroll",tid,uid) is True
+            ]
+
+            if permitted:
+                allowed[tid] = permitted
+
+        terminals = [
+            row for row in all_terminals
+            if row[0] in allowed
+        ]
+
+        if not terminals:
+            abort(403)
+
+        values = (
+            request.form
+            if request.method == "POST"
+            else request.args
+        )
+
+        terminal_id = values.get(
+            "terminal_id",type=int
+        )
+
+        user_id = values.get(
+            "user_id",type=int
+        )
+
+        if terminal_id is None:
+
+            if request.method == "POST":
+                abort(400)
+
+            # WCCR_USER_FINGERPRINT_INTEGRATION_V1
+
+            if user_id is not None:
+
+                eligible_terminals = [
+                    tid
+                    for tid, name in terminals
+                    if any(
+                        uid == user_id
+                        for uid, username in allowed[tid]
+                    )
+                ]
+
+                if not eligible_terminals:
+                    abort(403)
+
+                terminal_id = eligible_terminals[0]
+
+            else:
+                terminal_id = terminals[0][0]
+
+        if terminal_id not in allowed:
+            abort(403)
+
+        employees = allowed[terminal_id]
+        employee_map = dict(employees)
+
+        if (
+            user_id is not None
+            and user_id not in employee_map
+        ):
+            abort(403)
+
+        if request.method == "POST":
+
+            if user_id is None:
+                abort(400)
+
+
+            # WCCR recovery action retains original CSRF.
+            if request.form.get("action")=="resolve_recovery":
+
+                try:
+                    _wccr_recovery_ui_post_v2(
+                        connection,current_user,actor_id,
+                        terminal_id,user_id,request.form
+                    )
+
+                    connection.commit()
+
+                    flash(
+                        "Recovery approved. Waiting for "
+                        "the terminal to verify the scanner.",
+                        "wccr_fingerprint"
+                    )
+
+                except PermissionError:
+                    connection.rollback()
+                    abort(403)
+
+                except (ValueError,sqlite3.IntegrityError):
+                    connection.rollback()
+
+                    flash(
+                        "Recovery unavailable. Refresh "
+                        "the employee status and try again.",
+                        "wccr_fingerprint"
+                    )
+
+                return redirect(
+                    url_for(
+                        request.endpoint,
+                        terminal_id=terminal_id,
+                        user_id=user_id
+                    ),
+                    code=303
+                )
+
+            if request.form.get("action","") not in (
+                "","register"
+            ):
+                abort(400)
+
+            token = request.form.get("csrf","")
+
+            if (
+                len(token) != 64
+                or not hmac.compare_digest(
+                    token.encode("utf-8"),
+                    _wccr_fingerprint_csrf(
+                        actor_id,terminal_id,user_id
+                    ).encode("ascii")
+                )
+            ):
+                abort(403)
+
+            try:
+
+                create_enrollment_intent(
+                    connection,
+                    actor=current_user,
+                    terminal_id=terminal_id,
+                    user_id=user_id
+                )
+
+                connection.commit()
+
+                flash(
+                    "Registration requested. "
+                    "Ask the employee to use the terminal.",
+                    "wccr_fingerprint"
+                )
+
+            except (PermissionError,ValueError,sqlite3.IntegrityError):
+
+                connection.rollback()
+
+                flash(
+                    "Registration unavailable. Check employee "
+                    "permissions or an existing registration.",
+                    "wccr_fingerprint"
+                )
+
+            return redirect(
+                url_for(
+                    request.endpoint,
+                    terminal_id=terminal_id,
+                    user_id=user_id
+                ),
+                code=303
+            )
+
+        selected = employee_map.get(user_id)
+
+        status_label = ""
+        status_class = ""
+        can_register = False
+        csrf = ""
+        fingerprint_slots = []
+        registered_count = 0
+        next_finger_slot = None
+
+        if selected is not None:
+
+            status_label,status_class = (
+                _wccr_fingerprint_status(
+                    connection,terminal_id,user_id
+                )
+            )
+
+            policy = connection.execute(
+                """
+                SELECT enabled,enrollment_allowed
+                FROM wccr_terminal_employee_policy_v1
+                WHERE user_id=?
+                """,
+                (user_id,)
+            ).fetchone()
+
+            busy = connection.execute(
+                """
+                SELECT 1
+                FROM wccr_terminal_enrollment_intent_v1
+                WHERE terminal_id=?
+                  AND state IN (
+                      'queued','reserved','recovery_required'
+                  )
+                LIMIT 1
+                """,
+                (terminal_id,)
+            ).fetchone()
+
+            # WCCR_EMPLOYEE_TWO_FINGERPRINTS_V1
+
+            fingerprint_slots = employee_fingerprint_slots(
+                connection, terminal_id, user_id
+            )
+
+            registered_count = sum(
+                item["state"] == "active"
+                for item in fingerprint_slots
+            )
+
+            available = [
+                item["slot"]
+                for item in fingerprint_slots
+                if item["state"] == "not_registered"
+            ]
+
+            if available:
+                next_finger_slot = available[0]
+
+            blocked = any(
+                item["state"] in (
+                    "pending", "recovery_required", "unverified"
+                )
+                for item in fingerprint_slots
+            )
+
+            can_register = (
+                status_class in ("unregistered", "registered")
+                and next_finger_slot is not None
+                and not blocked
+                and policy == (1,1)
+                and busy is None
+            )
+
+            if status_class in ("unregistered", "registered"):
+
+                status_label = (
+                    f"{registered_count} of 2 fingerprints registered"
+                )
+
+                if blocked:
+                    status_label += " - Verification required"
+
+                elif next_finger_slot is not None:
+
+                    if policy != (1,1):
+                        status_label += " - Enrollment not allowed"
+
+                    elif busy is not None:
+                        status_label += " - Terminal busy"
+
+            if status_class == "unregistered":
+
+                if policy != (1,1):
+                    status_label = "Enrollment Not Allowed"
+                elif busy is not None:
+                    status_label = "Terminal Busy"
+
+            if can_register:
+                csrf = _wccr_fingerprint_csrf(
+                    actor_id,terminal_id,user_id
+                )
+
+
+        recovery_binding = None
+        recovery_pending = False
+        recovery_csrf = ""
+        recovery_base_csrf = ""
+
+        if user_id and terminal_id:
+
+            (
+                recovery_binding,
+                recovery_pending,
+                recovery_csrf
+            ) = _wccr_recovery_ui_state_v2(
+                connection,actor_id,terminal_id,user_id
+            )
+
+            if recovery_binding is not None:
+                recovery_base_csrf = _wccr_fingerprint_csrf(
+                    actor_id,terminal_id,user_id
+                )
+
+        messages = get_flashed_messages(
+            category_filter=["wccr_fingerprint"]
+        )
+
+        if messages:
+            message = messages[-1]
+
+        response = make_response(
+            render_template_string(
+                _WCCR_FINGERPRINT_PAGE_V1,
+                terminals=terminals,
+                employees=employees,
+                terminal_id=terminal_id,
+                user_id=user_id,
+                selected=selected,
+                status_label=status_label,
+                status_class=status_class,
+                can_register=can_register,
+                fingerprint_slots=fingerprint_slots,
+                registered_count=registered_count,
+                next_finger_slot=next_finger_slot,
+                recovery_binding=recovery_binding,
+                recovery_pending=recovery_pending,
+                recovery_csrf=recovery_csrf,
+                recovery_base_csrf=recovery_base_csrf,
+                csrf=csrf,
+                wccr_admin_csrf=_wccr_fingerprint_admin_token() if (can_register or (recovery_binding is not None and not recovery_pending)) else "",
+                message=message,
+            )
+        )
+
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'none'; style-src 'unsafe-inline'; "
+            "script-src 'sha256-2ZmLFNViQi3XowLsUfNRewgQCVSoG4cM8f2WRVE37t8='; "
+            "form-action 'self'; base-uri 'none'; "
+            "frame-ancestors 'none'"
+        )
+
+        return response
+
+# END WCCR_FINGERPRINT_MANAGEMENT_UI_V1
+
+_WCCR_MOBILE_ADMIN_PAGE_V1 = _WCCR_MOBILE_ADMIN_PAGE_V1.replace('<h2>Attendance Terminals</h2>','<h2>Attendance Terminals</h2>\n<!-- WCCR_TERMINALS_NAVIGATION_V1 -->\n<nav aria-label="Fingerprint terminal management" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;padding:8px;background:white;border:1px solid #e2e8f0;border-radius:12px;"><a href="/api/mobile/admin/v2/enrollment/devices#terminals" aria-current="page" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#255c9e;color:white;">Terminals</a><a href="/api/mobile/admin/v2/terminals/fingerprints" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#edf2f7;color:#334155;">Employees</a><a href="/api/mobile/admin/v2/terminals/scanner-management" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#edf2f7;color:#334155;">Maintenance</a></nav>\n<p class="muted">Manage terminals, employee fingerprints and scanner maintenance from these three sections.</p>\n',1)
+
+
+
+# WCCR_RECOVERY_UI_V2
+
+def _wccr_recovery_binding_v2(
+    connection,terminal_id,user_id
+):
+    rows = connection.execute("""
+        SELECT i.binding_id
+        FROM wccr_terminal_enrollment_intent_v1 i
+        JOIN wccr_terminal_fingerprint_v1 f
+          ON f.id=i.binding_id
+         AND f.terminal_id=i.terminal_id
+         AND f.user_id=i.user_id
+        WHERE i.terminal_id=?
+          AND i.user_id=?
+          AND i.state='recovery_required'
+          AND f.state='recovery_required'
+    """,(terminal_id,user_id)).fetchall()
+
+    if len(rows)!=1:
+        return None
+
+    return rows[0][0]
+
+
+def _wccr_recovery_csrf_v2(
+    actor_id,terminal_id,user_id,binding_id
+):
+    import hashlib
+    import hmac
+
+    base = _wccr_fingerprint_csrf(
+        actor_id,terminal_id,user_id
+    )
+
+    payload = (
+        f"WCCR:RECOVERY:V2:"
+        f"{actor_id}:{terminal_id}:"
+        f"{user_id}:{binding_id}"
+    ).encode("ascii")
+
+    return hmac.new(
+        base.encode("ascii"),
+        payload,
+        hashlib.sha256
+    ).hexdigest()
+
+
+def _wccr_recovery_ui_state_v2(
+    connection,actor_id,terminal_id,user_id
+):
+    import time
+
+    from services.terminal_recovery_admin_v1 import (
+        authorization,
+    )
+
+    owns_transaction = not connection.in_transaction
+
+    if owns_transaction:
+        connection.execute("BEGIN")
+
+    try:
+        binding_id = _wccr_recovery_binding_v2(
+            connection,terminal_id,user_id
+        )
+
+        if binding_id is None:
+            return None,False,""
+
+        allowed = authorization(
+            connection,actor_id
+        )(actor_id,terminal_id,user_id,"recover")
+
+        if allowed is not True:
+            return None,False,""
+
+        now = int(time.time())
+
+        pending = connection.execute("""
+            SELECT 1
+            FROM wccr_terminal_recovery_approval_v1
+            WHERE terminal_id=?
+              AND binding_id=?
+              AND consumed_at IS NULL
+              AND created_at<=?
+              AND expires_at>?
+            LIMIT 1
+        """,(
+            terminal_id,binding_id,now,now
+        )).fetchone() is not None
+
+        token = ""
+
+        if not pending:
+            token = _wccr_recovery_csrf_v2(
+                actor_id,terminal_id,user_id,binding_id
+            )
+
+        return binding_id,pending,token
+
+    finally:
+        if owns_transaction:
+            connection.rollback()
+
+
+def _wccr_recovery_ui_post_v2(
+    connection,actor,actor_id,
+    terminal_id,user_id,form
+):
+    import hmac
+
+    from services.terminal_recovery_admin_v1 import (
+        approve,
+    )
+
+    if not connection.in_transaction:
+        raise RuntimeError(
+            "Recovery transaction required"
+        )
+
+    for field in (
+        "action","terminal_id","user_id",
+        "binding_id","csrf","recovery_csrf"
+    ):
+        if len(form.getlist(field))!=1:
+            raise PermissionError(
+                "Invalid recovery form"
+            )
+
+    if form.get("action")!="resolve_recovery":
+        raise PermissionError("Invalid action")
+
+    if (
+        form.get("terminal_id",type=int)!=terminal_id
+        or form.get("user_id",type=int)!=user_id
+    ):
+        raise PermissionError("Invalid identity")
+
+    binding_id = form.get("binding_id",type=int)
+
+    expected_binding = _wccr_recovery_binding_v2(
+        connection,terminal_id,user_id
+    )
+
+    if (
+        expected_binding is None
+        or binding_id!=expected_binding
+    ):
+        raise PermissionError(
+            "Recovery identity changed"
+        )
+
+    base = _wccr_fingerprint_csrf(
+        actor_id,terminal_id,user_id
+    )
+
+    supplied_base = form.get("csrf","")
+
+    if not hmac.compare_digest(
+        supplied_base.encode("utf-8"),
+        base.encode("utf-8")
+    ):
+        raise PermissionError(
+            "Invalid fingerprint CSRF"
+        )
+
+    token = form.get("recovery_csrf","")
+
+    expected = _wccr_recovery_csrf_v2(
+        actor_id,terminal_id,user_id,binding_id
+    )
+
+    if (
+        len(token)!=64
+        or not hmac.compare_digest(
+            token.encode("utf-8"),
+            expected.encode("ascii")
+        )
+    ):
+        raise PermissionError(
+            "Invalid recovery CSRF"
+        )
+
+    return approve(
+        connection,
+        actor=actor,
+        terminal_id=terminal_id,
+        user_id=user_id,
+        binding_id=binding_id
+    )
+
+
+
+# WCCR_TERMINAL_MAINTENANCE_ROUTES_V1
+from services.terminal_maintenance_http_v1 import MaintenanceHttpService as _WccrMaintenanceHttpServiceV1
+
+def _wccr_terminal_maintenance_service_v1():
+    from services.terminal_enrollment_http_v2 import EnrollmentHttpService
+    from services.terminal_enrollment_runtime_v1 import authorization_factory, evidence_factory
+    return _WccrMaintenanceHttpServiceV1()
+
+@mobile_enrollment_v27_bp.route('/api/mobile/v2/terminal/maintenance/dispatch', methods=['POST'], provide_automatic_options=False)
+def wccr_terminal_maintenance_dispatch_v1():
+    return _wccr_terminal_maintenance_service_v1().maintenance_dispatch_http()
+
+@mobile_enrollment_v27_bp.route('/api/mobile/v2/terminal/maintenance/confirm', methods=['POST'], provide_automatic_options=False)
+def wccr_terminal_maintenance_confirm_v1():
+    return _wccr_terminal_maintenance_service_v1().maintenance_confirm_http()
+
+@mobile_enrollment_v27_bp.route('/api/mobile/v2/terminal/maintenance/reconcile', methods=['POST'], provide_automatic_options=False)
+def wccr_terminal_maintenance_reconcile_v1():
+    return _wccr_terminal_maintenance_service_v1().maintenance_reconcile_http()
+
+# WCCR_TERMINAL_INVENTORY_ROUTE_V1
+@mobile_enrollment_v27_bp.route('/api/mobile/v2/terminal/inventory/snapshot', methods=['POST'], provide_automatic_options=False)
+def wccr_terminal_inventory_snapshot_v1():
+    from services.terminal_scanner_inventory_http_v1 import (
+        ScannerInventoryHttpService,
+    )
+    return ScannerInventoryHttpService().inventory_http()
+
+# WCCR_SCANNER_MANAGEMENT_UI_V1
+@mobile_enrollment_v27_bp.route(
+    '/api/mobile/admin/v2/terminals/scanner-management',
+    methods=['GET', 'POST'],
+)
+def wccr_scanner_management_v1():
+    from services.terminal_scanner_management_http_v1 import scanner_management_http
+    return scanner_management_http()
+
+
+# WCCR_TERMINAL_ATTENDANCE_ROUTES_V1
+
+def _wccr_attendance_http_v1(action):
+    from services.terminal_attendance_http_v1 import (
+        AttendanceHttpService,
+        parse_request,
+    )
+    from services.terminal_session_http_v1 import dispatch
+
+    service = AttendanceHttpService()
+
+    return dispatch(
+        lambda raw: parse_request(raw, action),
+        lambda conn, data: service.execute(conn, data, action),
+    )
+
+
+@mobile_enrollment_v27_bp.route(
+    '/api/mobile/v2/terminal/attendance/identify',
+    methods=['POST'],
+    provide_automatic_options=False,
+)
+def wccr_terminal_attendance_identify_v1():
+    return _wccr_attendance_http_v1('attendance.identify')
+
+
+@mobile_enrollment_v27_bp.route(
+    '/api/mobile/v2/terminal/attendance/clock-in',
+    methods=['POST'],
+    provide_automatic_options=False,
+)
+def wccr_terminal_attendance_clock_in_v1():
+    return _wccr_attendance_http_v1('attendance.clock_in')
+
+
+@mobile_enrollment_v27_bp.route(
+    '/api/mobile/v2/terminal/attendance/clock-out',
+    methods=['POST'],
+    provide_automatic_options=False,
+)
+def wccr_terminal_attendance_clock_out_v1():
+    return _wccr_attendance_http_v1('attendance.clock_out')

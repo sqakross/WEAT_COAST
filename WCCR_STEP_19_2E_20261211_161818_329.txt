@@ -1,0 +1,103 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261211161818
+Username: WEST\administrator
+RunAs User: WEST\administrator
+Machine: TERMSERVER (Microsoft Windows NT 10.0.14393.0)
+Host Application: powershell.exe -NoExit -ExecutionPolicy Bypass -File C:\Program Files\JetBrains\PyCharm 2025.2\plugins\terminal\shell-integrations\powershell\powershell-integration.ps1
+Process ID: 11116
+PSVersion: 5.1.14393.9685
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.14393.9685
+BuildVersion: 10.0.14393.9685
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+================================================================================
+WCCR TERMINAL - STEP 19.2E
+SECURE EMPLOYEE PHOTO TRANSFER
+MODE: GUARDED INSTALL + CORE TESTS
+================================================================================
+PASS: Exact production attendance HTTP checkpoint
+PASS: Photo transfer not previously installed
+PASS: Unique verified private employee photo store
+PASS: Actual private photo store API
+PHOTO STORE: services.terminal_employee_photo_v1
+PASS: Unique attendance HTTP service boundary
+PASS: Exact signed Identify response branch
+PASS: All original attendance logic preserved
+PASS: Candidate Python syntax
+PASS: Missing photo preserves legacy response
+PASS: Employee photo included in Identify response
+PASS: Original identity fields unchanged
+PASS: Base64 response limit
+PASS: JPEG byte limit
+PASS: JPEG framing
+PASS: JPEG decoded successfully
+PASS: Android bitmap dimensions
+PHOTO DIMENSIONS: (256, 256)
+PASS: Android full response size limit
+JPEG BYTES: 671
+BASE64 CHARACTERS: 896
+RESPONSE BYTES: 1022
+PASS: Original identity object not mutated
+PASS: No photo leakage between employees
+PASS: Employee photo included in Identify response
+PASS: Original identity fields unchanged
+PASS: Base64 response limit
+PASS: JPEG byte limit
+PASS: JPEG framing
+PASS: JPEG decoded successfully
+PASS: Android bitmap dimensions
+PHOTO DIMENSIONS: (256, 256)
+PASS: Android full response size limit
+JPEG BYTES: 671
+BASE64 CHARACTERS: 896
+RESPONSE BYTES: 1021
+PASS: Private test photo path verified
+PASS: Corrupted photo does not block attendance
+PASS: Invalid employee ID rejected safely
+PASS: Production SQLite database exists
+PASS: Production database read-only protection
+PASS: Actual TEST employee verified
+PASS: Actual TEST employee photo exists
+PASS: Employee photo included in Identify response
+PASS: Original identity fields unchanged
+PASS: Base64 response limit
+PASS: JPEG byte limit
+PASS: JPEG framing
+PASS: JPEG decoded successfully
+PASS: Android bitmap dimensions
+PHOTO DIMENSIONS: (256, 256)
+PASS: Android full response size limit
+JPEG BYTES: 9216
+BASE64 CHARACTERS: 12288
+RESPONSE BYTES: 12414
+PASS: Original employee photo unchanged
+ACTUAL TEST PHOTO TRANSFER: PASS
+PASS: Original production source backup verified
+PASS: Production source unchanged before installation
+PASS: Exact tested candidate installed
+PASS: Installed production Python syntax
+PASS: 178 protected service files unchanged
+================================================================================
+BACKUP: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\WCCR_STEP_19_2E_20261211_161818_329
+SOURCE SHA256: 403D66AA4D790CA8EAA693AA5126120C4CB5DC8E082D14CE7498104A77F1BBB1
+PHOTO TRANSFER SOURCE: INSTALLED
+ACTUAL TEST PHOTO ENCODING: PASS
+PRODUCTION DATABASE WRITES: NO
+ORIGINAL PHOTO MODIFIED: NO
+CLOCK IN/OUT LOGIC MODIFIED: NO
+PUBLIC PHOTO ENDPOINT ADDED: NO
+ERP RESTARTED: NO
+LIVE TERMINAL PHOTO DISPLAY: PENDING
+================================================================================
+RESULT: PASS
+INSTALLATION: PASS
+REPORT: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\WCCR_STEP_19_2E_20261211_161818_329.txt
+**********************
+Windows PowerShell transcript end
+End time: 20261211161820
+**********************

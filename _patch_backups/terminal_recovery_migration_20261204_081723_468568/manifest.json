@@ -1,0 +1,11 @@
+{
+  "status": "INSTALLED_AND_VERIFIED",
+  "timestamp": "2026-12-04T08:17:58.103229",
+  "database": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\instance\\inventory.db",
+  "backup_database": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_patch_backups\\terminal_recovery_migration_20261204_081723_468568\\inventory_precommit.db",
+  "backup_sha256": "6AE19D17B5CDC5E2D4107A7E03C7923F8A2806C49A3DCBE22EFE44ADB460D2F3",
+  "old_revision": "wccrterminal02",
+  "new_revision": "wccrterminal03",
+  "migration_sha256": "9A31D4C8A29EB0F528EBE191D4B0728BDDB3285341CF4F1A0E6DE4DEE94C2367",
+  "production_committed": true
+}

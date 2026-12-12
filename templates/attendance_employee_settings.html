@@ -347,7 +347,135 @@
                     {% endfor %}
                   </div>
                 
-      </template>
+      
+                    {# WCCR_EMPLOYEE_PHOTO_UI_V1 #}
+                    {% set ep = employee_photos.get(u.id) %}
+                    {% if ep is not none %}
+                    <section class="border-top pt-3 mt-3"
+                             data-wccr-photo-section>
+
+                      <div class="fw-semibold mb-3">
+                        Employee Photo
+                      </div>
+
+                      <div class="d-flex align-items-center
+                                  gap-3 mb-3">
+
+                        <div style="width:96px;height:96px;
+                                    flex:0 0 96px;
+                                    border-radius:50%;
+                                    overflow:hidden;
+                                    background:#e9eef4;
+                                    display:flex;
+                                    align-items:center;
+                                    justify-content:center;">
+
+                          <svg data-photo-placeholder
+                               {% if ep.exists %}hidden{% endif %}
+                               width="48" height="48"
+                               viewBox="0 0 24 24"
+                               fill="none"
+                               stroke="#64748b"
+                               stroke-width="1.5"
+                               aria-hidden="true">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                          </svg>
+
+                          <img data-photo-preview
+                               {% if ep.exists %}
+                               src="{{ url_for(
+                                 'inventory.terminal_employee_photo_v1',
+                                 user_id=u.id
+                               ) }}"
+                               {% else %}hidden{% endif %}
+                               alt="Employee photo"
+                               style="width:100%;height:100%;
+                                      object-fit:cover;">
+
+                        </div>
+
+                        <div>
+                          <div class="fw-semibold">
+                            {{ u.username }}
+                          </div>
+                          <div class="small text-muted"
+                               data-photo-status>
+                            {{ 'Photo available' if ep.exists
+                               else 'No photo uploaded' }}
+                          </div>
+                        </div>
+
+                      </div>
+
+                      <form method="post"
+                            enctype="multipart/form-data"
+                            action="{{ url_for(
+                              'inventory.terminal_employee_photo_v1',
+                              user_id=u.id
+                            ) }}">
+
+                        <input type="hidden"
+                               name="photo_csrf"
+                               value="{{ ep.csrf }}">
+
+                        <input type="hidden"
+                               name="photo_action"
+                               value="save">
+
+                        <label class="small fw-semibold mb-1">
+                          Select employee photo
+                        </label>
+
+                        <input type="file"
+                               name="photo"
+                               accept="image/jpeg,image/png,image/webp"
+                               class="form-control form-control-sm"
+                               data-photo-input
+                               required>
+
+                        <div class="small text-muted mt-1">
+                          JPEG, PNG or WebP. Maximum 8 MB.
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary btn-sm mt-2">
+                          {{ 'Replace Photo' if ep.exists
+                             else 'Upload Photo' }}
+                        </button>
+
+                      </form>
+
+                      {% if ep.exists %}
+                      <form method="post"
+                            action="{{ url_for(
+                              'inventory.terminal_employee_photo_v1',
+                              user_id=u.id
+                            ) }}"
+                            onsubmit="return confirm(
+                              'Remove this employee photo?'
+                            );">
+
+                        <input type="hidden"
+                               name="photo_csrf"
+                               value="{{ ep.csrf }}">
+
+                        <input type="hidden"
+                               name="photo_action"
+                               value="delete">
+
+                        <button type="submit"
+                                class="btn btn-outline-danger btn-sm">
+                          Remove Photo
+                        </button>
+
+                      </form>
+                      {% endif %}
+
+                    </section>
+                    {% endif %}
+
+</template>
 
     </div>
     
@@ -893,4 +1021,838 @@
 
 })();
 </script>
+
+<script>
+(function () {
+    "use strict";
+
+    const dialog = document.getElementById(
+        "wccrTerminalDialog"
+    );
+
+    if (!dialog) return;
+
+    let previewUrl = null;
+
+    function releasePreview() {
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+    }
+
+    dialog.addEventListener("close", releasePreview);
+
+    dialog.addEventListener("change", function (event) {
+        const input = event.target;
+
+        if (!input.matches("[data-photo-input]")) return;
+
+        const section = input.closest(
+            "[data-wccr-photo-section]"
+        );
+
+        if (!section) return;
+
+        const image = section.querySelector(
+            "[data-photo-preview]"
+        );
+
+        const placeholder = section.querySelector(
+            "[data-photo-placeholder]"
+        );
+
+        const status = section.querySelector(
+            "[data-photo-status]"
+        );
+
+        const file = input.files[0];
+
+        releasePreview();
+        input.setCustomValidity("");
+
+        if (!file) {
+            image.hidden = true;
+            placeholder.hidden = false;
+            status.textContent = "No file selected";
+            return;
+        }
+
+        if (
+            file.size > 8 * 1024 * 1024 ||
+            !["image/jpeg", "image/png", "image/webp"]
+                .includes(file.type)
+        ) {
+            input.setCustomValidity(
+                "Select a JPEG, PNG or WebP photo up to 8 MB."
+            );
+            input.reportValidity();
+            return;
+        }
+
+        previewUrl = URL.createObjectURL(file);
+        image.src = previewUrl;
+        image.hidden = false;
+        placeholder.hidden = true;
+        status.textContent = "Preview - not saved";
+
+    });
+
+    dialog.addEventListener("error", function (event) {
+        const image = event.target;
+
+        if (!image.matches("[data-photo-preview]")) return;
+
+        const section = image.closest(
+            "[data-wccr-photo-section]"
+        );
+
+        if (!section) return;
+
+        image.hidden = true;
+
+        section.querySelector(
+            "[data-photo-placeholder]"
+        ).hidden = false;
+
+        section.querySelector(
+            "[data-photo-status]"
+        ).textContent = "Photo unavailable";
+
+    }, true);
+
+})();
+</script>
+
+
+
+<!-- WCCR_SIMPLE_PHOTO_CROP_V1 -->
+
+<style>
+[data-photo-preview] {
+    object-fit: cover !important;
+    object-position: center !important;
+    border-radius: 50% !important;
+}
+
+/* WCCR_CROP_MODAL_FIX_V1 */
+
+#wccrPhotoCropEditor {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    width: min(350px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    background: transparent;
+    border-radius: 10px;
+    color: #172536;
+}
+
+#wccrPhotoCropEditor:not([open]) {
+    display: none;
+}
+
+#wccrPhotoCropEditor[open] {
+    display: block;
+}
+
+#wccrPhotoCropEditor::backdrop {
+    background: rgba(10, 20, 35, .72);
+}
+
+#wccrPhotoCropEditor .wccr-crop-card {
+    width: 350px;
+    max-width: 100%;
+    max-height: 95vh;
+    overflow: auto;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 12px 45px rgba(0,0,0,.25);
+}
+
+#wccrPhotoCropEditor .wccr-crop-header {
+    background: #13283e;
+    color: #fff;
+    padding: 14px 18px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#wccrPhotoCropEditor .wccr-crop-body {
+    padding: 18px;
+}
+
+#wccrPhotoCropEditor canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: #172536;
+    cursor: grab;
+    touch-action: none;
+}
+
+#wccrPhotoCropEditor canvas:active {
+    cursor: grabbing;
+}
+
+#wccrPhotoCropEditor input[type="range"] {
+    width: 100%;
+    accent-color: #0d6efd;
+}
+
+#wccrPhotoCropEditor .wccr-crop-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+}
+</style>
+
+<script>
+(function () {
+    "use strict";
+
+    if (window.wccrSimplePhotoCropInstalled) return;
+    window.wccrSimplePhotoCropInstalled = true;
+
+    let editor = null;
+    let activeInput = null;
+    let activeUrl = null;
+    let applying = false;
+
+    function fixPreview(section) {
+        if (!section) return;
+
+        const img = section.querySelector(
+            "img[data-photo-preview]"
+        );
+
+        if (!img) return;
+
+        const wrapper = img.parentElement;
+
+        if (!wrapper) return;
+
+        const visible =
+            img.getAttribute("src") &&
+            !img.hidden &&
+            getComputedStyle(img).display !== "none";
+
+        if (!visible) return;
+
+        wrapper.style.position = "relative";
+        wrapper.style.width = "96px";
+        wrapper.style.height = "96px";
+        wrapper.style.flex = "0 0 96px";
+        wrapper.style.overflow = "hidden";
+        wrapper.style.borderRadius = "50%";
+
+        img.style.position = "absolute";
+        img.style.inset = "0";
+        img.style.width = "100%";
+        img.style.height = "100%";
+        img.style.objectFit = "cover";
+        img.style.zIndex = "2";
+
+        wrapper.querySelectorAll("svg").forEach(
+            function (svg) {
+                svg.style.display = "none";
+            }
+        );
+    }
+
+    function closeEditor(clearInput) {
+        if (editor) {
+            const closing = editor;
+            editor = null;
+
+            if (closing.open) {
+                closing.close();
+            }
+
+            closing.remove();
+        }
+
+        if (activeUrl) {
+            URL.revokeObjectURL(activeUrl);
+            activeUrl = null;
+        }
+
+        if (clearInput && activeInput) {
+            activeInput.value = "";
+        }
+
+        activeInput = null;
+        applying = false;
+    }
+
+    function openEditor(input, file) {
+        closeEditor(false);
+
+        activeInput = input;
+
+        const section = input.closest(
+            "[data-wccr-photo-section]"
+        );
+
+        const overlay = document.createElement("dialog");
+
+        overlay.id = "wccrPhotoCropEditor";
+
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.setAttribute(
+            "aria-label",
+            "Crop Employee Photo"
+        );
+
+        overlay.innerHTML = `
+            <div class="wccr-crop-card">
+                <div class="wccr-crop-header">
+                    Crop Employee Photo
+                </div>
+
+                <div class="wccr-crop-body">
+
+                    <canvas width="512" height="512"
+                        aria-label="Photo crop preview">
+                    </canvas>
+
+                    <div class="text-muted small mt-2">
+                        Move the photo to center the face.
+                    </div>
+
+                    <label class="small fw-semibold mt-3">
+                        Zoom
+                    </label>
+
+                    <input type="range"
+                        min="1"
+                        max="5"
+                        step="0.01"
+                        value="1"
+                        aria-label="Photo zoom">
+
+                    <div class="d-flex justify-content-between mt-2">
+                        <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            data-crop-rotate>
+                            Rotate
+                        </button>
+
+                        <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            data-crop-reset>
+                            Reset
+                        </button>
+                    </div>
+
+                    <div class="wccr-crop-actions">
+                        <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-crop-cancel>
+                            Cancel
+                        </button>
+
+                        <button type="button"
+                            class="btn btn-primary"
+                            data-crop-apply disabled>
+                            Apply Crop
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        editor = overlay;
+
+        overlay.addEventListener(
+            "cancel",
+            function (event) {
+                event.preventDefault();
+                closeEditor(true);
+            }
+        );
+
+        try {
+            overlay.showModal();
+        } catch (error) {
+            closeEditor(true);
+            alert("Unable to open photo editor.");
+            return;
+        }
+
+        const canvas = overlay.querySelector("canvas");
+        const ctx = canvas.getContext("2d");
+        const zoom = overlay.querySelector(
+            'input[type="range"]'
+        );
+
+        const apply = overlay.querySelector(
+            "[data-crop-apply]"
+        );
+
+        const image = new Image();
+
+        let angle = 0;
+        let offsetX = 0;
+        let offsetY = 0;
+        let scale = 1;
+        let ready = false;
+        let pointer = null;
+
+        function dimensions() {
+            const rotated = angle % 180 !== 0;
+
+            return {
+                width: rotated
+                    ? image.naturalHeight
+                    : image.naturalWidth,
+
+                height: rotated
+                    ? image.naturalWidth
+                    : image.naturalHeight
+            };
+        }
+
+        function clamp() {
+            const d = dimensions();
+
+            const limitX = Math.max(
+                0, (d.width * scale - 512) / 2
+            );
+
+            const limitY = Math.max(
+                0, (d.height * scale - 512) / 2
+            );
+
+            offsetX = Math.max(
+                -limitX, Math.min(limitX, offsetX)
+            );
+
+            offsetY = Math.max(
+                -limitY, Math.min(limitY, offsetY)
+            );
+        }
+
+        function render(guide) {
+            if (!ready) return;
+
+            const d = dimensions();
+
+            scale = Math.max(
+                512 / d.width,
+                512 / d.height
+            ) * Number(zoom.value);
+
+            clamp();
+
+            ctx.clearRect(0, 0, 512, 512);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, 512, 512);
+
+            ctx.save();
+
+            ctx.translate(
+                256 + offsetX,
+                256 + offsetY
+            );
+
+            ctx.rotate(angle * Math.PI / 180);
+            ctx.scale(scale, scale);
+
+            ctx.drawImage(
+                image,
+                -image.naturalWidth / 2,
+                -image.naturalHeight / 2
+            );
+
+            ctx.restore();
+
+            if (guide) {
+                ctx.beginPath();
+                ctx.rect(0, 0, 512, 512);
+                ctx.arc(
+                    256, 256, 253,
+                    0, Math.PI * 2
+                );
+
+                ctx.fillStyle = "rgba(0,0,0,.58)";
+                ctx.fill("evenodd");
+
+                ctx.beginPath();
+                ctx.arc(
+                    256, 256, 253,
+                    0, Math.PI * 2
+                );
+
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+        }
+
+        function reset() {
+            angle = 0;
+            offsetX = 0;
+            offsetY = 0;
+            zoom.value = "1";
+
+            render(true);
+        }
+
+        zoom.addEventListener("input", function () {
+            render(true);
+        });
+
+        overlay.querySelector(
+            "[data-crop-rotate]"
+        ).addEventListener("click", function () {
+            angle = (angle + 90) % 360;
+            offsetX = 0;
+            offsetY = 0;
+            render(true);
+        });
+
+        overlay.querySelector(
+            "[data-crop-reset]"
+        ).addEventListener("click", reset);
+
+        overlay.querySelector(
+            "[data-crop-cancel]"
+        ).addEventListener("click", function () {
+            closeEditor(true);
+        });
+
+        canvas.addEventListener(
+            "pointerdown",
+            function (event) {
+                if (!ready) return;
+
+                pointer = {
+                    id: event.pointerId,
+                    x: event.clientX,
+                    y: event.clientY
+                };
+
+                canvas.setPointerCapture(
+                    event.pointerId
+                );
+            }
+        );
+
+        canvas.addEventListener(
+            "pointermove",
+            function (event) {
+                if (
+                    !pointer ||
+                    pointer.id !== event.pointerId
+                ) return;
+
+                const bounds =
+                    canvas.getBoundingClientRect();
+
+                const ratio = 512 / bounds.width;
+
+                offsetX += (
+                    event.clientX - pointer.x
+                ) * ratio;
+
+                offsetY += (
+                    event.clientY - pointer.y
+                ) * ratio;
+
+                pointer.x = event.clientX;
+                pointer.y = event.clientY;
+
+                render(true);
+            }
+        );
+
+        function stopDrag() {
+            pointer = null;
+        }
+
+        canvas.addEventListener(
+            "pointerup", stopDrag
+        );
+
+        canvas.addEventListener(
+            "pointercancel", stopDrag
+        );
+
+        canvas.addEventListener(
+            "lostpointercapture", stopDrag
+        );
+
+        canvas.addEventListener(
+            "wheel",
+            function (event) {
+                event.preventDefault();
+
+                zoom.value = String(
+                    Math.max(
+                        1,
+                        Math.min(
+                            5,
+                            Number(zoom.value) +
+                            (event.deltaY < 0 ? .1 : -.1)
+                        )
+                    )
+                );
+
+                render(true);
+            },
+            {passive: false}
+        );
+
+        apply.addEventListener(
+            "click",
+            function () {
+                if (!ready || applying) return;
+
+                applying = true;
+                apply.disabled = true;
+
+                render(false);
+
+                canvas.toBlob(function (blob) {
+                    if (editor !== overlay) return;
+
+                    if (!blob) {
+                        applying = false;
+                        apply.disabled = false;
+                        render(true);
+
+                        alert("Unable to crop photo.");
+                        return;
+                    }
+
+                    try {
+                        const transfer =
+                            new DataTransfer();
+
+                        transfer.items.add(
+                            new File(
+                                [blob],
+                                "employee-photo.jpg",
+                                {type: "image/jpeg"}
+                            )
+                        );
+
+                        if (!input.isConnected) {
+                            throw new Error(
+                                "Photo form is no longer active"
+                            );
+                        }
+
+                        input.files = transfer.files;
+
+                        if (
+                            input.files.length !== 1 ||
+                            input.files[0].name !==
+                                "employee-photo.jpg" ||
+                            input.files[0].size !== blob.size
+                        ) {
+                            throw new Error(
+                                "Cropped file assignment failed"
+                            );
+                        }
+
+                        input.dataset.wccrCropApplied =
+                            "1";
+
+                        closeEditor(false);
+
+                        input.dispatchEvent(
+                            new Event(
+                                "change",
+                                {bubbles: true}
+                            )
+                        );
+
+                        requestAnimationFrame(
+                            function () {
+                                fixPreview(section);
+                            }
+                        );
+
+                        input.focus({
+                            preventScroll: true
+                        });
+
+                    } catch (error) {
+                        closeEditor(true);
+
+                        alert(
+                            "Unable to prepare cropped photo."
+                        );
+                    }
+
+                }, "image/jpeg", 0.92);
+            }
+        );
+
+        image.onload = function () {
+            if (editor !== overlay) return;
+
+            if (
+                image.naturalWidth < 32 ||
+                image.naturalHeight < 32 ||
+                image.naturalWidth *
+                    image.naturalHeight > 20000000
+            ) {
+                closeEditor(true);
+
+                alert(
+                    "Invalid photo dimensions."
+                );
+
+                return;
+            }
+
+            ready = true;
+            reset();
+
+            apply.disabled = false;
+        };
+
+        image.onerror = function () {
+            if (editor !== overlay) return;
+
+            closeEditor(true);
+
+            alert("Unable to open photo.");
+        };
+
+        activeUrl = URL.createObjectURL(file);
+
+        image.src = activeUrl;
+    }
+
+    document.addEventListener(
+        "change",
+        function (event) {
+            const input = event.target;
+
+            if (
+                !(input instanceof HTMLInputElement) ||
+                !input.matches("[data-photo-input]")
+            ) return;
+
+            if (input.dataset.wccrCropApplied === "1") {
+                delete input.dataset.wccrCropApplied;
+                return;
+            }
+
+            if (!input.files || !input.files.length) {
+                return;
+            }
+
+            const file = input.files[0];
+
+            event.stopImmediatePropagation();
+
+            if (
+                ![
+                    "image/jpeg",
+                    "image/png",
+                    "image/webp"
+                ].includes(file.type) ||
+                file.size > 8 * 1024 * 1024
+            ) {
+                input.value = "";
+
+                alert(
+                    "Select a JPEG, PNG or WebP photo up to 8 MB."
+                );
+
+                return;
+            }
+
+            openEditor(input, file);
+        },
+        true
+    );
+
+    document.addEventListener(
+        "submit",
+        function (event) {
+            if (!editor || !activeInput) return;
+
+            if (event.target === activeInput.form) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        },
+        true
+    );
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+            if (editor && event.key === "Escape") {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+
+                closeEditor(true);
+            }
+        },
+        true
+    );
+
+    function refreshPreviews() {
+        document.querySelectorAll(
+            "#wccrTerminalBody [data-wccr-photo-section]"
+        ).forEach(fixPreview);
+    }
+
+    const body = document.getElementById(
+        "wccrTerminalBody"
+    );
+
+    if (body) {
+        const observer = new MutationObserver(
+            refreshPreviews
+        );
+
+        observer.observe(body, {
+            childList: true,
+            subtree: true
+        });
+    }
+
+    document.addEventListener(
+        "load",
+        function (event) {
+            const element = event.target;
+
+            if (
+                element instanceof HTMLImageElement &&
+                element.matches("[data-photo-preview]")
+            ) {
+                fixPreview(
+                    element.closest(
+                        "[data-wccr-photo-section]"
+                    )
+                );
+            }
+        },
+        true
+    );
+
+    refreshPreviews();
+
+})();
+</script>
+
 {% endblock %}

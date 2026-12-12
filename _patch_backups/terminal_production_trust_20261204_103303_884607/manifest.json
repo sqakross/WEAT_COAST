@@ -1,0 +1,14 @@
+{
+  "step": "2.23B",
+  "original": {
+    "services/terminal_device_trust_v1.py": "7387F19AABC0353A3099B0561581D30ACCB33F306E9F38872412A42C12CA9A65",
+    "services/terminal_activation_http_v1.py": "B82BA6AA17356ADD59CBC732504DC5CECDA6E5AA8231C8173147EC4080D99C98",
+    "instance/terminal_security/production_trust_v1.json": "4F95FC6CA0BD2A91F9C6A6952218CCE5304C12D6DF1131DE6C977A693DEB1930"
+  },
+  "candidate": {
+    "services/terminal_device_trust_v1.py": "6991049C377B3B6DA45F336546615C9A18A43631114CCC96A0C269D58937643E",
+    "services/terminal_activation_http_v1.py": "EC11D71AD8E17E86ED84138BAA788444D8DD21DAD24FD008EB49321652D6DC90",
+    "instance/terminal_security/production_trust_v1.json": "A8453AE65745100AAEBBCC63AA14FA01F860B0DA5994CD1CC68361E9A14AEEED"
+  },
+  "activation_enabled": false
+}

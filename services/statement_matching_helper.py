@@ -127,6 +127,28 @@ def find_return_candidates(
     excluded_ids: set[int] | None = None,
 ):
 
+    # WCCR_RETURN_SUPPLIER_ALIASES_V1
+    normalized_supplier = supplier_name.strip().lower()
+
+    reliable_aliases = (
+        'reliable',
+        'reliable parts',
+        'reliable parts inc',
+        'rel',
+    )
+
+    marcone_aliases = (
+        'marcone',
+        'mar',
+    )
+
+    if normalized_supplier in reliable_aliases:
+        supplier_aliases = reliable_aliases
+    elif normalized_supplier in marcone_aliases:
+        supplier_aliases = marcone_aliases
+    else:
+        supplier_aliases = (normalized_supplier,)
+
     query = (
         IssuedPartRecord.query
         .join(
@@ -149,7 +171,7 @@ def find_return_candidates(
                     ReturnDestination.name
                 )
             )
-            == supplier_name.lower(),
+            .in_(supplier_aliases),
 
             func.abs(
                 func.abs(

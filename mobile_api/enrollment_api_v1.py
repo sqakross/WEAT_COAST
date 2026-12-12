@@ -67,6 +67,22 @@ def _csrf_token():
 
 def _csrf_valid():
     token = request.headers.get("X-WCCR-CSRF", "")
+
+    # WCCR_FINGERPRINT_DUAL_CSRF_V1
+    if (
+        not token
+        and request.method == "POST"
+        and request.path ==
+            "/api/mobile/admin/v2/terminals/fingerprints"
+        and (request.endpoint or "").rsplit(".", 1)[-1]
+            == "wccr_fingerprint_management_v1"
+        and request.mimetype ==
+            "application/x-www-form-urlencoded"
+    ):
+        values = request.form.getlist("wccr_admin_csrf")
+        if len(values) != 1:
+            return False
+        token = values[0]
     if not token or len(token) > 2048:
         return False
     try:
@@ -83,13 +99,27 @@ def _csrf_valid():
 
 def _rate_allowed():
     key = (str(current_user.id), request.remote_addr or "")
+    limit = _LIMIT_COUNT
+
+    # WCCR_FINGERPRINT_READ_RATE_V1
+    # Only authenticated fingerprint status reads
+    # receive a separate bounded request budget.
+    if (
+        request.method == "GET"
+        and request.path ==
+            "/api/mobile/admin/v2/terminals/fingerprints"
+        and (request.endpoint or "").rsplit(".", 1)[-1]
+            == "wccr_fingerprint_management_v1"
+    ):
+        key = key + ("fingerprint_status_read",)
+        limit = 60
     now = time.monotonic()
     with _lock:
         values = [
             t for t in _attempts[key]
             if now - t < _LIMIT_WINDOW
         ]
-        if len(values) >= _LIMIT_COUNT:
+        if len(values) >= limit:
             _attempts[key] = values
             return False
         values.append(now)

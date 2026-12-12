@@ -1,0 +1,421 @@
+{
+  "database": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\instance\\inventory.db",
+  "backup": "C:\\Users\\administrator.WEST\\PycharmProjects\\WEAT_COAST\\_patch_backups\\terminal_admission_migration_20261204_084140_245986\\inventory_precommit.db",
+  "backup_sha256": "39BCCACC6AEF3FA7107D94D51A9F3995F649C8F4C34C6B152C28238C9E02351B",
+  "migration_sha256": "9C0378E64BD893D95584DCDEBE93C371D055CC0ADBE99D4BA862C2D04C9A3A39",
+  "original_revisions": [
+    "wccrterminal03"
+  ],
+  "tables": {
+    "appliance_category": {
+      "rows": 16,
+      "sha256": "4EDA384B08C969C23EF89CC4FDCC39F5EA2AA2562E51862AFC0473C7EB3DDEE9"
+    },
+    "appliance_issue": {
+      "rows": 2,
+      "sha256": "BFB879E218C17DF2950FF1A3487DED659744CCA0E9D19ABEF8317BBEF92D572A"
+    },
+    "appliance_issue_line": {
+      "rows": 4,
+      "sha256": "FBF7D0862BE628929BCE1B9EE4AB0731561BBFDADFCF945A6842FD1D59FA97A4"
+    },
+    "appliance_model_spec": {
+      "rows": 14,
+      "sha256": "848CE70657992A652BD765C29D3B3F1038E11060A732C5F276E1B20829FD388F"
+    },
+    "appliance_movement": {
+      "rows": 43,
+      "sha256": "623936D9A60CF9169B95E882EFAF8E164CCB314A63AA59C60DD98EE1F35A2F39"
+    },
+    "appliance_photo": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "appliance_receiving": {
+      "rows": 9,
+      "sha256": "68325406CE4D286D21702C2905C56D4454C35A8F086AB9A63648255AB551A34D"
+    },
+    "appliance_receiving_line": {
+      "rows": 25,
+      "sha256": "8491B36D5434C39B10C1AF4D632987407C557EBC41B2CBB23327FFDE1D10AEA2"
+    },
+    "appliance_repair_order": {
+      "rows": 3,
+      "sha256": "A7BD6CF460A0431FD4F859CF61711FCA06B103F6AD32918282DA27B9246ECD41"
+    },
+    "appliance_unit": {
+      "rows": 24,
+      "sha256": "BE4FE9C5E4D2544871465B1A3215D020ABA57C8CE8E92714405AD2E9B4DB8B23"
+    },
+    "asset_assignment_receipts": {
+      "rows": 16,
+      "sha256": "4EE3A1FFF8236676D2621EAC65C06EA46D42EEF90E4928A8471714FA8B25DC4A"
+    },
+    "asset_assignments": {
+      "rows": 16,
+      "sha256": "056149D0AB150D9C5BB6E7D7BE64CBEC8F5404D936EB22381E8EB6A675450B9A"
+    },
+    "email_outbox": {
+      "rows": 2495,
+      "sha256": "FF3FD4E8F4CA262BBFF34022E53849DCFE782444C1AB47F5D4BB270E89A831CF"
+    },
+    "employee_california_payroll_rule": {
+      "rows": 1,
+      "sha256": "2E35ECC6BCE807D70A1F963A4D05173ADC91B51254FDA416543747AA7C24B9F1"
+    },
+    "employee_pay_rate": {
+      "rows": 5,
+      "sha256": "0B92BD4F2C181E748457FDB636F39248AB65FD2411B10ABEF8CBB3F8972FE260"
+    },
+    "employee_payroll_status": {
+      "rows": 1,
+      "sha256": "41ADC6C12B5D287D6C6CE0F5927B3B23670E07B71060BB99C6A8919D81D14875"
+    },
+    "employee_time_audit": {
+      "rows": 35,
+      "sha256": "FC9F3F760D69FE08E3DC01D491833768CFA35189148E45A2D30A3FF4C3E02C92"
+    },
+    "employee_time_auto_lunch_policy_v3": {
+      "rows": 2,
+      "sha256": "4905945B510874AAE1A53875C4F9B85066BE79FB9DA303F098099A84CDF0184F"
+    },
+    "employee_time_correction_requests": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "employee_time_events": {
+      "rows": 39,
+      "sha256": "BC895921605968A17FDD206BB24440A2D20D342208A804D94FAB76544B2F84C2"
+    },
+    "employee_time_interval_proposals": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "employee_time_lunch_recalculation_v3": {
+      "rows": 4,
+      "sha256": "45E271953FCC18869C40079A35D9825759C5541E2061DCFCBABB623ECB2D74FB"
+    },
+    "employee_time_mode_audit": {
+      "rows": 7,
+      "sha256": "8C8EB2106E4351CE5EDC5C98717432EBD209790E5923E32F006059D1C68CDE81"
+    },
+    "employee_time_payroll_period_guard_v3": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "employee_time_retro_lunch_fingerprint_v1": {
+      "rows": 1,
+      "sha256": "6FF493F41A501B239807BB9EA671F92A1B46433E55B64333120750681241C487"
+    },
+    "employee_time_retro_lunch_history_v1": {
+      "rows": 1,
+      "sha256": "2A38AE0635E4E9ED2D3F662486ECA0D4C9A5AC49F0B38848F5F68D9A62A0821C"
+    },
+    "employee_time_retro_lunch_v1": {
+      "rows": 1,
+      "sha256": "A13DD0F2E8C19AB9BA0BFE5EB2ED8603D683FC4951BA317A3E006EFB7BF48E91"
+    },
+    "employee_time_review_periods": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "employee_time_review_revisions": {
+      "rows": 11,
+      "sha256": "8DAF38352F30D8031E5FF6AA7199A85B65161EEF02DABD54EE13A326DA2FEC21"
+    },
+    "employee_time_settings_audit": {
+      "rows": 16,
+      "sha256": "95518114484EEA98A5C46D4999605299FCCFE2A0E9938A0B61D2AAF24735977E"
+    },
+    "employee_time_shift_lunch_policy_v3": {
+      "rows": 8,
+      "sha256": "AD8B4F7607D542CD2B796D6FA1BC8EB2D7B9D5C30666AA7D143882A0445AACC8"
+    },
+    "employee_time_shifts": {
+      "rows": 20,
+      "sha256": "DC64537155618F1AA009EEA861BCC82BF0FDD219C79A7F0D8929B3995E98B207"
+    },
+    "employee_time_targeted_proposals": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "erp_access_override": {
+      "rows": 215,
+      "sha256": "8A540CE93A869652E56C182B469D7C6D760C7A3786ECD361DD9BFBA2A7A76612"
+    },
+    "goods_receipt_lines": {
+      "rows": 9246,
+      "sha256": "C8C145E2D311F78E479571141530BB7AD1BB51DF75E86A59CF1F2B8D5708B547"
+    },
+    "goods_receipts": {
+      "rows": 3781,
+      "sha256": "05A763A0AED7C576E09ECCCF5FE2753833B9A829B51D412D602F88A99BF7C1FB"
+    },
+    "issue_cancellation_audit": {
+      "rows": 110,
+      "sha256": "C04E99515536637B40260B604C8517621B70F8BE0CCA77D5C322B53FDAF234D3"
+    },
+    "issued_batch": {
+      "rows": 7101,
+      "sha256": "F6E08920E5BC00FD7BA7B1FEEF7C46464C51231927D2097C5A3E2408F68A933B"
+    },
+    "issued_consumption_log": {
+      "rows": 3166,
+      "sha256": "6A65E47D5F5743F6BEE763D70E6952837E2CC93192540DAB7041B4E801CB825A"
+    },
+    "issued_part_record": {
+      "rows": 10963,
+      "sha256": "716F30BC252114F419B9CF90EF7092EF4A1DCE856FDC044640D183B086ED6270"
+    },
+    "job_reservation": {
+      "rows": 163,
+      "sha256": "BD67116C06E7E5DC4D88FA490ED04A9074FC0BC68FABED4136E583CC4EC8AB2A"
+    },
+    "mobile_activation_challenges_v22": {
+      "rows": 8,
+      "sha256": "115F605EC604932CF0225AEF9D8BC29B6B239673B2D8410750A56D3A01E3CB97"
+    },
+    "mobile_activation_completed_v22": {
+      "rows": 8,
+      "sha256": "43450A0F004205314AAD826ACE725E0399A1D7C7081C33F2800682C02DB30C4D"
+    },
+    "mobile_clock_attestation_challenges_v37": {
+      "rows": 28,
+      "sha256": "7E0F84593F240623FCF60B51C9018E6C8EDBCCAC8AF9964E4574E55B1DEBFDEB"
+    },
+    "mobile_clock_auth_keys_v37": {
+      "rows": 3,
+      "sha256": "8982C6EA0D6599A755F3AECB89D259387BE6D56D4432964AB2DAA033F52846DE"
+    },
+    "mobile_clock_operations_v37": {
+      "rows": 32,
+      "sha256": "FEF6009E8E30A0826143A09C7FA60E429323E44ED67FF8FF706A8A34B2179787"
+    },
+    "mobile_clock_retired_orphans_v43712": {
+      "rows": 5,
+      "sha256": "04D18127D2076DC53BFFCD1480E3D659A353308008DBA5D7E68ADC30AA62D254"
+    },
+    "mobile_device_audit": {
+      "rows": 15,
+      "sha256": "5215F01477486AD16FE904C76974F6966C03AB4A3230257037038ABD836E9F26"
+    },
+    "mobile_enrollment_challenges": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "mobile_enrollment_tokens_v28": {
+      "rows": 158,
+      "sha256": "047E3E980826CD07112FAABA9F8FB78105906910C38B2664BA81356567B2973B"
+    },
+    "mobile_login_limits_v26": {
+      "rows": 16,
+      "sha256": "B2DF6D8C72017BC1216B1DD76DC649D97289B14F30BF21F0EF6E184B53A79684"
+    },
+    "mobile_pending_enrollment_v21": {
+      "rows": 8,
+      "sha256": "AD1F409187C8B18E1477B1AAA8DE7EEECBE97348DD33810B81C0C2CFF068BEE2"
+    },
+    "mobile_quick_attempts_v433": {
+      "rows": 4,
+      "sha256": "6B9066F621503D5E4DD71B791EC71D77752431C3695FC4079AFF37B6DE27562A"
+    },
+    "mobile_quick_challenges_v433": {
+      "rows": 50,
+      "sha256": "0E4972AD79D5C04ACD2185832356BE6151485B3F5B72D00CC0562800FC8CA80D"
+    },
+    "mobile_quick_enroll_challenges_v433": {
+      "rows": 5,
+      "sha256": "6D0F48B69B26A362DB406E7F048A6CBC43AB236AA1D1A2A4F8720260499B49CA"
+    },
+    "mobile_quick_grants_v433": {
+      "rows": 2,
+      "sha256": "2D1E94DA78707A284B1B364ED95CE365BC6FB02B8FCD8104E96256A69EF52383"
+    },
+    "mobile_registered_devices": {
+      "rows": 4,
+      "sha256": "0CE5F26C59D8677797DFB463593E2F9603B6FD02034E91FBF0F9A0C0D1210AA9"
+    },
+    "mobile_replacement_policy_v4379": {
+      "rows": 2,
+      "sha256": "FD8066A78BB3D8274CA9449BCB505B20FEFB9B75D9059C0A62AB8C56866C1EB2"
+    },
+    "mobile_session_challenges_v369": {
+      "rows": 133,
+      "sha256": "2AB561462F3D46B7253076DABD0D183869661E785F31EFDD02A0575575E880BF"
+    },
+    "mobile_session_nonces_v369": {
+      "rows": 352,
+      "sha256": "6AB2F650BCA19D74593DD8E63C2547447712F963A371D75B1CFBBB30D8024164"
+    },
+    "mobile_sessions_v369": {
+      "rows": 127,
+      "sha256": "A635EABCEF7F13B4609C23DADD2E65C303C5E8A6699C8ADCC19D2A214BC0F818"
+    },
+    "order_items": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "part": {
+      "rows": 4719,
+      "sha256": "278DA9B11E269F33E9A5A33327DF668C2218A929EAB83C120042D6E027EB360D"
+    },
+    "permission": {
+      "rows": 23,
+      "sha256": "BD0519B19AC38D9DB38DB8146694B6BA9DF97C3DBB9AC933F9798DA414B4935E"
+    },
+    "receiving_invoice_document": {
+      "rows": 294,
+      "sha256": "89C106F2B06DBF396F4A8B169583823021E8455B415ECBC423C20A59735F560F"
+    },
+    "receiving_invoice_document_history": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "recipient": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "return_destination": {
+      "rows": 13,
+      "sha256": "5D4E4345C605013A40B9F74FFEA869C03162B879BCCA120A48DB9C469F366252"
+    },
+    "sqlite_sequence": {
+      "rows": 9,
+      "sha256": "6C0F021883774DAC8BE0A9F86827E994206089A60B620FEF71BE06EA50856573"
+    },
+    "supplier_return_batch": {
+      "rows": 681,
+      "sha256": "A609041AE2F6A7C6F3A4ECA8073C1AE3B80BA17F74C5C6DEC0F26A3D76AD80AE"
+    },
+    "supplier_return_item": {
+      "rows": 1123,
+      "sha256": "95BC69053D2DE58BDF5BD1BC6FD82B5A5ADBAFF436C06C21C40608E3B476FB70"
+    },
+    "supplier_statement": {
+      "rows": 10,
+      "sha256": "908F9B31F4413A2F24A46C484C1B392EC5387EFF6B8E4CCD285150ACD90B5655"
+    },
+    "supplier_statement_credit_invoice_link": {
+      "rows": 1,
+      "sha256": "BABA040F1AB0D99F119DB0F7A2FBC1D25498287316A9AEFA4F3FFAF8A230176D"
+    },
+    "supplier_statement_invoice_component": {
+      "rows": 15,
+      "sha256": "00B1AF846624F7BF6DD1764DDF18130F1C3F0EF7F2820C9DA91B42C6CBAD6193"
+    },
+    "supplier_statement_line": {
+      "rows": 877,
+      "sha256": "5706B05B206203A8AC76756C775539380FD23F3080AFADF764374347C56A6E50"
+    },
+    "supplier_statement_line_component": {
+      "rows": 266,
+      "sha256": "6B85CFA763B06427A4E10B657F6036FA85697875EE7B3C9C822808A2E4354FA6"
+    },
+    "tech_receive_log": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "technician_ledger_entry": {
+      "rows": 4382,
+      "sha256": "55E6ED433A53F42B81831437AF1C5C0A03C715FA9EE05283E8094C5227180224"
+    },
+    "technician_payment": {
+      "rows": 3,
+      "sha256": "B2E95E496787A07B58B4FA88246880B641F59D22FF4202ADE1774CA71F7F2D96"
+    },
+    "technician_payment_allocation": {
+      "rows": 20,
+      "sha256": "C143221FF4646431901760C31D563B0D0FBEEED49B2F432FB11030ECEC5CCA65"
+    },
+    "tool_assets": {
+      "rows": 13,
+      "sha256": "4847B62DF1D4110156DD65C90D690C947A8E8202D646C23652585D5D414D0A9B"
+    },
+    "tool_movements": {
+      "rows": 16,
+      "sha256": "E67D958F91398B51831C008316AC3D73162D23A4F946D43F071B53080E41E5CF"
+    },
+    "user": {
+      "rows": 69,
+      "sha256": "FEA7D9CED588854DF54D046D7728DD77D06484BC8059F9F99D707DA7D8C67348"
+    },
+    "user_delegation_policy_v1": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "user_permission": {
+      "rows": 45,
+      "sha256": "B00A56C331F4F9D21369DEC113760A3D9D6C54AEABED3A1BC010E7F35ACFF76C"
+    },
+    "user_permission_audit": {
+      "rows": 126,
+      "sha256": "51AD3A10E5FFF13224C44C71D87BD1A1650A60004496BB59EF0029FB255FDF5F"
+    },
+    "user_role_assignment_audit_v1": {
+      "rows": 5,
+      "sha256": "7714327807E3C671B92F00E23A19320EA0931B074C52561967F0B0D9DEE1BFA3"
+    },
+    "user_warehouse_access": {
+      "rows": 6,
+      "sha256": "00D5177E6F239273DE9A2B084259204B6AD474F5B8B1D17F3725BFE5EF4DCD47"
+    },
+    "warehouse": {
+      "rows": 1,
+      "sha256": "0F47EE8B936349037AD38546454F1767D51986E0DFDF71434BFBF1D79ECC7E8E"
+    },
+    "wccr_invoice_sequence": {
+      "rows": 1,
+      "sha256": "1827B32F0D0391AA29367BA72925C3DB5E63BC0D15F50A1E4304B7C52F2FEB44"
+    },
+    "wccr_terminal_activation_v1": {
+      "rows": 2,
+      "sha256": "A2D53A41DF25BB8F0AE7B1B530DD3BB35232FA1982C39C27FB7D75C9314CB0B2"
+    },
+    "wccr_terminal_audit_v1": {
+      "rows": 8,
+      "sha256": "85A2C24F4BE1F8E57EEB3CC4E68F968CF2A359D4477542F55A5998E2465C7216"
+    },
+    "wccr_terminal_device_keys_v1": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "wccr_terminal_employee_policy_v1": {
+      "rows": 1,
+      "sha256": "FFF855DFF0DC12D4F6EFE576640D02738B1D1C9C0B0EC45BCB4E0A0C32C82BF1"
+    },
+    "wccr_terminal_fingerprint_v1": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "wccr_terminal_recovery_v1": {
+      "rows": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    "wccr_terminals_v1": {
+      "rows": 1,
+      "sha256": "8270EFFC03180CE815C19AD7CC37E34D31F994067C5A6D27E83A1B805B469F5F"
+    },
+    "work_order_audit": {
+      "rows": 25116,
+      "sha256": "0E84B41650CDA516CFE846285DFE6EF10BF6CAB259216594DB77B4F6148DB228"
+    },
+    "work_order_edit_session": {
+      "rows": 1,
+      "sha256": "5508FE325FA38BFAC9A609F911293190C818239730EFCF8A2E7855858453A178"
+    },
+    "work_order_parts": {
+      "rows": 14157,
+      "sha256": "36312F229FDEF8ED045BF9322C46F5A768BABAFD5231FE71D71AA17D44D29C4B"
+    },
+    "work_orders": {
+      "rows": 7446,
+      "sha256": "A1DED2FAD70BB07198C0F9665E731D327E31CF9C52F4C430ACB885523C9DC9E1"
+    },
+    "work_units": {
+      "rows": 7733,
+      "sha256": "9D1837F60A4181E19424B11C4DFE4B8402B24E49BE342208A2FAD3973B7446AA"
+    }
+  },
+  "foreign_key_violation_count": 246,
+  "created_at": "2026-12-04T08:41:56.032967"
+}

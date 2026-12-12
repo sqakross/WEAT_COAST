@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "package": "com.wccr.mytime.terminal",
+  "signer_sha256": "6C5A14FF8EC6891E9800873647317B1AFE5B704C070EE9D372E7C19DF809909A",
+  "minimum_version": 3
+}

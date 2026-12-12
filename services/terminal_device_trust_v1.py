@@ -210,17 +210,13 @@ def _parse_production_trust_config(raw):
 
     ensure(
         type(data["minimum_version"]) is int
-        and data["minimum_version"] == 2,
+        and data["minimum_version"] == 3,
         "Unapproved minimum application version"
     )
 
-    # Independent deployment interlock.
-    # A future controlled release must explicitly remove it.
-
-    ensure(
-        data["enabled"] is False,
-        "Production activation deployment interlock"
-    )
+    # WCCR_PRODUCTION_TRUST_RELEASE_V2
+    # The protected configuration controls availability.
+    # Package, signer and minimum build remain pinned.
 
     return dict(data)
 
@@ -309,8 +305,20 @@ def production_policy():
     import logging
 
     try:
-        _read_production_trust_config(
+        data = _read_production_trust_config(
             _production_trust_config_path()
+        )
+
+        if data["enabled"] is not True:
+            return TerminalTrustPolicy()
+
+        return TerminalTrustPolicy(
+            enabled=True,
+            package=data["package"],
+            signer_sha256=bytes.fromhex(
+                data["signer_sha256"]
+            ),
+            minimum_version=data["minimum_version"]
         )
 
     except Exception:
@@ -320,11 +328,6 @@ def production_policy():
         )
 
         return TerminalTrustPolicy()
-
-    # Valid configuration loaded.
-    # Activation remains disabled by deployment interlock.
-
-    return TerminalTrustPolicy()
 
 # END_WCCR_PRODUCTION_TRUST_RUNTIME_V1
 

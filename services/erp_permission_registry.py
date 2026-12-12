@@ -492,6 +492,48 @@ del _auto_lunch_group
 
 ERP_PERMISSION_GROUPS.append({'key': 'fingerprint_terminal', 'label': 'Fingerprint Terminal', 'description': 'Shared employee fingerprint attendance terminal.', 'permissions': [{'code': 'erp.attendance.terminal.manage', 'name': 'Manage Terminals', 'description': 'Register, enable and disable attendance terminals.'}, {'code': 'erp.attendance.terminal.manage_employees', 'name': 'Manage Employee Terminal Access', 'description': 'Configure employee terminal access and enrollment eligibility.'}, {'code': 'erp.attendance.terminal.enroll', 'name': 'Enroll Fingerprints', 'description': 'Register fingerprints for authorized ERP employees.'}, {'code': 'erp.attendance.terminal.replace', 'name': 'Replace Fingerprints', 'description': 'Authorize replacement of revoked fingerprints.'}, {'code': 'erp.attendance.terminal.recover', 'name': 'Recover Enrollment', 'description': 'Recover interrupted fingerprint enrollment.'}, {'code': 'erp.attendance.terminal.revoke', 'name': 'Revoke Fingerprints', 'description': 'Revoke existing fingerprint bindings.'}, {'code': 'erp.attendance.terminal.manage_photos', 'name': 'Manage Employee Photos', 'description': 'Upload, replace and remove employee profile photos.'}]})
 
+
+# WCCR_SCANNER_MAINTENANCE_PERMISSIONS_V1
+
+from services.terminal_permission_registry_v1 import (
+    PERMISSION_GROUP as _wccr_maintenance_group,
+)
+
+_wccr_erp_terminal_groups = [
+    group
+    for group in ERP_PERMISSION_GROUPS
+    if group.get("key") == "fingerprint_terminal"
+]
+
+if len(_wccr_erp_terminal_groups) != 1:
+    raise RuntimeError(
+        "Invalid fingerprint terminal permission group"
+    )
+
+_wccr_erp_terminal_permissions = (
+    _wccr_erp_terminal_groups[0]["permissions"]
+)
+
+_wccr_existing_terminal_codes = {
+    item["code"]
+    for item in _wccr_erp_terminal_permissions
+}
+
+for _wccr_permission in _wccr_maintenance_group["permissions"]:
+
+    if _wccr_permission["code"] not in (
+        _wccr_existing_terminal_codes
+    ):
+
+        _wccr_erp_terminal_permissions.append(
+            dict(_wccr_permission)
+        )
+
+        _wccr_existing_terminal_codes.add(
+            _wccr_permission["code"]
+        )
+
+
 ERP_PERMISSION_INDEX = {
     permission["code"]: {
         **permission,

@@ -369,6 +369,26 @@
                            href="{{ url_for('inventory.user_access', user_id=u.id) }}">
                           ⚙️ Access
                         </a>
+                        <!-- WCCR_USER_FINGERPRINT_INTEGRATION_V1 -->
+
+                        {% if current_user.is_authenticated
+                              and current_user.is_active
+                              and (current_user.role or '')|lower == 'superadmin'
+                              and (u.role or '')|trim|lower != 'technician'
+                              and u.employee_time_tracking_enabled %}
+
+                        <a class="btn btn-outline-primary btn-sm shadow-sm"
+                           style="font-weight:500;
+                                  line-height:1.2;
+                                  border-radius:.6rem;"
+                           href="/api/mobile/admin/v2/terminals/fingerprints?user_id={{ u.id }}"
+                           title="Manage employee fingerprints">
+                            Fingerprints
+                        </a>
+
+                        {% endif %}
+
+
                         {% endif %}
 
                         <!-- Edit -->

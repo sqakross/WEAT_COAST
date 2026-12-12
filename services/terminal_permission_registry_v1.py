@@ -117,3 +117,39 @@ def required_permissions(action):
         return None
 
     return ACTION_REQUIREMENTS.get(action)
+
+
+# WCCR_SCANNER_MAINTENANCE_PERMISSIONS_V1
+
+PERMISSION_GROUP["permissions"].extend([
+    {
+        "code": PREFIX + "delete_fingerprint",
+        "name": "Delete Stored Fingerprint",
+        "description": (
+            "Authorize removal of a stored fingerprint "
+            "without an active employee binding."
+        ),
+    },
+    {
+        "code": PREFIX + "clear_scanner",
+        "name": "Clear Scanner Memory",
+        "description": (
+            "Authorize full scanner cleanup when "
+            "no active employee fingerprints exist."
+        ),
+    },
+])
+
+PERMISSION_CODES = frozenset(
+    item["code"]
+    for item in PERMISSION_GROUP["permissions"]
+)
+
+ACTION_REQUIREMENTS.update({
+    "maintenance_delete_one": (
+        PREFIX + "delete_fingerprint",
+    ),
+    "maintenance_delete_all": (
+        PREFIX + "clear_scanner",
+    ),
+})

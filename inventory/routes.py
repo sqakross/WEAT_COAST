@@ -19790,7 +19790,36 @@ def attendance_employee_settings_v1():
             "Terminal registration context failed"
         )
 
-    return render_template('attendance_employee_settings.html', employees=employees, terminal_employee_status=terminal_status, terminal_employee_ui_enabled=bool(terminal_status), terminal_policy_csrf=lambda uid: terminal_policy_csrf(current_user.id, uid), employee_time_csrf=lambda uid: make_csrf_token(current_user.id, uid), terminal_registration=terminal_registration)
+
+    # WCCR_EMPLOYEE_PHOTO_CONTEXT_V1
+    from services.terminal_employee_photo_v1 import (
+        EmployeePhotoStore,
+    )
+
+    employee_photos = {}
+
+    photo_store = EmployeePhotoStore(
+        current_app.instance_path
+    )
+
+    for employee in employees:
+        if not _wccr_employee_photo_allowed_v1(employee.id):
+            continue
+
+        try:
+            employee_photos[employee.id] = {
+                "exists": photo_store.exists(employee.id),
+                "csrf": _wccr_employee_photo_csrf_v1(
+                    employee.id
+                ),
+            }
+
+        except Exception:
+            current_app.logger.exception(
+                "Employee photo context unavailable"
+            )
+
+    return render_template('attendance_employee_settings.html', employees=employees, terminal_employee_status=terminal_status, terminal_employee_ui_enabled=bool(terminal_status), terminal_policy_csrf=lambda uid: terminal_policy_csrf(current_user.id, uid), employee_time_csrf=lambda uid: make_csrf_token(current_user.id, uid), terminal_registration=terminal_registration, employee_photos=employee_photos)
 
 
 
@@ -30518,3 +30547,268 @@ def terminal_register_initial_v1():
     )
 
     return redirect(destination, code=303)
+
+
+
+# WCCR_EMPLOYEE_PHOTO_UI_V1
+
+def _wccr_employee_photo_allowed_v1(user_id):
+    from contextlib import closing
+    from services.attendance_permissions import (
+        can_manage_attendance_users,
+    )
+    from services.terminal_employee_policy_http_v1 import (
+        terminal_database_path,
+    )
+    from services.terminal_erp_bridge_v1 import (
+        TerminalErpBridge,
+    )
+    from services.terminal_permission_registry_v1 import (
+        PERMISSION_CODES,
+    )
+    from services.erp_permission_registry import (
+        ERP_PERMISSION_INDEX,
+    )
+
+    try:
+        if not current_user.is_authenticated:
+            return False
+
+        if current_user.is_active is not True:
+            return False
+
+        if not can_manage_attendance_users(current_user):
+            return False
+
+        if type(user_id) is not int or user_id <= 0:
+            return False
+
+        employee = db.session.get(User, user_id)
+
+        if employee is None:
+            return False
+
+        if employee.is_active is not True:
+            return False
+
+        if (employee.role or "").strip().lower() == "technician":
+            return False
+
+        actor_id = current_user.id
+
+        accounts = {
+            actor_id: current_user.is_active is True,
+            user_id: employee.is_active is True,
+        }
+
+        database = terminal_database_path(db.session())
+
+        with closing(sqlite3.connect(
+            database.as_uri() + "?mode=ro",
+            uri=True,
+            timeout=3.0
+        )) as connection:
+
+            connection.execute("PRAGMA foreign_keys=ON")
+            connection.execute("PRAGMA query_only=ON")
+            connection.execute("BEGIN")
+
+            bridge = TerminalErpBridge(
+                connection,
+                authenticated_actor_id=actor_id,
+                account_active=lambda uid:
+                    accounts.get(uid) is True,
+                permission_registered=lambda code:
+                    code in PERMISSION_CODES
+                    and code in ERP_PERMISSION_INDEX,
+                runtime_enabled=True,
+            )
+
+            return bridge(
+                actor_id,
+                "manage_photos",
+                None,
+                user_id,
+            ) is True
+
+    except Exception:
+        current_app.logger.exception(
+            "Employee photo authorization failed"
+        )
+        return False
+
+
+def _wccr_employee_photo_csrf_v1(user_id):
+    import hashlib
+    import hmac
+    from services.terminal_employee_policy_http_v1 import (
+        terminal_policy_csrf,
+    )
+
+    token = terminal_policy_csrf(
+        current_user.id,
+        user_id,
+    )
+
+    return hmac.new(
+        token.encode("ascii"),
+        b"WCCR:EMPLOYEE:PHOTO:V1",
+        hashlib.sha256,
+    ).hexdigest()
+
+
+@inventory_bp.route(
+    "/attendance-payroll/employee-photo/<int:user_id>",
+    methods=["GET", "POST"]
+)
+@login_required
+def terminal_employee_photo_v1(user_id):
+    import hmac
+    import sqlite3
+    from services.terminal_employee_photo_operations_v1 import (
+        EmployeePhotoOperations,
+    )
+    from services.terminal_employee_photo_audit_v1 import (
+        PhotoAuditRejected,
+    )
+    from services.terminal_employee_photo_v1 import (
+        EmployeePhotoStore,
+        PhotoRejected,
+        MAX_UPLOAD,
+    )
+
+    if not _wccr_employee_photo_allowed_v1(user_id):
+        abort(403)
+
+    store = EmployeePhotoStore(
+        current_app.instance_path
+    )
+
+    if request.method == "GET":
+        data = store.read(user_id)
+
+        if data is None:
+            abort(404)
+
+        response = current_app.response_class(
+            data,
+            mimetype="image/jpeg",
+        )
+
+        response.headers["Cache-Control"] = (
+            "private, no-store, max-age=0"
+        )
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cross-Origin-Resource-Policy"] = (
+            "same-origin"
+        )
+
+        return response
+
+    # Limit multipart parsing before accessing form data.
+    if (
+        request.content_length is None
+        or request.content_length > MAX_UPLOAD + 65536
+    ):
+        abort(413)
+
+    token = request.form.get("photo_csrf", "")
+
+    if (
+        len(token) != 64
+        or not token.isascii()
+        or not hmac.compare_digest(
+            token,
+            _wccr_employee_photo_csrf_v1(user_id),
+        )
+    ):
+        abort(403)
+
+    action = request.form.get("photo_action")
+
+    if action not in ("save", "delete"):
+        abort(400)
+
+    try:
+        operations = EmployeePhotoOperations(
+            current_app.instance_path
+        )
+
+        if action == "save":
+            uploaded = request.files.getlist("photo")
+
+            if len(uploaded) != 1:
+                raise PhotoRejected("Select one photo")
+
+            raw = uploaded[0].stream.read(
+                MAX_UPLOAD + 1
+            )
+
+            operations.save(
+                current_user.id,
+                user_id,
+                raw
+            )
+
+            current_app.logger.info(
+                "WCCR_EMPLOYEE_PHOTO_SAVED actor=%s employee=%s",
+                current_user.id,
+                user_id,
+            )
+
+            flash("Employee photo saved.", "success")
+
+        else:
+            removed = operations.delete(
+                current_user.id,
+                user_id
+            )
+
+            if removed:
+                current_app.logger.info(
+                    "WCCR_EMPLOYEE_PHOTO_REMOVED actor=%s employee=%s",
+                    current_user.id,
+                    user_id,
+                )
+
+            flash("Employee photo removed.", "success")
+
+    except (
+        sqlite3.Error,
+        PhotoAuditRejected,
+    ):
+        current_app.logger.exception(
+            "Employee photo audit operation failed"
+        )
+        flash(
+            "Photo operation could not be confirmed. "
+            "Contact the administrator.",
+            "danger"
+        )
+
+    except PhotoRejected as exc:
+        from services.terminal_employee_photo_operations_v1 import (
+            PhotoOperationRejected,
+        )
+
+        if isinstance(exc, PhotoOperationRejected):
+            flash(str(exc), "warning")
+        else:
+            flash(
+                "Invalid photo. Select a JPEG, PNG or WebP "
+                "image up to 8 MB.",
+                "warning",
+            )
+
+    except OSError:
+        current_app.logger.exception(
+            "Employee photo storage operation failed"
+        )
+        flash("Unable to update employee photo.", "danger")
+
+    return redirect(
+        url_for("inventory.attendance_employee_settings_v1"),
+        code=303,
+    )
+
+

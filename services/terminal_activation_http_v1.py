@@ -355,6 +355,27 @@ def dispatch(operation, maximum):
 
             return failure(503)
 
+        # WCCR_ACTIVATION_HTTPS_V2
+        # Enforce the original WSGI transport.
+        # Never trust client-supplied forwarding headers.
+
+        original = request.environ.get(
+            "werkzeug.proxy_fix.orig"
+        )
+
+        if original is not None:
+            if type(original) is not dict:
+                raise HttpRejected(403)
+
+            scheme = original.get("wsgi.url_scheme")
+        else:
+            scheme = request.environ.get(
+                "wsgi.url_scheme"
+            )
+
+        if scheme != "https":
+            raise HttpRejected(403)
+
         peer = transport_peer()
 
         raw = read_body(maximum)

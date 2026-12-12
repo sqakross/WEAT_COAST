@@ -232,6 +232,19 @@ def resolve_fingerprint(connection, terminal_uid, fingerprint_id):
           AND t.enabled = 1
           AND p.enabled = 1
           AND u.employee_time_tracking_enabled = 1
+          -- WCCR_EMPLOYEE_DELETE_LOOKUP_GUARD_V1
+          AND NOT EXISTS (
+              SELECT 1
+              FROM wccr_terminal_employee_delete_v1 AS ed
+              JOIN wccr_terminal_maintenance_approval_v1 AS ma
+                ON ma.approval_id = ed.approval_id
+              WHERE ed.user_id = f.user_id
+                AND ma.state IN (
+                    'approved',
+                    'dispatched',
+                    'recovery_required'
+                )
+          )
         """,
         (terminal_uid, fingerprint_id)
     ).fetchone()
