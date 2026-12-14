@@ -265,7 +265,11 @@ class PersistentActivationGuard:
 
         return int(value * 1000)
 
-    def _admit(self, *, scope, identity, limit):
+    def _admit(
+        self, *, scope, identity, limit,
+        global_limit=GLOBAL_REQUEST_LIMIT,
+        identity_prefix=""
+    ):
 
         denied = False
 
@@ -333,13 +337,18 @@ class PersistentActivationGuard:
                         SELECT COUNT(*)
                         FROM guard_events
                         WHERE scope=?
+                          AND (
+                            (? = '' AND identity NOT LIKE 'session:%')
+                            OR
+                            (? = 'session:' AND identity LIKE 'session:%')
+                          )
                         """,
-                        (scope,)
+                        (scope, identity_prefix, identity_prefix)
                     ).fetchone()[0]
 
                     denied = (
                         count >= limit
-                        or total >= GLOBAL_REQUEST_LIMIT
+                        or total >= global_limit
                     )
 
                     if not denied:
@@ -384,6 +393,16 @@ class PersistentActivationGuard:
             scope="peer",
             identity=canonical_ip(peer_ip),
             limit=IP_REQUEST_LIMIT
+        )
+
+    # WCCR_SESSION_ADMISSION_BUDGET_V1
+    def admit_session_peer(self, *, peer_ip):
+        self._admit(
+            scope="peer",
+            identity="session:" + canonical_ip(peer_ip),
+            limit=120,
+            global_limit=600,
+            identity_prefix="session:"
         )
 
     def admit_terminal(self, *, terminal_uid):

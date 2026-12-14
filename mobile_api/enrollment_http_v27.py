@@ -863,7 +863,21 @@ def wccr_terminal_enrollment_recovery_v2():
 
 # WCCR_FINGERPRINT_MANAGEMENT_UI_V1
 
-_WCCR_FINGERPRINT_PAGE_V1 = '\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Fingerprint Management</title>\n<style>\n*{box-sizing:border-box}\nbody{margin:0;background:#f4f6fa;color:#172235;\nfont-family:Arial,Helvetica,sans-serif}\nmain{max-width:820px;margin:32px auto;padding:16px}\nh1{font-size:26px;margin:0 0 8px}\nh2{font-size:19px;margin:0 0 16px}\np{line-height:1.5}\na{color:#255c9e;text-decoration:none}\n.panel{background:white;border:1px solid #e2e8f0;\nborder-radius:14px;padding:24px;margin-top:20px}\nlabel{display:block;font-weight:600;margin-bottom:8px}\nselect{width:100%;padding:12px;border:1px solid #cbd5e1;\nborder-radius:8px;background:white;font-size:15px}\nbutton{border:0;border-radius:8px;padding:12px 18px;\nbackground:#255c9e;color:white;font-weight:600;\nfont-size:14px;cursor:pointer}\nbutton:disabled{opacity:.5;cursor:not-allowed}\n.muted{color:#64748b;font-size:14px}\n.status{padding:14px;border-radius:8px;background:#edf2f7;\nmargin:18px 0;font-weight:600}\n.registered{background:#e3f5e9;color:#176b39}\n.waiting,.enrolling{background:#fff2d6;color:#865800}\n.recovery{background:#fee2e2;color:#991b1b}\n.notice{padding:14px;border-radius:8px;background:#e8f0fc}\n.error{background:#fee2e2;color:#991b1b}\n.field{margin-bottom:20px}\nheader{display:flex;justify-content:space-between;\ngap:16px;flex-wrap:wrap;align-items:center}\n\n.terminal-name{\n    font-size:16px;\n    font-weight:600;\n    padding:12px;\n    background:#f1f5f9;\n    border-radius:8px\n}\n[hidden]{display:none!important}\n#wccrRegisterButton{\n    min-height:44px;\n    width:100%;\n    font-size:15px\n}\n</style>\n</head>\n<body>\n<main>\n<header>\n<div>\n<h1>Fingerprint Terminals</h1>\n<p class="muted">Manage employee fingerprints.</p>\n\n<!-- WCCR_USER_FINGERPRINT_INTEGRATION_V1 -->\n<p style="margin:12px 0 0;">\n    <a href="/users"\n       style="font-size:14px;text-decoration:none;">\n        &larr; Back to User Management\n    </a>\n</p>\n</div>\n</header>\n<!-- WCCR_UNIFIED_TERMINAL_NAVIGATION_V1 -->\n<nav aria-label="Fingerprint terminal management" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;padding:8px;background:white;border:1px solid #e2e8f0;border-radius:12px;"><a href="/api/mobile/admin/v2/enrollment/devices#terminals" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#edf2f7;color:#334155;">Terminals</a><a href="/api/mobile/admin/v2/terminals/fingerprints?terminal_id={{ terminal_id or \'\' }}" aria-current="page" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#255c9e;color:white;">Employees</a><a href="/api/mobile/admin/v2/terminals/scanner-management?terminal_id={{ terminal_id or \'\' }}" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#edf2f7;color:#334155;">Maintenance</a></nav>\n\n\n{% if message %}\n<p class="notice" role="status">{{ message }}</p>\n{% endif %}\n\n<section class="panel">\n<form method="get" id="wccrSelectionForm">\n<div class="field">\n{% if terminals|length == 1 %}\n<label>Terminal</label>\n<div class="terminal-name">\n{{ terminals[0][1] }}\n</div>\n{% else %}\n<label for="terminal">Terminal</label>\n{% endif %}\n<select id="terminal"\nname="terminal_id" required\n{% if terminals|length == 1 %}hidden{% endif %}>\n{% for terminal in terminals %}\n<option value="{{ terminal[0] }}"\n{% if terminal[0] == terminal_id %}selected{% endif %}>\n{{ terminal[1] }}\n</option>\n{% endfor %}\n</select>\n</div>\n\n<div class="field">\n<label for="employee">Employee</label>\n<select id="employee" name="user_id" required>\n<option value="">Select employee</option>\n{% for employee in employees %}\n<option value="{{ employee[0] }}"\n{% if employee[0] == user_id %}selected{% endif %}>\n{{ employee[1] }}\n</option>\n{% endfor %}\n</select>\n</div>\n<button type="submit"\nid="wccrViewEmployee">\nView Employee\n</button>\n</form>\n</section>\n\n{% if selected %}\n<section class="panel">\n<h2>{{ selected }}</h2>\n\n<div style="margin:20px 0;">\n    <div style="display:flex;justify-content:space-between;\n                align-items:center;gap:12px;">\n        <strong>Employee Fingerprints</strong>\n        <span class="muted">\n            {{ registered_count }} of 2 registered\n        </span>\n    </div>\n\n    <div style="height:7px;background:#e2e8f0;\n                border-radius:8px;margin:12px 0 18px;\n                overflow:hidden;">\n        <div style="height:7px;background:#198754;\n                    width:{{ registered_count * 50 }}%;">\n        </div>\n    </div>\n\n    {% for finger in fingerprint_slots %}\n\n    <div style="border:1px solid #dce3ed;\n                border-radius:10px;padding:16px;\n                margin-bottom:12px;">\n\n        <div style="display:flex;align-items:center;\n                    justify-content:space-between;gap:12px;">\n\n            <strong>Fingerprint {{ finger.slot }}</strong>\n\n            {% if finger.state == "active" %}\n                <span style="color:#176b39;font-weight:600;">\n                    Registered\n                </span>\n            {% elif finger.state == "pending" %}\n                <span style="color:#865800;">\n                    Registration in progress\n                </span>\n            {% elif finger.state == "recovery_required" %}\n                <span style="color:#991b1b;">\n                    Recovery required\n                </span>\n            {% elif finger.state == "unverified" %}\n                <span style="color:#991b1b;">\n                    Verification required\n                </span>\n            {% else %}\n                <span class="muted">Not registered</span>\n            {% endif %}\n\n        </div>\n\n        {% if finger.fingerprint_id is not none %}\n        <p class="muted" style="margin:8px 0 0;">\n            Fingerprint ID: {{ finger.fingerprint_id }}\n        </p>\n        {% endif %}\n\n    </div>\n\n    {% endfor %}\n</div>\n\n<div id="wccrFingerprintStatus"\nclass="status {{ status_class }}"\ndata-state="{{ status_class }}"\nrole="status" aria-live="polite">\n{{ status_label }}\n</div>\n\n{% if recovery_binding %}\n<div style="margin-top:16px;padding:14px;\n            border:1px solid #d1d5db;border-radius:8px;">\n\n    {% if recovery_pending %}\n\n    <strong>Waiting for Terminal</strong>\n\n    <p>The terminal is checking the scanner.\n       Keep the terminal online.</p>\n\n    {% else %}\n\n    <strong>Interrupted Registration</strong>\n\n    <p>Resolve the interrupted registration before\n       registering this employee again.</p>\n\n    <p>No physical fingerprint will be deleted.</p>\n\n    <form method="post">\n\n        <input type="hidden"\n               name="action"\n               value="resolve_recovery">\n\n        <input type="hidden"\n               name="terminal_id"\n               value="{{ terminal_id }}">\n\n        <input type="hidden"\n               name="user_id"\n               value="{{ user_id }}">\n\n        <input type="hidden"\n               name="binding_id"\n               value="{{ recovery_binding }}">\n\n        <input type="hidden"\n               name="csrf"\n               value="{{ recovery_base_csrf }}">\n\n        <input type="hidden"\n               name="recovery_csrf"\n               value="{{ recovery_csrf }}">\n\n        <button type="submit">\n            Resolve Recovery\n        </button>\n\n    \n        <input type="hidden" name="wccr_admin_csrf"\nvalue="{{ wccr_admin_csrf }}">\n</form>\n\n    {% endif %}\n\n</div>\n{% endif %}\n\n{% if can_register %}\n<form method="post" id="wccrRegisterForm">\n<input type="hidden" name="terminal_id"\nvalue="{{ terminal_id }}">\n<input type="hidden" name="user_id"\nvalue="{{ user_id }}">\n<input type="hidden" name="csrf"\nvalue="{{ csrf }}">\n<input type="hidden" name="wccr_admin_csrf"\nvalue="{{ wccr_admin_csrf }}">\n<!-- WCCR_FINGERPRINT_DUAL_CSRF_V1 -->\n<button type="submit"\nid="wccrRegisterButton">\nRegister Fingerprint {{ next_finger_slot }}\n</button>\n</form>\n<p class="muted">\nAsk the employee to follow the instructions on the terminal. {% if next_finger_slot == 2 %}Use a different finger from Fingerprint 1.{% endif %}\n</p>\n{% elif status_class == "waiting" %}\n<p>Waiting for the terminal to receive the registration request.</p>\n{% elif status_class == "enrolling" %}\n<p>Follow the fingerprint registration instructions on the terminal.</p>\n{% elif status_class == "recovery" %}\n<p>Registration was interrupted. Administrator assistance is required.</p>\n{% endif %}\n<a id="wccrRefreshStatus"\nhref="?terminal_id={{ terminal_id }}&amp;user_id={{ user_id }}">\nRefresh Status\n</a>\n</section>\n{% endif %}\n</main>\n<!-- WCCR_FINGERPRINT_UI_SIMPLE_V1 -->\n<script>\n(function () {\n    "use strict";\n\n    const form = document.getElementById(\n        "wccrSelectionForm"\n    );\n\n    const terminal = document.getElementById(\n        "terminal"\n    );\n\n    const employee = document.getElementById(\n        "employee"\n    );\n\n    const view = document.getElementById(\n        "wccrViewEmployee"\n    );\n\n    const refresh = document.getElementById(\n        "wccrRefreshStatus"\n    );\n\n    const registration = document.getElementById(\n        "wccrRegisterForm"\n    );\n\n    const registerButton = document.getElementById(\n        "wccrRegisterButton"\n    );\n\n    const status = document.getElementById(\n        "wccrFingerprintStatus"\n    );\n\n    let navigating = false;\n    let submitting = false;\n    let timer = null;\n\n    function cancelRefresh() {\n\n        if (timer !== null) {\n            window.clearTimeout(timer);\n            timer = null;\n        }\n    }\n\n    function openSelection(clearEmployee) {\n\n        if (navigating || submitting) return;\n\n        navigating = true;\n        cancelRefresh();\n\n        const url = new URL(\n            window.location.href\n        );\n\n        url.search = "";\n\n        url.searchParams.set(\n            "terminal_id",terminal.value\n        );\n\n        if (!clearEmployee && employee.value) {\n\n            url.searchParams.set(\n                "user_id",employee.value\n            );\n        }\n\n        window.location.assign(url.toString());\n    }\n\n    if (form && terminal && employee && view) {\n\n        terminal.addEventListener(\n            "change",\n            function () {\n                openSelection(true);\n            }\n        );\n\n        employee.addEventListener(\n            "change",\n            function () {\n                openSelection(false);\n            }\n        );\n\n        view.hidden = true;\n    }\n\n    if (registration && registerButton) {\n\n        registration.addEventListener(\n            "submit",\n            function (event) {\n\n                if (submitting || navigating) {\n                    event.preventDefault();\n                    return;\n                }\n\n                submitting = true;\n                cancelRefresh();\n\n                registerButton.disabled = true;\n\n                registerButton.textContent =\n                    "Starting registration...";\n            }\n        );\n    }\n\n    function scheduleRefresh() {\n\n        cancelRefresh();\n\n        if (\n            navigating ||\n            submitting ||\n            document.hidden ||\n            !status\n        ) {\n            return;\n        }\n\n        const state = status.dataset.state;\n\n        if (\n            state !== "waiting" &&\n            state !== "enrolling"\n        ) {\n            return;\n        }\n\n        timer = window.setTimeout(\n            function () {\n\n                if (\n                    !document.hidden &&\n                    !navigating &&\n                    !submitting\n                ) {\n                    window.location.reload();\n                }\n            },\n            3000\n        );\n    }\n\n    if (refresh && status) {\n\n        const state = status.dataset.state;\n\n        if (\n            state === "waiting" ||\n            state === "enrolling"\n        ) {\n            refresh.hidden = true;\n        }\n    }\n\n    document.addEventListener(\n        "visibilitychange",\n        scheduleRefresh\n    );\n\n    window.addEventListener(\n        "pagehide",\n        cancelRefresh\n    );\n\n    window.addEventListener(\n        "pageshow",\n        function (event) {\n\n            if (event.persisted) {\n                window.location.reload();\n            }\n        }\n    );\n\n    scheduleRefresh();\n\n})();\n</script>\n</body>\n</html>\n'
+_WCCR_FINGERPRINT_PAGE_V1 = '\n<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Fingerprint Management</title>\n<style>\n*{box-sizing:border-box}\nbody{margin:0;background:#f4f6fa;color:#172235;\nfont-family:Arial,Helvetica,sans-serif}\nmain{max-width:820px;margin:32px auto;padding:16px}\nh1{font-size:26px;margin:0 0 8px}\nh2{font-size:19px;margin:0 0 16px}\np{line-height:1.5}\na{color:#255c9e;text-decoration:none}\n.panel{background:white;border:1px solid #e2e8f0;\nborder-radius:14px;padding:24px;margin-top:20px}\nlabel{display:block;font-weight:600;margin-bottom:8px}\nselect{width:100%;padding:12px;border:1px solid #cbd5e1;\nborder-radius:8px;background:white;font-size:15px}\nbutton{border:0;border-radius:8px;padding:12px 18px;\nbackground:#255c9e;color:white;font-weight:600;\nfont-size:14px;cursor:pointer}\nbutton:disabled{opacity:.5;cursor:not-allowed}\n.muted{color:#64748b;font-size:14px}\n.status{padding:14px;border-radius:8px;background:#edf2f7;\nmargin:18px 0;font-weight:600}\n.registered{background:#e3f5e9;color:#176b39}\n.waiting,.enrolling{background:#fff2d6;color:#865800}\n.recovery{background:#fee2e2;color:#991b1b}\n.notice{padding:14px;border-radius:8px;background:#e8f0fc}\n.error{background:#fee2e2;color:#991b1b}\n.field{margin-bottom:20px}\nheader{display:flex;justify-content:space-between;\ngap:16px;flex-wrap:wrap;align-items:center}\n\n.terminal-name{\n    font-size:16px;\n    font-weight:600;\n    padding:12px;\n    background:#f1f5f9;\n    border-radius:8px\n}\n[hidden]{display:none!important}\n#wccrRegisterButton{\n    min-height:44px;\n    width:100%;\n    font-size:15px\n}\n</style>\n</head>\n<body>\n<main>\n<header>\n<div>\n<h1>Fingerprint Terminals</h1>\n<p class="muted">Manage employee fingerprints.</p>\n\n<!-- WCCR_USER_FINGERPRINT_INTEGRATION_V1 -->\n<p style="margin:12px 0 0;">\n    <a href="/users"\n       style="font-size:14px;text-decoration:none;">\n        &larr; Back to User Management\n    </a>\n</p>\n</div>\n</header>\n<!-- WCCR_UNIFIED_TERMINAL_NAVIGATION_V1 -->\n<nav aria-label="Fingerprint terminal management" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;padding:8px;background:white;border:1px solid #e2e8f0;border-radius:12px;"><a href="/api/mobile/admin/v2/enrollment/devices#terminals" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#edf2f7;color:#334155;">Terminals</a><a href="/api/mobile/admin/v2/terminals/fingerprints?terminal_id={{ terminal_id or \'\' }}" aria-current="page" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#255c9e;color:white;">Employees</a><a href="/api/mobile/admin/v2/terminals/scanner-management?terminal_id={{ terminal_id or \'\' }}" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#edf2f7;color:#334155;">Maintenance</a></nav>\n\n\n{% if message %}\n<p class="notice" role="status">{{ message }}</p>\n{% endif %}\n\n<section class="panel">\n<form method="get" id="wccrSelectionForm">\n<div class="field">\n{% if terminals|length == 1 %}\n<label>Terminal</label>\n<div class="terminal-name">\n{{ terminals[0][1] }}\n</div>\n{% else %}\n<label for="terminal">Terminal</label>\n{% endif %}\n<select id="terminal"\nname="terminal_id" required\n{% if terminals|length == 1 %}hidden{% endif %}>\n{% for terminal in terminals %}\n<option value="{{ terminal[0] }}"\n{% if terminal[0] == terminal_id %}selected{% endif %}>\n{{ terminal[1] }}\n</option>\n{% endfor %}\n</select>\n</div>\n\n<div class="field">\n<label for="employee">Employee</label>\n<select id="employee" name="user_id" required>\n<option value="">Select employee</option>\n{% for employee in employees %}\n<option value="{{ employee[0] }}"\n{% if employee[0] == user_id %}selected{% endif %}>\n{{ employee[1] }}\n</option>\n{% endfor %}\n</select>\n</div>\n<button type="submit"\nid="wccrViewEmployee">\nView Employee\n</button>\n</form>\n</section>\n\n{% if selected %}\n<section class="panel">\n<h2>{{ selected }}</h2>\n\n<div style="margin:20px 0;">\n    <div style="display:flex;justify-content:space-between;\n                align-items:center;gap:12px;">\n        <strong>Employee Fingerprints</strong>\n        <span class="muted">\n            {{ registered_count }} of 2 registered\n        </span>\n    </div>\n\n    <div style="height:7px;background:#e2e8f0;\n                border-radius:8px;margin:12px 0 18px;\n                overflow:hidden;">\n        <div style="height:7px;background:#198754;\n                    width:{{ registered_count * 50 }}%;">\n        </div>\n    </div>\n\n    {% for finger in fingerprint_slots %}\n\n    <div style="border:1px solid #dce3ed;\n                border-radius:10px;padding:16px;\n                margin-bottom:12px;">\n\n        <div style="display:flex;align-items:center;\n                    justify-content:space-between;gap:12px;">\n\n            <strong>Fingerprint {{ finger.slot }}</strong>\n\n            {% if finger.state == "active" %}\n                <span style="color:#176b39;font-weight:600;">\n                    Registered\n                </span>\n            {% elif finger.state == "pending" %}\n                <span style="color:#865800;">\n                    Registration in progress\n                </span>\n            {% elif finger.state == "recovery_required" %}\n                <span style="color:#991b1b;">\n                    Recovery required\n                </span>\n            {% elif finger.state == "unverified" %}\n                <span style="color:#991b1b;">\n                    Verification required\n                </span>\n            {% else %}\n                <span class="muted">Not registered</span>\n            {% endif %}\n\n        </div>\n\n        {% if finger.fingerprint_id is not none %}\n        <p class="muted" style="margin:8px 0 0;">\n            Fingerprint ID: {{ finger.fingerprint_id }}\n        </p>\n        {% endif %}\n\n        <!-- WCCR_EMPLOYEE_DELETE_UI_V1 -->\n        {% if finger.state == "active" and delete_authorized %}\n\n        {% if delete_operation %}\n        <p class="muted">\n            Maintenance operation:\n            {{ delete_operation|replace(\'_\',\' \')|title }}\n        </p>\n\n        {% elif delete_snapshot_id\n                and finger.fingerprint_id in delete_inventory %}\n\n        <details style="margin-top:12px;">\n            <summary style="color:#991b1b;cursor:pointer;\n                            font-weight:600;">\n                Delete Fingerprint {{ finger.slot }}\n            </summary>\n\n            <form method="post" style="margin-top:12px;">\n                <input type="hidden" name="action"\n                       value="delete_employee_fingerprint">\n                <input type="hidden" name="terminal_id"\n                       value="{{ terminal_id }}">\n                <input type="hidden" name="user_id"\n                       value="{{ user_id }}">\n                <input type="hidden" name="finger_slot"\n                       value="{{ finger.slot }}">\n                <input type="hidden" name="target_id"\n                       value="{{ finger.fingerprint_id }}">\n                <input type="hidden" name="snapshot_request_id"\n                       value="{{ delete_snapshot_id }}">\n                <input type="hidden" name="csrf"\n                       value="{{ delete_csrf }}">\n                <input type="hidden" name="wccr_admin_csrf"\n                       value="{{ wccr_admin_csrf }}">\n\n                <p class="muted">\n                    Only this fingerprint will be removed.\n                    The other fingerprint will not be deleted.\n                </p>\n\n                <label>\n                    <input type="checkbox"\n                           name="confirmed"\n                           value="yes" required>\n                    Confirm permanent deletion\n                </label>\n\n                <button type="submit"\n                        style="background:#a12626;">\n                    Delete Fingerprint {{ finger.slot }}\n                </button>\n            </form>\n        </details>\n\n        {% else %}\n\n        <!-- WCCR_EMPLOYEE_INVENTORY_REQUEST_UI_V1 -->\n\n        <details style="margin-top:12px;">\n            <summary style="color:#991b1b;cursor:pointer;\n                            font-weight:600;">\n                Delete Fingerprint {{ finger.slot }}\n            </summary>\n\n            {% if delete_snapshot_id %}\n\n            <p class="muted">\n                This fingerprint ID was not found in the\n                verified scanner inventory.\n                Deletion is blocked.\n            </p>\n\n            {% elif inventory_request_pending %}\n\n            <p class="notice" role="status">\n                Waiting for scanner inventory.\n                Keep the terminal online.\n            </p>\n\n            <p class="muted">\n                Refresh status to check whether the\n                terminal has completed the request.\n            </p>\n\n            {% elif inventory_request_available %}\n\n            <p class="muted">\n                Fresh scanner inventory is required\n                before this fingerprint can be deleted.\n            </p>\n\n            <form method="post" style="margin-top:12px;">\n                <input type="hidden" name="action"\n                       value="request_scanner_inventory">\n                <input type="hidden" name="terminal_id"\n                       value="{{ terminal_id }}">\n                <input type="hidden" name="user_id"\n                       value="{{ user_id }}">\n                <input type="hidden" name="csrf"\n                       value="{{ delete_csrf }}">\n                <input type="hidden" name="wccr_admin_csrf"\n                       value="{{ wccr_admin_csrf }}">\n\n                <button type="submit">\n                    Request Scanner Inventory\n                </button>\n            </form>\n\n            {% else %}\n\n            <p class="muted">\n                Inventory request service is not available.\n            </p>\n\n            {% endif %}\n        </details>\n\n        {% endif %}\n        {% endif %}\n\n    </div>\n\n    {% endfor %}\n</div>\n\n<div id="wccrFingerprintStatus"\nclass="status {{ status_class }}"\ndata-state="{{ status_class }}"\nrole="status" aria-live="polite">\n{{ status_label }}\n</div>\n\n{% if recovery_binding %}\n<div style="margin-top:16px;padding:14px;\n            border:1px solid #d1d5db;border-radius:8px;">\n\n    {% if recovery_pending %}\n\n    <strong>Waiting for Terminal</strong>\n\n    <p>The terminal is checking the scanner.\n       Keep the terminal online.</p>\n\n    {% else %}\n\n    <strong>Interrupted Registration</strong>\n\n    <p>Resolve the interrupted registration before\n       registering this employee again.</p>\n\n    <p>No physical fingerprint will be deleted.</p>\n\n    <form method="post">\n\n        <input type="hidden"\n               name="action"\n               value="resolve_recovery">\n\n        <input type="hidden"\n               name="terminal_id"\n               value="{{ terminal_id }}">\n\n        <input type="hidden"\n               name="user_id"\n               value="{{ user_id }}">\n\n        <input type="hidden"\n               name="binding_id"\n               value="{{ recovery_binding }}">\n\n        <input type="hidden"\n               name="csrf"\n               value="{{ recovery_base_csrf }}">\n\n        <input type="hidden"\n               name="recovery_csrf"\n               value="{{ recovery_csrf }}">\n\n        <button type="submit">\n            Resolve Recovery\n        </button>\n\n    \n        <input type="hidden" name="wccr_admin_csrf"\nvalue="{{ wccr_admin_csrf }}">\n</form>\n\n    {% endif %}\n\n</div>\n{% endif %}\n\n{% if can_register %}\n<form method="post" id="wccrRegisterForm">\n<input type="hidden" name="terminal_id"\nvalue="{{ terminal_id }}">\n<input type="hidden" name="user_id"\nvalue="{{ user_id }}">\n<input type="hidden" name="csrf"\nvalue="{{ csrf }}">\n<input type="hidden" name="wccr_admin_csrf"\nvalue="{{ wccr_admin_csrf }}">\n<!-- WCCR_FINGERPRINT_DUAL_CSRF_V1 -->\n<button type="submit"\nid="wccrRegisterButton">\nRegister Fingerprint {{ next_finger_slot }}\n</button>\n</form>\n<p class="muted">\nAsk the employee to follow the instructions on the terminal. {% if next_finger_slot == 2 %}Use a different finger from Fingerprint 1.{% endif %}\n</p>\n{% elif status_class == "waiting" %}\n<p>Waiting for the terminal to receive the registration request.</p>\n{% elif status_class == "enrolling" %}\n<p>Follow the fingerprint registration instructions on the terminal.</p>\n{% elif status_class == "recovery" %}\n<p>Registration was interrupted. Administrator assistance is required.</p>\n{% endif %}\n<a id="wccrRefreshStatus"\nhref="?terminal_id={{ terminal_id }}&amp;user_id={{ user_id }}">\nRefresh Status\n</a>\n</section>\n{% endif %}\n</main>\n<!-- WCCR_FINGERPRINT_UI_SIMPLE_V1 -->\n<script>\n(function () {\n    "use strict";\n\n    const form = document.getElementById(\n        "wccrSelectionForm"\n    );\n\n    const terminal = document.getElementById(\n        "terminal"\n    );\n\n    const employee = document.getElementById(\n        "employee"\n    );\n\n    const view = document.getElementById(\n        "wccrViewEmployee"\n    );\n\n    const refresh = document.getElementById(\n        "wccrRefreshStatus"\n    );\n\n    const registration = document.getElementById(\n        "wccrRegisterForm"\n    );\n\n    const registerButton = document.getElementById(\n        "wccrRegisterButton"\n    );\n\n    const status = document.getElementById(\n        "wccrFingerprintStatus"\n    );\n\n    let navigating = false;\n    let submitting = false;\n    let timer = null;\n\n    function cancelRefresh() {\n\n        if (timer !== null) {\n            window.clearTimeout(timer);\n            timer = null;\n        }\n    }\n\n    function openSelection(clearEmployee) {\n\n        if (navigating || submitting) return;\n\n        navigating = true;\n        cancelRefresh();\n\n        const url = new URL(\n            window.location.href\n        );\n\n        url.search = "";\n\n        url.searchParams.set(\n            "terminal_id",terminal.value\n        );\n\n        if (!clearEmployee && employee.value) {\n\n            url.searchParams.set(\n                "user_id",employee.value\n            );\n        }\n\n        window.location.assign(url.toString());\n    }\n\n    if (form && terminal && employee && view) {\n\n        terminal.addEventListener(\n            "change",\n            function () {\n                openSelection(true);\n            }\n        );\n\n        employee.addEventListener(\n            "change",\n            function () {\n                openSelection(false);\n            }\n        );\n\n        view.hidden = true;\n    }\n\n    if (registration && registerButton) {\n\n        registration.addEventListener(\n            "submit",\n            function (event) {\n\n                if (submitting || navigating) {\n                    event.preventDefault();\n                    return;\n                }\n\n                submitting = true;\n                cancelRefresh();\n\n                registerButton.disabled = true;\n\n                registerButton.textContent =\n                    "Starting registration...";\n            }\n        );\n    }\n\n    function scheduleRefresh() {\n\n        cancelRefresh();\n\n        if (\n            navigating ||\n            submitting ||\n            document.hidden ||\n            !status\n        ) {\n            return;\n        }\n\n        const state = status.dataset.state;\n\n        if (\n            state !== "waiting" &&\n            state !== "enrolling"\n        ) {\n            return;\n        }\n\n        timer = window.setTimeout(\n            function () {\n\n                if (\n                    !document.hidden &&\n                    !navigating &&\n                    !submitting\n                ) {\n                    window.location.reload();\n                }\n            },\n            3000\n        );\n    }\n\n    if (refresh && status) {\n\n        const state = status.dataset.state;\n\n        if (\n            state === "waiting" ||\n            state === "enrolling"\n        ) {\n            refresh.hidden = true;\n        }\n    }\n\n    document.addEventListener(\n        "visibilitychange",\n        scheduleRefresh\n    );\n\n    window.addEventListener(\n        "pagehide",\n        cancelRefresh\n    );\n\n    window.addEventListener(\n        "pageshow",\n        function (event) {\n\n            if (event.persisted) {\n                window.location.reload();\n            }\n        }\n    );\n\n    scheduleRefresh();\n\n})();\n</script>\n</body>\n</html>\n'
+
+_WCCR_FINGERPRINT_PAGE_V1 = _WCCR_FINGERPRINT_PAGE_V1.replace('<body>\n<main>\n<header>\n<div>\n<h1>Fingerprint Terminals</h1>\n<p class="muted">Manage employee fingerprints.</p>\n\n<!-- WCCR_USER_FINGERPRINT_INTEGRATION_V1 -->\n<p style="margin:12px 0 0;">\n    <a href="/users"\n       style="font-size:14px;text-decoration:none;">\n        &larr; Back to User Management\n    </a>\n</p>\n</div>\n</header>\n<!-- WCCR_UNIFIED_TERMINAL_NAVIGATION_V1 -->\n<nav aria-label="Fingerprint terminal management" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;padding:8px;background:white;border:1px solid #e2e8f0;border-radius:12px;"><a href="/api/mobile/admin/v2/enrollment/devices#terminals" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#edf2f7;color:#334155;">Terminals</a><a href="/api/mobile/admin/v2/terminals/fingerprints?terminal_id={{ terminal_id or \'\' }}" aria-current="page" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#255c9e;color:white;">Employees</a><a href="/api/mobile/admin/v2/terminals/scanner-management?terminal_id={{ terminal_id or \'\' }}" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#edf2f7;color:#334155;">Maintenance</a></nav>\n\n\n{% if message %}\n<p class="notice" role="status">{{ message }}</p>\n{% endif %}\n\n<section class="panel">\n<form method="get" id="wccrSelectionForm">\n<div class="field">\n{% if terminals|length == 1 %}\n<label>Terminal</label>\n<div class="terminal-name">\n{{ terminals[0][1] }}\n</div>\n{% else %}\n<label for="terminal">Terminal</label>\n{% endif %}\n<select id="terminal"\nname="terminal_id" required\n{% if terminals|length == 1 %}hidden{% endif %}>\n{% for terminal in terminals %}\n<option value="{{ terminal[0] }}"\n{% if terminal[0] == terminal_id %}selected{% endif %}>\n{{ terminal[1] }}\n</option>\n{% endfor %}\n</select>\n</div>\n\n<div class="field">\n<label for="employee">Employee</label>\n<select id="employee" name="user_id" required>\n<option value="">Select employee</option>\n{% for employee in employees %}\n<option value="{{ employee[0] }}"\n{% if employee[0] == user_id %}selected{% endif %}>\n{{ employee[1] }}\n</option>\n{% endfor %}\n</select>\n</div>\n<button type="submit"\nid="wccrViewEmployee">\nView Employee\n</button>\n</form>\n</section>\n\n{% if selected %}\n<section class="panel">\n<h2>{{ selected }}</h2>\n\n<div style="margin:20px 0;">\n    <div style="display:flex;justify-content:space-between;\n                align-items:center;gap:12px;">\n        <strong>Employee Fingerprints</strong>\n        <span class="muted">\n            {{ registered_count }} of 2 registered\n        </span>\n    </div>\n\n    <div style="height:7px;background:#e2e8f0;\n                border-radius:8px;margin:12px 0 18px;\n                overflow:hidden;">\n        <div style="height:7px;background:#198754;\n                    width:{{ registered_count * 50 }}%;">\n        </div>\n    </div>\n\n    {% for finger in fingerprint_slots %}\n\n    <div style="border:1px solid #dce3ed;\n                border-radius:10px;padding:16px;\n                margin-bottom:12px;">\n\n        <div style="display:flex;align-items:center;\n                    justify-content:space-between;gap:12px;">\n\n            <strong>Fingerprint {{ finger.slot }}</strong>\n\n            {% if finger.state == "active" %}\n                <span style="color:#176b39;font-weight:600;">\n                    Registered\n                </span>\n            {% elif finger.state == "pending" %}\n                <span style="color:#865800;">\n                    Registration in progress\n                </span>\n            {% elif finger.state == "recovery_required" %}\n                <span style="color:#991b1b;">\n                    Recovery required\n                </span>\n            {% elif finger.state == "unverified" %}\n                <span style="color:#991b1b;">\n                    Verification required\n                </span>\n            {% else %}\n                <span class="muted">Not registered</span>\n            {% endif %}\n\n        </div>\n\n        {% if finger.fingerprint_id is not none %}\n        <p class="muted" style="margin:8px 0 0;">\n            Fingerprint ID: {{ finger.fingerprint_id }}\n        </p>\n        {% endif %}\n\n        <!-- WCCR_EMPLOYEE_DELETE_UI_V1 -->\n        {% if finger.state == "active" and delete_authorized %}\n\n        {% if delete_operation %}\n        <p class="muted">\n            Maintenance operation:\n            {{ delete_operation|replace(\'_\',\' \')|title }}\n        </p>\n\n        {% elif delete_snapshot_id\n                and finger.fingerprint_id in delete_inventory %}\n\n        <details style="margin-top:12px;">\n            <summary style="color:#991b1b;cursor:pointer;\n                            font-weight:600;">\n                Delete Fingerprint {{ finger.slot }}\n            </summary>\n\n            <form method="post" style="margin-top:12px;">\n                <input type="hidden" name="action"\n                       value="delete_employee_fingerprint">\n                <input type="hidden" name="terminal_id"\n                       value="{{ terminal_id }}">\n                <input type="hidden" name="user_id"\n                       value="{{ user_id }}">\n                <input type="hidden" name="finger_slot"\n                       value="{{ finger.slot }}">\n                <input type="hidden" name="target_id"\n                       value="{{ finger.fingerprint_id }}">\n                <input type="hidden" name="snapshot_request_id"\n                       value="{{ delete_snapshot_id }}">\n                <input type="hidden" name="csrf"\n                       value="{{ delete_csrf }}">\n                <input type="hidden" name="wccr_admin_csrf"\n                       value="{{ wccr_admin_csrf }}">\n\n                <p class="muted">\n                    Only this fingerprint will be removed.\n                    The other fingerprint will not be deleted.\n                </p>\n\n                <label>\n                    <input type="checkbox"\n                           name="confirmed"\n                           value="yes" required>\n                    Confirm permanent deletion\n                </label>\n\n                <button type="submit"\n                        style="background:#a12626;">\n                    Delete Fingerprint {{ finger.slot }}\n                </button>\n            </form>\n        </details>\n\n        {% else %}\n\n        <!-- WCCR_EMPLOYEE_INVENTORY_REQUEST_UI_V1 -->\n\n        <details style="margin-top:12px;">\n            <summary style="color:#991b1b;cursor:pointer;\n                            font-weight:600;">\n                Delete Fingerprint {{ finger.slot }}\n            </summary>\n\n            {% if delete_snapshot_id %}\n\n            <p class="muted">\n                This fingerprint ID was not found in the\n                verified scanner inventory.\n                Deletion is blocked.\n            </p>\n\n            {% elif inventory_request_pending %}\n\n            <p class="notice" role="status">\n                Waiting for scanner inventory.\n                Keep the terminal online.\n            </p>\n\n            <p class="muted">\n                Refresh status to check whether the\n                terminal has completed the request.\n            </p>\n\n            {% elif inventory_request_available %}\n\n            <p class="muted">\n                Fresh scanner inventory is required\n                before this fingerprint can be deleted.\n            </p>\n\n            <form method="post" style="margin-top:12px;">\n                <input type="hidden" name="action"\n                       value="request_scanner_inventory">\n                <input type="hidden" name="terminal_id"\n                       value="{{ terminal_id }}">\n                <input type="hidden" name="user_id"\n                       value="{{ user_id }}">\n                <input type="hidden" name="csrf"\n                       value="{{ delete_csrf }}">\n                <input type="hidden" name="wccr_admin_csrf"\n                       value="{{ wccr_admin_csrf }}">\n\n                <button type="submit">\n                    Request Scanner Inventory\n                </button>\n            </form>\n\n            {% else %}\n\n            <p class="muted">\n                Inventory request service is not available.\n            </p>\n\n            {% endif %}\n        </details>\n\n        {% endif %}\n        {% endif %}\n\n    </div>\n\n    {% endfor %}\n</div>\n\n<div id="wccrFingerprintStatus"\nclass="status {{ status_class }}"\ndata-state="{{ status_class }}"\nrole="status" aria-live="polite">\n{{ status_label }}\n</div>\n\n{% if recovery_binding %}\n<div style="margin-top:16px;padding:14px;\n            border:1px solid #d1d5db;border-radius:8px;">\n\n    {% if recovery_pending %}\n\n    <strong>Waiting for Terminal</strong>\n\n    <p>The terminal is checking the scanner.\n       Keep the terminal online.</p>\n\n    {% else %}\n\n    <strong>Interrupted Registration</strong>\n\n    <p>Resolve the interrupted registration before\n       registering this employee again.</p>\n\n    <p>No physical fingerprint will be deleted.</p>\n\n    <form method="post">\n\n        <input type="hidden"\n               name="action"\n               value="resolve_recovery">\n\n        <input type="hidden"\n               name="terminal_id"\n               value="{{ terminal_id }}">\n\n        <input type="hidden"\n               name="user_id"\n               value="{{ user_id }}">\n\n        <input type="hidden"\n               name="binding_id"\n               value="{{ recovery_binding }}">\n\n        <input type="hidden"\n               name="csrf"\n               value="{{ recovery_base_csrf }}">\n\n        <input type="hidden"\n               name="recovery_csrf"\n               value="{{ recovery_csrf }}">\n\n        <button type="submit">\n            Resolve Recovery\n        </button>\n\n    \n        <input type="hidden" name="wccr_admin_csrf"\nvalue="{{ wccr_admin_csrf }}">\n</form>\n\n    {% endif %}\n\n</div>\n{% endif %}\n\n{% if can_register %}\n<form method="post" id="wccrRegisterForm">\n<input type="hidden" name="terminal_id"\nvalue="{{ terminal_id }}">\n<input type="hidden" name="user_id"\nvalue="{{ user_id }}">\n<input type="hidden" name="csrf"\nvalue="{{ csrf }}">\n<input type="hidden" name="wccr_admin_csrf"\nvalue="{{ wccr_admin_csrf }}">\n<!-- WCCR_FINGERPRINT_DUAL_CSRF_V1 -->\n<button type="submit"\nid="wccrRegisterButton">\nRegister Fingerprint {{ next_finger_slot }}\n</button>\n</form>\n<p class="muted">\nAsk the employee to follow the instructions on the terminal. {% if next_finger_slot == 2 %}Use a different finger from Fingerprint 1.{% endif %}\n</p>\n{% elif status_class == "waiting" %}\n<p>Waiting for the terminal to receive the registration request.</p>\n{% elif status_class == "enrolling" %}\n<p>Follow the fingerprint registration instructions on the terminal.</p>\n{% elif status_class == "recovery" %}\n<p>Registration was interrupted. Administrator assistance is required.</p>\n{% endif %}\n<a id="wccrRefreshStatus"\nhref="?terminal_id={{ terminal_id }}&amp;user_id={{ user_id }}">\nRefresh Status\n</a>\n</section>\n{% endif %}\n</main>\n<!-- WCCR_FINGERPRINT_UI_SIMPLE_V1 -->\n<script>\n(function () {\n    "use strict";\n\n    const form = document.getElementById(\n        "wccrSelectionForm"\n    );\n\n    const terminal = document.getElementById(\n        "terminal"\n    );\n\n    const employee = document.getElementById(\n        "employee"\n    );\n\n    const view = document.getElementById(\n        "wccrViewEmployee"\n    );\n\n    const refresh = document.getElementById(\n        "wccrRefreshStatus"\n    );\n\n    const registration = document.getElementById(\n        "wccrRegisterForm"\n    );\n\n    const registerButton = document.getElementById(\n        "wccrRegisterButton"\n    );\n\n    const status = document.getElementById(\n        "wccrFingerprintStatus"\n    );\n\n    let navigating = false;\n    let submitting = false;\n    let timer = null;\n\n    function cancelRefresh() {\n\n        if (timer !== null) {\n            window.clearTimeout(timer);\n            timer = null;\n        }\n    }\n\n    function openSelection(clearEmployee) {\n\n        if (navigating || submitting) return;\n\n        navigating = true;\n        cancelRefresh();\n\n        const url = new URL(\n            window.location.href\n        );\n\n        url.search = "";\n\n        url.searchParams.set(\n            "terminal_id",terminal.value\n        );\n\n        if (!clearEmployee && employee.value) {\n\n            url.searchParams.set(\n                "user_id",employee.value\n            );\n        }\n\n        window.location.assign(url.toString());\n    }\n\n    if (form && terminal && employee && view) {\n\n        terminal.addEventListener(\n            "change",\n            function () {\n                openSelection(true);\n            }\n        );\n\n        employee.addEventListener(\n            "change",\n            function () {\n                openSelection(false);\n            }\n        );\n\n        view.hidden = true;\n    }\n\n    if (registration && registerButton) {\n\n        registration.addEventListener(\n            "submit",\n            function (event) {\n\n                if (submitting || navigating) {\n                    event.preventDefault();\n                    return;\n                }\n\n                submitting = true;\n                cancelRefresh();\n\n                registerButton.disabled = true;\n\n                registerButton.textContent =\n                    "Starting registration...";\n            }\n        );\n    }\n\n    function scheduleRefresh() {\n\n        cancelRefresh();\n\n        if (\n            navigating ||\n            submitting ||\n            document.hidden ||\n            !status\n        ) {\n            return;\n        }\n\n        const state = status.dataset.state;\n\n        if (\n            state !== "waiting" &&\n            state !== "enrolling"\n        ) {\n            return;\n        }\n\n        timer = window.setTimeout(\n            function () {\n\n                if (\n                    !document.hidden &&\n                    !navigating &&\n                    !submitting\n                ) {\n                    window.location.reload();\n                }\n            },\n            3000\n        );\n    }\n\n    if (refresh && status) {\n\n        const state = status.dataset.state;\n\n        if (\n            state === "waiting" ||\n            state === "enrolling"\n        ) {\n            refresh.hidden = true;\n        }\n    }\n\n    document.addEventListener(\n        "visibilitychange",\n        scheduleRefresh\n    );\n\n    window.addEventListener(\n        "pagehide",\n        cancelRefresh\n    );\n\n    window.addEventListener(\n        "pageshow",\n        function (event) {\n\n            if (event.persisted) {\n                window.location.reload();\n            }\n        }\n    );\n\n    scheduleRefresh();\n\n})();\n</script>\n</body>', '<body><div data-wccr-status-root="1">\n<main>\n<header>\n<div>\n<h1>Fingerprint Terminals</h1>\n<p class="muted">Manage employee fingerprints.</p>\n\n<!-- WCCR_USER_FINGERPRINT_INTEGRATION_V1 -->\n<p style="margin:12px 0 0;">\n    <a href="/users"\n       style="font-size:14px;text-decoration:none;">\n        &larr; Back to User Management\n    </a>\n</p>\n</div>\n</header>\n<!-- WCCR_UNIFIED_TERMINAL_NAVIGATION_V1 -->\n<nav aria-label="Fingerprint terminal management" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;padding:8px;background:white;border:1px solid #e2e8f0;border-radius:12px;"><a href="/api/mobile/admin/v2/enrollment/devices#terminals" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#edf2f7;color:#334155;">Terminals</a><a href="/api/mobile/admin/v2/terminals/fingerprints?terminal_id={{ terminal_id or \'\' }}" aria-current="page" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#255c9e;color:white;">Employees</a><a href="/api/mobile/admin/v2/terminals/scanner-management?terminal_id={{ terminal_id or \'\' }}" style="display:block;flex:1;min-width:100px;text-align:center;padding:14px 10px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#edf2f7;color:#334155;">Maintenance</a></nav>\n\n\n{% if message %}\n<p class="notice" role="status">{{ message }}</p>\n{% endif %}\n\n<section class="panel">\n<form method="get" id="wccrSelectionForm">\n<div class="field">\n{% if terminals|length == 1 %}\n<label>Terminal</label>\n<div class="terminal-name">\n{{ terminals[0][1] }}\n</div>\n{% else %}\n<label for="terminal">Terminal</label>\n{% endif %}\n<select id="terminal"\nname="terminal_id" required\n{% if terminals|length == 1 %}hidden{% endif %}>\n{% for terminal in terminals %}\n<option value="{{ terminal[0] }}"\n{% if terminal[0] == terminal_id %}selected{% endif %}>\n{{ terminal[1] }}\n</option>\n{% endfor %}\n</select>\n</div>\n\n<div class="field">\n<label for="employee">Employee</label>\n<select id="employee" name="user_id" required>\n<option value="">Select employee</option>\n{% for employee in employees %}\n<option value="{{ employee[0] }}"\n{% if employee[0] == user_id %}selected{% endif %}>\n{{ employee[1] }}\n</option>\n{% endfor %}\n</select>\n</div>\n<button type="submit"\nid="wccrViewEmployee">\nView Employee\n</button>\n</form>\n</section>\n\n{% if selected %}\n<section class="panel">\n<h2>{{ selected }}</h2>\n\n<div style="margin:20px 0;">\n    <div style="display:flex;justify-content:space-between;\n                align-items:center;gap:12px;">\n        <strong>Employee Fingerprints</strong>\n        <span class="muted">\n            {{ registered_count }} of 2 registered\n        </span>\n    </div>\n\n    <div style="height:7px;background:#e2e8f0;\n                border-radius:8px;margin:12px 0 18px;\n                overflow:hidden;">\n        <div style="height:7px;background:#198754;\n                    width:{{ registered_count * 50 }}%;">\n        </div>\n    </div>\n\n    {% for finger in fingerprint_slots %}\n\n    <div style="border:1px solid #dce3ed;\n                border-radius:10px;padding:16px;\n                margin-bottom:12px;">\n\n        <div style="display:flex;align-items:center;\n                    justify-content:space-between;gap:12px;">\n\n            <strong>Fingerprint {{ finger.slot }}</strong>\n\n            {% if finger.state == "active" %}\n                <span style="color:#176b39;font-weight:600;">\n                    Registered\n                </span>\n            {% elif finger.state == "pending" %}\n                <span style="color:#865800;">\n                    Registration in progress\n                </span>\n            {% elif finger.state == "recovery_required" %}\n                <span style="color:#991b1b;">\n                    Recovery required\n                </span>\n            {% elif finger.state == "unverified" %}\n                <span style="color:#991b1b;">\n                    Verification required\n                </span>\n            {% else %}\n                <span class="muted">Not registered</span>\n            {% endif %}\n\n        </div>\n\n        {% if finger.fingerprint_id is not none %}\n        <p class="muted" style="margin:8px 0 0;">\n            Fingerprint ID: {{ finger.fingerprint_id }}\n        </p>\n        {% endif %}\n\n        <!-- WCCR_EMPLOYEE_DELETE_UI_V1 -->\n        {% if finger.state == "active" and delete_authorized %}\n\n        {% if delete_operation %}\n        <p class="muted">\n            Maintenance operation:\n            {{ delete_operation|replace(\'_\',\' \')|title }}\n        </p>\n\n        {% elif delete_snapshot_id\n                and finger.fingerprint_id in delete_inventory %}\n\n        <details style="margin-top:12px;">\n            <summary style="color:#991b1b;cursor:pointer;\n                            font-weight:600;">\n                Delete Fingerprint {{ finger.slot }}\n            </summary>\n\n            <form method="post" style="margin-top:12px;">\n                <input type="hidden" name="action"\n                       value="delete_employee_fingerprint">\n                <input type="hidden" name="terminal_id"\n                       value="{{ terminal_id }}">\n                <input type="hidden" name="user_id"\n                       value="{{ user_id }}">\n                <input type="hidden" name="finger_slot"\n                       value="{{ finger.slot }}">\n                <input type="hidden" name="target_id"\n                       value="{{ finger.fingerprint_id }}">\n                <input type="hidden" name="snapshot_request_id"\n                       value="{{ delete_snapshot_id }}">\n                <input type="hidden" name="csrf"\n                       value="{{ delete_csrf }}">\n                <input type="hidden" name="wccr_admin_csrf"\n                       value="{{ wccr_admin_csrf }}">\n\n                <p class="muted">\n                    Only this fingerprint will be removed.\n                    The other fingerprint will not be deleted.\n                </p>\n\n                <label>\n                    <input type="checkbox"\n                           name="confirmed"\n                           value="yes" required>\n                    Confirm permanent deletion\n                </label>\n\n                <button type="submit"\n                        style="background:#a12626;">\n                    Delete Fingerprint {{ finger.slot }}\n                </button>\n            </form>\n        </details>\n\n        {% else %}\n\n        <!-- WCCR_EMPLOYEE_INVENTORY_REQUEST_UI_V1 -->\n\n        <details style="margin-top:12px;">\n            <summary style="color:#991b1b;cursor:pointer;\n                            font-weight:600;">\n                Delete Fingerprint {{ finger.slot }}\n            </summary>\n\n            {% if delete_snapshot_id %}\n\n            <p class="muted">\n                This fingerprint ID was not found in the\n                verified scanner inventory.\n                Deletion is blocked.\n            </p>\n\n            {% elif inventory_request_pending %}\n\n            <p class="notice" role="status">\n                Waiting for scanner inventory.\n                Keep the terminal online.\n            </p>\n\n            <p class="muted">\n                Refresh status to check whether the\n                terminal has completed the request.\n            </p>\n\n            {% elif inventory_request_available %}\n\n            <p class="muted">\n                Fresh scanner inventory is required\n                before this fingerprint can be deleted.\n            </p>\n\n            <form method="post" style="margin-top:12px;">\n                <input type="hidden" name="action"\n                       value="request_scanner_inventory">\n                <input type="hidden" name="terminal_id"\n                       value="{{ terminal_id }}">\n                <input type="hidden" name="user_id"\n                       value="{{ user_id }}">\n                <input type="hidden" name="csrf"\n                       value="{{ delete_csrf }}">\n                <input type="hidden" name="wccr_admin_csrf"\n                       value="{{ wccr_admin_csrf }}">\n\n                <button type="submit">\n                    Request Scanner Inventory\n                </button>\n            </form>\n\n            {% else %}\n\n            <p class="muted">\n                Inventory request service is not available.\n            </p>\n\n            {% endif %}\n        </details>\n\n        {% endif %}\n        {% endif %}\n\n    </div>\n\n    {% endfor %}\n</div>\n\n<div id="wccrFingerprintStatus"\nclass="status {{ status_class }}"\ndata-state="{{ status_class }}"\nrole="status" aria-live="polite">\n{{ status_label }}\n</div>\n\n{% if recovery_binding %}\n<div style="margin-top:16px;padding:14px;\n            border:1px solid #d1d5db;border-radius:8px;">\n\n    {% if recovery_pending %}\n\n    <strong>Waiting for Terminal</strong>\n\n    <p>The terminal is checking the scanner.\n       Keep the terminal online.</p>\n\n    {% else %}\n\n    <strong>Interrupted Registration</strong>\n\n    <p>Resolve the interrupted registration before\n       registering this employee again.</p>\n\n    <p>No physical fingerprint will be deleted.</p>\n\n    <form method="post">\n\n        <input type="hidden"\n               name="action"\n               value="resolve_recovery">\n\n        <input type="hidden"\n               name="terminal_id"\n               value="{{ terminal_id }}">\n\n        <input type="hidden"\n               name="user_id"\n               value="{{ user_id }}">\n\n        <input type="hidden"\n               name="binding_id"\n               value="{{ recovery_binding }}">\n\n        <input type="hidden"\n               name="csrf"\n               value="{{ recovery_base_csrf }}">\n\n        <input type="hidden"\n               name="recovery_csrf"\n               value="{{ recovery_csrf }}">\n\n        <button type="submit">\n            Resolve Recovery\n        </button>\n\n    \n        <input type="hidden" name="wccr_admin_csrf"\nvalue="{{ wccr_admin_csrf }}">\n</form>\n\n    {% endif %}\n\n</div>\n{% endif %}\n\n{% if can_register %}\n<form method="post" id="wccrRegisterForm">\n<input type="hidden" name="terminal_id"\nvalue="{{ terminal_id }}">\n<input type="hidden" name="user_id"\nvalue="{{ user_id }}">\n<input type="hidden" name="csrf"\nvalue="{{ csrf }}">\n<input type="hidden" name="wccr_admin_csrf"\nvalue="{{ wccr_admin_csrf }}">\n<!-- WCCR_FINGERPRINT_DUAL_CSRF_V1 -->\n<button type="submit"\nid="wccrRegisterButton">\nRegister Fingerprint {{ next_finger_slot }}\n</button>\n</form>\n<p class="muted">\nAsk the employee to follow the instructions on the terminal. {% if next_finger_slot == 2 %}Use a different finger from Fingerprint 1.{% endif %}\n</p>\n{% elif status_class == "waiting" %}\n<p>Waiting for the terminal to receive the registration request.</p>\n{% elif status_class == "enrolling" %}\n<p>Follow the fingerprint registration instructions on the terminal.</p>\n{% elif status_class == "recovery" %}\n<p>Registration was interrupted. Administrator assistance is required.</p>\n{% endif %}\n<a id="wccrRefreshStatus"\nhref="?terminal_id={{ terminal_id }}&amp;user_id={{ user_id }}">\nRefresh Status\n</a>\n</section>\n{% endif %}\n</main>\n<!-- WCCR_FINGERPRINT_UI_SIMPLE_V1 -->\n\n</div><script>\n(function () {\n    "use strict";\n\n    const form = document.getElementById(\n        "wccrSelectionForm"\n    );\n\n    const terminal = document.getElementById(\n        "terminal"\n    );\n\n    const employee = document.getElementById(\n        "employee"\n    );\n\n    const view = document.getElementById(\n        "wccrViewEmployee"\n    );\n\n    const refresh = document.getElementById(\n        "wccrRefreshStatus"\n    );\n\n    const registration = document.getElementById(\n        "wccrRegisterForm"\n    );\n\n    const registerButton = document.getElementById(\n        "wccrRegisterButton"\n    );\n\n    const status = document.getElementById(\n        "wccrFingerprintStatus"\n    );\n\n    let navigating = false;\n    let submitting = false;\n    let timer = null;\n\n    function cancelRefresh() {\n\n        if (timer !== null) {\n            window.clearTimeout(timer);\n            timer = null;\n        }\n    }\n\n    function openSelection(clearEmployee) {\n\n        if (navigating || submitting) return;\n\n        navigating = true;\n        cancelRefresh();\n\n        const url = new URL(\n            window.location.href\n        );\n\n        url.search = "";\n\n        url.searchParams.set(\n            "terminal_id",terminal.value\n        );\n\n        if (!clearEmployee && employee.value) {\n\n            url.searchParams.set(\n                "user_id",employee.value\n            );\n        }\n\n        window.location.assign(url.toString());\n    }\n\n    if (form && terminal && employee && view) {\n\n        terminal.addEventListener(\n            "change",\n            function () {\n                openSelection(true);\n            }\n        );\n\n        employee.addEventListener(\n            "change",\n            function () {\n                openSelection(false);\n            }\n        );\n\n        view.hidden = true;\n    }\n\n    if (registration && registerButton) {\n\n        registration.addEventListener(\n            "submit",\n            function (event) {\n\n                if (submitting || navigating) {\n                    event.preventDefault();\n                    return;\n                }\n\n                submitting = true;\n                cancelRefresh();\n\n                registerButton.disabled = true;\n\n                registerButton.textContent =\n                    "Starting registration...";\n            }\n        );\n    }\n\n    function scheduleRefresh() {\n\n        cancelRefresh();\n\n        if (\n            navigating ||\n            submitting ||\n            document.hidden ||\n            !status\n        ) {\n            return;\n        }\n\n        const state = status.dataset.state;\n\n        if (\n            state !== "waiting" &&\n            state !== "enrolling"\n        ) {\n            return;\n        }\n\n        timer = window.setTimeout(\n            function () {\n\n                if (\n                    !document.hidden &&\n                    !navigating &&\n                    !submitting\n                ) {\n                    window.location.reload();\n                }\n            },\n            3000\n        );\n    }\n\n    if (refresh && status) {\n\n        const state = status.dataset.state;\n\n        if (\n            state === "waiting" ||\n            state === "enrolling"\n        ) {\n            refresh.hidden = true;\n        }\n    }\n\n    document.addEventListener(\n        "visibilitychange",\n        scheduleRefresh\n    );\n\n    window.addEventListener(\n        "pagehide",\n        cancelRefresh\n    );\n\n    window.addEventListener(\n        "pageshow",\n        function (event) {\n\n            if (event.persisted) {\n                window.location.reload();\n            }\n        }\n    );\n\n    scheduleRefresh();\n\n})();\n</script></body>', 1)
+
+_WCCR_FINGERPRINT_PAGE_V1 = _WCCR_FINGERPRINT_PAGE_V1.replace('</body>', '\n{% if wccr_operation_poll %}\n<div data-wccr-operation-poll="1" style="padding:10px;text-align:center;color:#555;">Operation in progress. Status updates automatically.</div>\n<script>(function () {\n    "use strict";\n\n    // WCCR_BACKGROUND_STATUS_UI_V1\n\n    var submitting = false;\n    var running = false;\n    var stopped = false;\n    var revision = 0;\n\n    document.addEventListener("submit", function () {\n        submitting = true;\n        stopped = true;\n        revision++;\n    });\n\n    document.addEventListener("input", function () {\n        revision++;\n    });\n\n    document.addEventListener("change", function () {\n        revision++;\n    });\n\n    document.addEventListener("click", function () {\n        revision++;\n    });\n\n    function interacting() {\n        return submitting\n            || document.hidden\n            || document.querySelector("details[open]") !== null\n            || document.querySelector(\n                \'input[type="checkbox"]:checked\'\n            ) !== null\n            || (\n                document.activeElement\n                && document.activeElement.matches(\n                    "input,select,textarea,button,summary"\n                )\n            );\n    }\n\n    function schedule() {\n        if (!stopped) {\n            window.setTimeout(poll, 2000);\n        }\n    }\n\n    async function poll() {\n        if (stopped) {\n            return;\n        }\n\n        if (running || interacting()) {\n            schedule();\n            return;\n        }\n\n        running = true;\n        var currentRevision = revision;\n\n        try {\n            var response = await fetch(\n                window.location.href,\n                {\n                    method: "GET",\n                    credentials: "same-origin",\n                    cache: "no-store",\n                    redirect: "error"\n                }\n            );\n\n            if (!response.ok) {\n                return;\n            }\n\n            var contentType =\n                response.headers.get("content-type") || "";\n\n            if (!contentType.includes("text/html")) {\n                return;\n            }\n\n            var html = await response.text();\n\n            var next = new DOMParser().parseFromString(\n                html, "text/html"\n            );\n\n            if (\n                stopped\n                || interacting()\n                || revision !== currentRevision\n            ) {\n                return;\n            }\n\n            var currentRoot = document.querySelector(\n                "[data-wccr-status-root]"\n            );\n\n            var nextRoot = next.querySelector(\n                "[data-wccr-status-root]"\n            );\n\n            if (!currentRoot || !nextRoot) {\n                stopped = true;\n                return;\n            }\n\n            if (\n                currentRoot.innerHTML\n                !== nextRoot.innerHTML\n            ) {\n                currentRoot.replaceWith(\n                    document.importNode(nextRoot, true)\n                );\n            }\n\n            if (!next.querySelector(\n                "[data-wccr-operation-poll]"\n            )) {\n                stopped = true;\n            }\n\n        } catch (error) {\n            // Network errors never submit forms\n            // or initiate destructive operations.\n        } finally {\n            running = false;\n            schedule();\n        }\n    }\n\n    schedule();\n})();</script>\n{% endif %}\n</body>', 1)
+
+_WCCR_FINGERPRINT_PAGE_V1 = _WCCR_FINGERPRINT_PAGE_V1.replace('<details style="margin-top:12px;">\n            <summary style="color:#991b1b;cursor:pointer;\n                            font-weight:600;">\n                Delete Fingerprint {{ finger.slot }}\n            </summary>\n\n            <form method="post" style="margin-top:12px;">\n                <input type="hidden" name="action"\n                       value="delete_employee_fingerprint">\n                <input type="hidden" name="terminal_id"\n                       value="{{ terminal_id }}">\n                <input type="hidden" name="user_id"\n                       value="{{ user_id }}">\n                <input type="hidden" name="finger_slot"\n                       value="{{ finger.slot }}">\n                <input type="hidden" name="target_id"\n                       value="{{ finger.fingerprint_id }}">\n                <input type="hidden" name="snapshot_request_id"\n                       value="{{ delete_snapshot_id }}">\n                <input type="hidden" name="csrf"\n                       value="{{ delete_csrf }}">\n                <input type="hidden" name="wccr_admin_csrf"\n                       value="{{ wccr_admin_csrf }}">\n\n                <p class="muted">\n                    Only this fingerprint will be removed.\n                    The other fingerprint will not be deleted.\n                </p>\n\n                <label>\n                    <input type="checkbox"\n                           name="confirmed"\n                           value="yes" required>\n                    Confirm permanent deletion\n                </label>\n\n                <button type="submit"\n                        style="background:#a12626;">\n                    Delete Fingerprint {{ finger.slot }}\n                </button>\n            </form>\n        </details>', '<details style="margin-top:12px;">\n            <summary style="color:#991b1b;cursor:pointer;\n                            font-weight:600;">\n                Delete Fingerprint {{ finger.slot }}\n            </summary>\n\n            <form method="post" style="margin-top:12px;">\n                <input type="hidden" name="action"\n                       value="delete_employee_fingerprint">\n                <input type="hidden" name="terminal_id"\n                       value="{{ terminal_id }}">\n                <input type="hidden" name="user_id"\n                       value="{{ user_id }}">\n                <input type="hidden" name="finger_slot"\n                       value="{{ finger.slot }}">\n                <input type="hidden" name="target_id"\n                       value="{{ finger.fingerprint_id }}">\n                <input type="hidden" name="binding_id"\n                       value="{{ automatic_delete_bindings[finger.slot] }}">\n                <input type="hidden" name="csrf"\n                       value="{{ delete_csrf }}">\n                <input type="hidden" name="wccr_admin_csrf"\n                       value="{{ wccr_admin_csrf }}">\n\n                <p class="muted">\n                    Scanner inventory will be checked automatically.\n                    The other fingerprint will not be deleted.\n                </p>\n\n                <label>\n                    <input type="checkbox"\n                           name="confirmed"\n                           value="yes" required>\n                    Confirm permanent deletion\n                </label>\n\n                <button type="submit"\n                        style="background:#a12626;">\n                    Delete Fingerprint {{ finger.slot }}\n                </button>\n            </form>\n        </details>', 1)
+
+_WCCR_FINGERPRINT_PAGE_V1 = _WCCR_FINGERPRINT_PAGE_V1.replace('{% elif delete_snapshot_id\n                and finger.fingerprint_id in delete_inventory %}', '{% elif finger.slot in automatic_delete_bindings %}', 1)
+
+_WCCR_FINGERPRINT_PAGE_V1 = _WCCR_FINGERPRINT_PAGE_V1.replace('<div id="wccrFingerprintStatus"', '\n{% if automatic_delete_result %}\n<p role="status" aria-live="polite">\n    {{ automatic_delete_result }}\n</p>\n{% endif %}\n<div id="wccrFingerprintStatus"', 1)
+
+_WCCR_FINGERPRINT_PAGE_V1 = _WCCR_FINGERPRINT_PAGE_V1.replace('<script>\n(function () {\n    "use strict";\n\n    const form = document.getElementById(\n        "wccrSelectionForm"\n    );\n\n    const terminal = document.getElementById(\n        "terminal"\n    );\n\n    const employee = document.getElementById(\n        "employee"\n    );\n\n    const view = document.getElementById(\n        "wccrViewEmployee"\n    );\n\n    const refresh = document.getElementById(\n        "wccrRefreshStatus"\n    );\n\n    const registration = document.getElementById(\n        "wccrRegisterForm"\n    );\n\n    const registerButton = document.getElementById(\n        "wccrRegisterButton"\n    );\n\n    const status = document.getElementById(\n        "wccrFingerprintStatus"\n    );\n\n    let navigating = false;\n    let submitting = false;\n    let timer = null;\n\n    function cancelRefresh() {\n\n        if (timer !== null) {\n            window.clearTimeout(timer);\n            timer = null;\n        }\n    }\n\n    function openSelection(clearEmployee) {\n\n        if (navigating || submitting) return;\n\n        navigating = true;\n        cancelRefresh();\n\n        const url = new URL(\n            window.location.href\n        );\n\n        url.search = "";\n\n        url.searchParams.set(\n            "terminal_id",terminal.value\n        );\n\n        if (!clearEmployee && employee.value) {\n\n            url.searchParams.set(\n                "user_id",employee.value\n            );\n        }\n\n        window.location.assign(url.toString());\n    }\n\n    if (form && terminal && employee && view) {\n\n        terminal.addEventListener(\n            "change",\n            function () {\n                openSelection(true);\n            }\n        );\n\n        employee.addEventListener(\n            "change",\n            function () {\n                openSelection(false);\n            }\n        );\n\n        view.hidden = true;\n    }\n\n    if (registration && registerButton) {\n\n        registration.addEventListener(\n            "submit",\n            function (event) {\n\n                if (submitting || navigating) {\n                    event.preventDefault();\n                    return;\n                }\n\n                submitting = true;\n                cancelRefresh();\n\n                registerButton.disabled = true;\n\n                registerButton.textContent =\n                    "Starting registration...";\n            }\n        );\n    }\n\n    function scheduleRefresh() {\n\n        cancelRefresh();\n\n        if (\n            navigating ||\n            submitting ||\n            document.hidden ||\n            !status\n        ) {\n            return;\n        }\n\n        const state = status.dataset.state;\n\n        if (\n            state !== "waiting" &&\n            state !== "enrolling"\n        ) {\n            return;\n        }\n\n        timer = window.setTimeout(\n            function () {\n\n                if (\n                    !document.hidden &&\n                    !navigating &&\n                    !submitting\n                ) {\n                    window.location.reload();\n                }\n            },\n            3000\n        );\n    }\n\n    if (refresh && status) {\n\n        const state = status.dataset.state;\n\n        if (\n            state === "waiting" ||\n            state === "enrolling"\n        ) {\n            refresh.hidden = true;\n        }\n    }\n\n    document.addEventListener(\n        "visibilitychange",\n        scheduleRefresh\n    );\n\n    window.addEventListener(\n        "pagehide",\n        cancelRefresh\n    );\n\n    window.addEventListener(\n        "pageshow",\n        function (event) {\n\n            if (event.persisted) {\n                window.location.reload();\n            }\n        }\n    );\n\n    scheduleRefresh();\n\n})();\n</script>', '<script>\n(function () {\n    "use strict";\n\n    const form = document.getElementById(\n        "wccrSelectionForm"\n    );\n\n    const terminal = document.getElementById(\n        "terminal"\n    );\n\n    const employee = document.getElementById(\n        "employee"\n    );\n\n    const view = document.getElementById(\n        "wccrViewEmployee"\n    );\n\n    const refresh = document.getElementById(\n        "wccrRefreshStatus"\n    );\n\n    const registration = document.getElementById(\n        "wccrRegisterForm"\n    );\n\n    const registerButton = document.getElementById(\n        "wccrRegisterButton"\n    );\n\n    const status = document.getElementById(\n        "wccrFingerprintStatus"\n    );\n\n    let navigating = false;\n    let submitting = false;\n    let timer = null;\n\n    function cancelRefresh() {\n\n        if (timer !== null) {\n            window.clearTimeout(timer);\n            timer = null;\n        }\n    }\n\n    function openSelection(clearEmployee) {\n\n        if (navigating || submitting) return;\n\n        navigating = true;\n        cancelRefresh();\n\n        const url = new URL(\n            window.location.href\n        );\n\n        url.search = "";\n\n        url.searchParams.set(\n            "terminal_id",terminal.value\n        );\n\n        if (!clearEmployee && employee.value) {\n\n            url.searchParams.set(\n                "user_id",employee.value\n            );\n        }\n\n        window.location.assign(url.toString());\n    }\n\n    if (form && terminal && employee && view) {\n\n        terminal.addEventListener(\n            "change",\n            function () {\n                openSelection(true);\n            }\n        );\n\n        employee.addEventListener(\n            "change",\n            function () {\n                openSelection(false);\n            }\n        );\n\n        view.hidden = true;\n    }\n\n    if (registration && registerButton) {\n\n        registration.addEventListener(\n            "submit",\n            function (event) {\n\n                if (submitting || navigating) {\n                    event.preventDefault();\n                    return;\n                }\n\n                submitting = true;\n                cancelRefresh();\n\n                registerButton.disabled = true;\n\n                registerButton.textContent =\n                    "Starting registration...";\n            }\n        );\n    }\n\n    function scheduleRefresh() {\n\n        cancelRefresh();\n\n        if (\n            navigating ||\n            submitting ||\n            document.hidden ||\n            !status\n        ) {\n            return;\n        }\n\n        const state = status.dataset.state;\n\n        if (\n            state !== "waiting" &&\n            state !== "enrolling"\n        ) {\n            return;\n        }\n\n        timer = window.setTimeout(\n            function () {\n\n                if (\n                    !document.hidden &&\n                    !navigating &&\n                    !submitting\n                ) {\n                    window.location.reload();\n                }\n            },\n            3000\n        );\n    }\n\n    if (refresh && status) {\n\n        const state = status.dataset.state;\n\n        if (\n            state === "waiting" ||\n            state === "enrolling"\n        ) {\n            refresh.hidden = true;\n        }\n    }\n\n    document.addEventListener(\n        "visibilitychange",\n        scheduleRefresh\n    );\n\n    window.addEventListener(\n        "pagehide",\n        cancelRefresh\n    );\n\n    window.addEventListener(\n        "pageshow",\n        function (event) {\n\n            if (event.persisted) {\n                window.location.reload();\n            }\n        }\n    );\n\n    // Legacy refresh disabled by smooth UI.\n\n})();\n</script>', 1)
+
+_WCCR_FINGERPRINT_PAGE_V1 = _WCCR_FINGERPRINT_PAGE_V1.replace('<script>(function () {\n    "use strict";\n\n    // WCCR_BACKGROUND_STATUS_UI_V1\n\n    var submitting = false;\n    var running = false;\n    var stopped = false;\n    var revision = 0;\n\n    document.addEventListener("submit", function () {\n        submitting = true;\n        stopped = true;\n        revision++;\n    });\n\n    document.addEventListener("input", function () {\n        revision++;\n    });\n\n    document.addEventListener("change", function () {\n        revision++;\n    });\n\n    document.addEventListener("click", function () {\n        revision++;\n    });\n\n    function interacting() {\n        return submitting\n            || document.hidden\n            || document.querySelector("details[open]") !== null\n            || document.querySelector(\n                \'input[type="checkbox"]:checked\'\n            ) !== null\n            || (\n                document.activeElement\n                && document.activeElement.matches(\n                    "input,select,textarea,button,summary"\n                )\n            );\n    }\n\n    function schedule() {\n        if (!stopped) {\n            window.setTimeout(poll, 2000);\n        }\n    }\n\n    async function poll() {\n        if (stopped) {\n            return;\n        }\n\n        if (running || interacting()) {\n            schedule();\n            return;\n        }\n\n        running = true;\n        var currentRevision = revision;\n\n        try {\n            var response = await fetch(\n                window.location.href,\n                {\n                    method: "GET",\n                    credentials: "same-origin",\n                    cache: "no-store",\n                    redirect: "error"\n                }\n            );\n\n            if (!response.ok) {\n                return;\n            }\n\n            var contentType =\n                response.headers.get("content-type") || "";\n\n            if (!contentType.includes("text/html")) {\n                return;\n            }\n\n            var html = await response.text();\n\n            var next = new DOMParser().parseFromString(\n                html, "text/html"\n            );\n\n            if (\n                stopped\n                || interacting()\n                || revision !== currentRevision\n            ) {\n                return;\n            }\n\n            var currentRoot = document.querySelector(\n                "[data-wccr-status-root]"\n            );\n\n            var nextRoot = next.querySelector(\n                "[data-wccr-status-root]"\n            );\n\n            if (!currentRoot || !nextRoot) {\n                stopped = true;\n                return;\n            }\n\n            if (\n                currentRoot.innerHTML\n                !== nextRoot.innerHTML\n            ) {\n                currentRoot.replaceWith(\n                    document.importNode(nextRoot, true)\n                );\n            }\n\n            if (!next.querySelector(\n                "[data-wccr-operation-poll]"\n            )) {\n                stopped = true;\n            }\n\n        } catch (error) {\n            // Network errors never submit forms\n            // or initiate destructive operations.\n        } finally {\n            running = false;\n            schedule();\n        }\n    }\n\n    schedule();\n})();</script>', '<script>(function () {\n    "use strict";\n\n    // WCCR_SMOOTH_STATUS_UI_V2\n\n    var ROOT = "[data-wccr-status-root]";\n    var POLL = "[data-wccr-operation-poll]";\n\n    var stopped = false;\n    var running = false;\n    var revision = 0;\n\n    document.addEventListener("submit", function () {\n        stopped = true;\n        revision++;\n    });\n\n    ["input", "change", "click"].forEach(function (name) {\n        document.addEventListener(name, function () {\n            revision++;\n        });\n    });\n\n    function interacting() {\n        var root = document.querySelector(ROOT);\n\n        if (!root || document.hidden) {\n            return true;\n        }\n\n        return root.querySelector("details[open]") !== null\n            || root.querySelector(\n                \'input[type="checkbox"]:checked\'\n            ) !== null\n            || (\n                document.activeElement\n                && root.contains(document.activeElement)\n                && document.activeElement.matches(\n                    "input,select,textarea,button,summary"\n                )\n            );\n    }\n\n    function compatible(a, b) {\n        if (a.nodeType !== b.nodeType) {\n            return false;\n        }\n\n        if (a.nodeType !== 1) {\n            return true;\n        }\n\n        if (a.tagName !== b.tagName) {\n            return false;\n        }\n\n        if ((a.id || b.id) && a.id !== b.id) {\n            return false;\n        }\n\n        if (\n            a.getAttribute("name")\n            !== b.getAttribute("name")\n        ) {\n            return false;\n        }\n\n        return true;\n    }\n\n    function syncAttributes(current, next) {\n\n        Array.from(current.attributes).forEach(\n            function (attribute) {\n                if (!next.hasAttribute(attribute.name)) {\n                    current.removeAttribute(attribute.name);\n                }\n            }\n        );\n\n        Array.from(next.attributes).forEach(\n            function (attribute) {\n                if (\n                    current.getAttribute(attribute.name)\n                    !== attribute.value\n                ) {\n                    current.setAttribute(\n                        attribute.name,\n                        attribute.value\n                    );\n                }\n            }\n        );\n    }\n\n    function reconcile(current, next) {\n\n        if (current.isEqualNode(next)) {\n            return;\n        }\n\n        if (!compatible(current, next)) {\n            current.replaceWith(\n                document.importNode(next, true)\n            );\n            return;\n        }\n\n        if (\n            current.nodeType === 3\n            || current.nodeType === 8\n        ) {\n            if (current.nodeValue !== next.nodeValue) {\n                current.nodeValue = next.nodeValue;\n            }\n            return;\n        }\n\n        if (current.nodeType !== 1) {\n            return;\n        }\n\n        syncAttributes(current, next);\n\n        var desired = Array.from(next.childNodes);\n\n        for (var i = 0; i < desired.length; i++) {\n\n            var existing = current.childNodes[i];\n            var incoming = desired[i];\n\n            if (!existing) {\n                current.appendChild(\n                    document.importNode(incoming, true)\n                );\n                continue;\n            }\n\n            if (existing.isEqualNode(incoming)) {\n                continue;\n            }\n\n            var following = current.childNodes[i + 1];\n\n            if (\n                following\n                && following.isEqualNode(incoming)\n            ) {\n                current.removeChild(existing);\n                continue;\n            }\n\n            if (\n                desired[i + 1]\n                && existing.isEqualNode(desired[i + 1])\n            ) {\n                current.insertBefore(\n                    document.importNode(incoming, true),\n                    existing\n                );\n                continue;\n            }\n\n            reconcile(existing, incoming);\n        }\n\n        while (\n            current.childNodes.length > desired.length\n        ) {\n            current.removeChild(current.lastChild);\n        }\n    }\n\n    function schedule() {\n        if (!stopped) {\n            window.setTimeout(poll, 2000);\n        }\n    }\n\n    async function poll() {\n\n        if (stopped) {\n            return;\n        }\n\n        if (running || interacting()) {\n            schedule();\n            return;\n        }\n\n        running = true;\n        var currentRevision = revision;\n\n        try {\n            var response = await fetch(\n                window.location.href,\n                {\n                    method: "GET",\n                    credentials: "same-origin",\n                    cache: "no-store",\n                    redirect: "error"\n                }\n            );\n\n            if (!response.ok) {\n                return;\n            }\n\n            var contentType =\n                response.headers.get("content-type") || "";\n\n            if (!contentType.includes("text/html")) {\n                return;\n            }\n\n            var next = new DOMParser().parseFromString(\n                await response.text(),\n                "text/html"\n            );\n\n            if (\n                stopped\n                || interacting()\n                || revision !== currentRevision\n            ) {\n                return;\n            }\n\n            var currentRoot = document.querySelector(ROOT);\n            var nextRoot = next.querySelector(ROOT);\n\n            if (!currentRoot || !nextRoot) {\n                stopped = true;\n                return;\n            }\n\n            // Preserve unchanged DOM nodes and scroll position.\n            reconcile(currentRoot, nextRoot);\n\n            var currentIndicator =\n                document.querySelector(POLL);\n\n            var nextIndicator =\n                next.querySelector(POLL);\n\n            if (!nextIndicator) {\n\n                if (currentIndicator) {\n                    currentIndicator.remove();\n                }\n\n                stopped = true;\n\n            } else if (currentIndicator) {\n\n                reconcile(\n                    currentIndicator,\n                    nextIndicator\n                );\n            }\n\n        } catch (error) {\n            // Never submit forms or initiate operations\n            // during background status polling.\n        } finally {\n            running = false;\n            schedule();\n        }\n    }\n\n    schedule();\n\n})();</script>', 1)
 
 
 def _wccr_fingerprint_admin_bridge(connection,actor_id):
@@ -993,6 +1007,10 @@ def _wccr_fingerprint_status(connection,terminal_id,user_id):
     methods=["GET","POST"]
 )
 def wccr_fingerprint_management_v1():
+    # WCCR_INVENTORY_FILE_DIAGNOSTICS_V1
+    def _wccr_inventory_trace(message):
+        # WCCR_INVENTORY_TRACE_DISABLED_V1
+        return None
     from models import db
 
 
@@ -1019,9 +1037,11 @@ def wccr_fingerprint_management_v1():
         terminal_database_path,
     )
 
+    _wccr_inventory_trace('ROUTE_ENTER_' + request.method)
     try:
         actor_id = require_actor(current_user)
     except (ValueError,PermissionError):
+        _wccr_inventory_trace('HTTP403_ORIGINAL_LINE_1025')
         abort(403)
 
     database = terminal_database_path(db.session())
@@ -1091,6 +1111,7 @@ def wccr_fingerprint_management_v1():
         ]
 
         if not terminals:
+            _wccr_inventory_trace('HTTP403_ORIGINAL_LINE_1094')
             abort(403)
 
         values = (
@@ -1126,6 +1147,7 @@ def wccr_fingerprint_management_v1():
                 ]
 
                 if not eligible_terminals:
+                    _wccr_inventory_trace('HTTP403_ORIGINAL_LINE_1129')
                     abort(403)
 
                 terminal_id = eligible_terminals[0]
@@ -1134,6 +1156,7 @@ def wccr_fingerprint_management_v1():
                 terminal_id = terminals[0][0]
 
         if terminal_id not in allowed:
+            _wccr_inventory_trace('HTTP403_ORIGINAL_LINE_1137')
             abort(403)
 
         employees = allowed[terminal_id]
@@ -1143,6 +1166,7 @@ def wccr_fingerprint_management_v1():
             user_id is not None
             and user_id not in employee_map
         ):
+            _wccr_inventory_trace('HTTP403_ORIGINAL_LINE_1146')
             abort(403)
 
         if request.method == "POST":
@@ -1170,6 +1194,7 @@ def wccr_fingerprint_management_v1():
 
                 except PermissionError:
                     connection.rollback()
+                    _wccr_inventory_trace('HTTP403_ORIGINAL_LINE_1173')
                     abort(403)
 
                 except (ValueError,sqlite3.IntegrityError):
@@ -1190,6 +1215,276 @@ def wccr_fingerprint_management_v1():
                     code=303
                 )
 
+            # WCCR_EMPLOYEE_INVENTORY_REQUEST_UI_V1
+            if request.form.get("action") == "request_scanner_inventory":
+
+                _wccr_inventory_trace('INVENTORY_POST_ENTER')
+                import time
+
+                from services.terminal_maintenance_admin_v1 import (
+                    authorization,
+                )
+
+                from services.terminal_inventory_request_v1 import (
+                    request_inventory,
+                )
+
+                expected_fields = {
+                    "action", "terminal_id", "user_id",
+                    "csrf", "wccr_admin_csrf",
+                }
+
+                if set(request.form.keys()) != expected_fields:
+                    abort(400)
+
+                if any(
+                    len(request.form.getlist(key)) != 1
+                    for key in expected_fields
+                ):
+                    abort(400)
+
+                token = request.form.get("csrf", "")
+
+                if (
+                    len(token) != 64
+                    or not hmac.compare_digest(
+                        token.encode("utf-8"),
+                        _wccr_fingerprint_csrf(
+                            actor_id, terminal_id, user_id
+                        ).encode("ascii")
+                    )
+                ):
+                    # WCCR_INVENTORY_HTTP403_DIAGNOSTICS_V1
+                    __import__('logging').getLogger(__name__).warning(
+                        "WCCR_INVENTORY_HTTP403: FINGERPRINT_CSRF"
+                    )
+                    _wccr_inventory_trace('FINGERPRINT_CSRF')
+                    abort(403)
+
+                # WCCR_EMPLOYEE_ADMIN_CSRF_FIX_V1
+                from mobile_api.enrollment_api_v1 import _csrf_valid as _wccr_validate_admin_csrf
+                if not _wccr_validate_admin_csrf():
+                    __import__('logging').getLogger(__name__).warning(
+                        "WCCR_INVENTORY_HTTP403: ADMIN_CSRF"
+                    )
+                    _wccr_inventory_trace('ADMIN_CSRF')
+                    abort(403)
+
+                authorize = authorization(
+                    connection, actor_id
+                )
+
+                if authorize(
+                    actor_id, terminal_id, "delete_one"
+                ) is not True:
+                    # WCCR_INVENTORY_HTTP403_DIAGNOSTICS_V1
+                    __import__('logging').getLogger(__name__).warning(
+                        "WCCR_INVENTORY_HTTP403: MAINTENANCE_AUTHORIZATION"
+                    )
+                    _wccr_inventory_trace('MAINTENANCE_AUTHORIZATION')
+                    abort(403)
+
+                storage = connection.execute(
+                    """
+                    SELECT 1 FROM sqlite_master
+                    WHERE type='table'
+                      AND name='wccr_terminal_inventory_request_v1'
+                    """
+                ).fetchone()
+
+                operation = connection.execute(
+                    """
+                    
+    SELECT 1 FROM (
+        SELECT terminal_id
+        FROM wccr_terminal_maintenance_approval_v1
+        WHERE state IN (
+            'approved','dispatched','recovery_required'
+        )
+
+        UNION ALL
+
+        SELECT terminal_id
+        FROM wccr_terminal_employee_delete_intent_v1
+        WHERE state='waiting_inventory'
+          AND expires_at >
+              CAST(strftime('%s','now') AS INTEGER)
+    )
+    WHERE terminal_id=?
+    LIMIT 1
+
+                    """,
+                    (terminal_id,)
+                ).fetchone()
+
+                if storage is None or operation is not None:
+
+                    connection.rollback()
+
+                    flash(
+                        "Scanner inventory request unavailable.",
+                        "wccr_fingerprint"
+                    )
+
+                else:
+
+                    request_inventory(
+                        connection,
+                        terminal_id=terminal_id,
+                        actor_id=actor_id,
+                        now=int(time.time()),
+                    )
+
+                    connection.commit()
+
+                    flash(
+                        "Scanner inventory requested. "
+                        "Keep the terminal online and refresh status.",
+                        "wccr_fingerprint"
+                    )
+
+                return redirect(
+                    url_for(
+                        request.endpoint,
+                        terminal_id=terminal_id,
+                        user_id=user_id
+                    ),
+                    code=303
+                )
+
+            # WCCR_EMPLOYEE_DELETE_UI_V1
+            if request.form.get("action") == "delete_employee_fingerprint":
+
+                from services.terminal_employee_delete_intent_v1 import (
+                    queue_delete,
+                )
+
+                from services.terminal_maintenance_admin_v1 import (
+                    authorization,
+                )
+
+                expected_fields = {
+                    "action", "terminal_id", "user_id",
+                    "finger_slot", "target_id",
+                    "binding_id", "csrf",
+                    "wccr_admin_csrf", "confirmed",
+                }
+
+                if set(request.form.keys()) != expected_fields:
+                    abort(400)
+
+                if any(
+                    len(request.form.getlist(key)) != 1
+                    for key in expected_fields
+                ):
+                    abort(400)
+
+                if request.form.get("confirmed") != "yes":
+                    abort(400)
+
+                token = request.form.get("csrf", "")
+
+                if (
+                    len(token) != 64
+                    or not hmac.compare_digest(
+                        token.encode("utf-8"),
+                        _wccr_fingerprint_csrf(
+                            actor_id, terminal_id, user_id
+                        ).encode("ascii")
+                    )
+                ):
+                    _wccr_inventory_trace('HTTP403_ORIGINAL_LINE_1363')
+                    abort(403)
+
+                # WCCR_EMPLOYEE_ADMIN_CSRF_FIX_V1
+                from mobile_api.enrollment_api_v1 import _csrf_valid as _wccr_validate_admin_csrf
+                if not _wccr_validate_admin_csrf():
+                    _wccr_inventory_trace('HTTP403_ORIGINAL_LINE_1373')
+                    abort(403)
+
+                authorize = authorization(
+                    connection, actor_id
+                )
+
+                if authorize(
+                    actor_id, terminal_id, "delete_one"
+                ) is not True:
+                    _wccr_inventory_trace('HTTP403_ORIGINAL_LINE_1382')
+                    abort(403)
+
+                finger_slot = request.form.get(
+                    "finger_slot", type=int
+                )
+
+                target_id = request.form.get(
+                    "target_id", type=int
+                )
+
+                if (
+                    finger_slot not in (1, 2)
+                    or target_id is None
+                    or not 1 <= target_id <= 65534
+                ):
+                    abort(400)
+
+                try:
+                    queue_delete(
+                        connection,
+                        actor_id=actor_id,
+                        terminal_id=terminal_id,
+                        user_id=user_id,
+                        finger_slot=finger_slot,
+                        target_id=target_id,
+                        binding_id=request.form.get("binding_id", type=int),
+                        reason=(
+                            "Administrator requested deletion "
+                            "of employee fingerprint slot "
+                            + str(finger_slot)
+                        ),
+                    )
+
+                    connection.commit()
+
+                    flash(
+                        "Deletion requested. Checking "
+                        "scanner inventory automatically.",
+                        "wccr_fingerprint"
+                    )
+
+                except PermissionError:
+                    connection.rollback()
+                    _wccr_inventory_trace('HTTP403_ORIGINAL_LINE_1427')
+                    abort(403)
+
+                except (
+                    ValueError,
+                    sqlite3.IntegrityError
+                ) as exc:
+                    connection.rollback()
+
+                    import logging
+
+                    logging.getLogger(__name__).warning(
+                        "WCCR_EMPLOYEE_DELETE_REJECTED: %s",
+                        str(exc)[:512]
+                    )
+
+                    flash(
+                        "Deletion unavailable. Refresh status "
+                        "and verify scanner inventory.",
+                        "wccr_fingerprint"
+                    )
+
+                return redirect(
+                    url_for(
+                        request.endpoint,
+                        terminal_id=terminal_id,
+                        user_id=user_id
+                    ),
+                    code=303
+                )
+
+
             if request.form.get("action","") not in (
                 "","register"
             ):
@@ -1206,9 +1501,40 @@ def wccr_fingerprint_management_v1():
                     ).encode("ascii")
                 )
             ):
+                _wccr_inventory_trace('HTTP403_ORIGINAL_LINE_1474')
                 abort(403)
 
             try:
+
+                maintenance_busy = connection.execute(
+                    """
+                    
+    SELECT 1 FROM (
+        SELECT terminal_id
+        FROM wccr_terminal_maintenance_approval_v1
+        WHERE state IN (
+            'approved','dispatched','recovery_required'
+        )
+
+        UNION ALL
+
+        SELECT terminal_id
+        FROM wccr_terminal_employee_delete_intent_v1
+        WHERE state='waiting_inventory'
+          AND expires_at >
+              CAST(strftime('%s','now') AS INTEGER)
+    )
+    WHERE terminal_id=?
+    LIMIT 1
+
+                    """,
+                    (terminal_id,)
+                ).fetchone()
+
+                if maintenance_busy is not None:
+                    raise ValueError(
+                        "Maintenance operation in progress"
+                    )
 
                 create_enrollment_intent(
                     connection,
@@ -1369,6 +1695,258 @@ def wccr_fingerprint_management_v1():
                     actor_id,terminal_id,user_id
                 )
 
+        # WCCR_EMPLOYEE_DELETE_UI_V1
+        delete_authorized = False
+        delete_snapshot_id = ""
+        delete_inventory = []
+        delete_operation = ""
+        delete_csrf = ""
+        inventory_request_available = False
+        inventory_request_pending = False
+
+        if selected is not None:
+
+            import time
+
+            from services.terminal_maintenance_admin_v1 import (
+                authorization,
+            )
+
+            from services.terminal_scanner_inventory_runtime_v1 import (
+                require_fresh_snapshot,
+            )
+
+            authorize = authorization(
+                connection, actor_id
+            )
+
+            delete_authorized = authorize(
+                actor_id, terminal_id, "delete_one"
+            ) is True
+
+            if delete_authorized:
+
+                delete_csrf = _wccr_fingerprint_csrf(
+                    actor_id, terminal_id, user_id
+                )
+
+                inventory_request_available = (
+                    connection.execute(
+                        """
+                        SELECT 1 FROM sqlite_master
+                        WHERE type='table'
+                          AND name='wccr_terminal_inventory_request_v1'
+                        """
+                    ).fetchone() is not None
+                )
+
+                if inventory_request_available:
+
+                    from services.terminal_inventory_request_v1 import (
+                        pending as pending_inventory_request,
+                    )
+
+                    inventory_request_pending = (
+                        pending_inventory_request(
+                            connection,
+                            terminal_id=terminal_id,
+                            now=int(time.time()),
+                        ) is not None
+                    )
+
+                operation = connection.execute(
+                    """
+                    SELECT state
+                    FROM wccr_terminal_maintenance_approval_v1
+                    WHERE terminal_id=?
+                      AND state IN (
+                          'approved',
+                          'dispatched',
+                          'recovery_required'
+                      )
+                    LIMIT 1
+                    """,
+                    (terminal_id,)
+                ).fetchone()
+
+                if operation is not None:
+                    delete_operation = operation[0]
+
+                if not delete_operation:
+                    try:
+                        snapshot = require_fresh_snapshot(
+                            connection,
+                            terminal_id=terminal_id,
+                            now=int(time.time()),
+                        )
+
+                        # WCCR_AUTO_OPERATION_UI_V1
+                        from services.terminal_employee_delete_approval_v1 import (
+                            require_post_maintenance_inventory,
+                        )
+
+                        require_post_maintenance_inventory(
+                            connection,
+                            terminal_id,
+                            snapshot["request_id"],
+                        )
+
+                        delete_snapshot_id = snapshot[
+                            "request_id"
+                        ]
+
+                        delete_inventory = snapshot[
+                            "physical_inventory"
+                        ]
+
+                        delete_csrf = _wccr_fingerprint_csrf(
+                            actor_id, terminal_id, user_id
+                        )
+
+                    except (ValueError, PermissionError):
+                        delete_snapshot_id = ""
+                        delete_inventory = []
+
+
+        maintenance_busy = connection.execute(
+            """
+            
+    SELECT 1 FROM (
+        SELECT terminal_id
+        FROM wccr_terminal_maintenance_approval_v1
+        WHERE state IN (
+            'approved','dispatched','recovery_required'
+        )
+
+        UNION ALL
+
+        SELECT terminal_id
+        FROM wccr_terminal_employee_delete_intent_v1
+        WHERE state='waiting_inventory'
+          AND expires_at >
+              CAST(strftime('%s','now') AS INTEGER)
+    )
+    WHERE terminal_id=?
+    LIMIT 1
+
+            """,
+            (terminal_id,)
+        ).fetchone() is not None
+
+        if maintenance_busy:
+            can_register = False
+
+
+        # WCCR_AUTOMATIC_DELETE_UI_V1
+
+        automatic_delete_bindings = {}
+        automatic_delete_waiting = False
+        automatic_delete_result = ""
+
+        if terminal_id:
+            automatic_delete_waiting = (
+                connection.execute("""
+                    SELECT 1
+                    FROM wccr_terminal_employee_delete_intent_v1
+                    WHERE terminal_id=?
+                      AND state='waiting_inventory'
+                      AND expires_at >
+                          CAST(strftime('%s','now') AS INTEGER)
+                    LIMIT 1
+                """, (terminal_id,)).fetchone() is not None
+            )
+
+        if automatic_delete_waiting:
+            delete_operation = "waiting_inventory"
+            can_register = False
+
+        if selected is not None and delete_authorized:
+
+            latest_delete = connection.execute("""
+                SELECT i.state,i.expires_at,a.state
+                FROM wccr_terminal_employee_delete_intent_v1 i
+                LEFT JOIN wccr_terminal_maintenance_approval_v1 a
+                    ON a.approval_id=i.approval_id
+                WHERE i.terminal_id=?
+                  AND i.user_id=?
+                ORDER BY i.created_at DESC,i.rowid DESC
+                LIMIT 1
+            """, (terminal_id,user_id)).fetchone()
+
+            if latest_delete is not None:
+                intent_state,expires_at,approval_state = latest_delete
+
+                if intent_state == "waiting_inventory":
+                    if expires_at <= int(time.time()):
+                        automatic_delete_result = (
+                            "Deletion request expired. Please try again."
+                        )
+                    else:
+                        automatic_delete_result = (
+                            "Checking scanner inventory..."
+                        )
+
+                elif intent_state == "rejected":
+                    automatic_delete_result = (
+                        "Deletion rejected. Check terminal status."
+                    )
+
+                elif intent_state == "expired":
+                    automatic_delete_result = (
+                        "Deletion request expired."
+                    )
+
+                elif approval_state == "completed":
+                    automatic_delete_result = (
+                        "Fingerprint removed successfully."
+                    )
+
+                elif approval_state == "approved":
+                    automatic_delete_result = (
+                        "Waiting for physical scanner deletion..."
+                    )
+
+                elif approval_state == "dispatched":
+                    automatic_delete_result = (
+                        "Verifying physical scanner deletion..."
+                    )
+
+                elif approval_state == "recovery_required":
+                    automatic_delete_result = (
+                        "Deletion requires recovery."
+                    )
+
+                elif approval_state == "expired":
+                    automatic_delete_result = (
+                        "Deletion approval expired."
+                    )
+
+        if (
+            selected is not None
+            and delete_authorized
+            and not delete_operation
+            and not inventory_request_pending
+            and not recovery_pending
+        ):
+            rows = connection.execute("""
+                SELECT finger_slot,id,fingerprint_id
+                FROM wccr_terminal_fingerprint_v1
+                WHERE terminal_id=?
+                  AND user_id=?
+                  AND state='active'
+                  AND verified_at IS NOT NULL
+            """, (terminal_id,user_id)).fetchall()
+
+            automatic_delete_bindings = {
+                slot: binding_id
+                for slot,binding_id,fingerprint_id in rows
+            }
+
+            if automatic_delete_bindings:
+                delete_csrf = _wccr_fingerprint_csrf(
+                    actor_id,terminal_id,user_id
+                )
+
         messages = get_flashed_messages(
             category_filter=["wccr_fingerprint"]
         )
@@ -1387,7 +1965,25 @@ def wccr_fingerprint_management_v1():
                 status_label=status_label,
                 status_class=status_class,
                 can_register=can_register,
+                wccr_operation_poll=(automatic_delete_waiting or 
+                    maintenance_busy
+                    or inventory_request_pending
+                    or status_class in (
+                        "waiting", "enrolling"
+                    )
+                    or recovery_pending
+                ),
                 fingerprint_slots=fingerprint_slots,
+
+                delete_authorized=delete_authorized,
+                automatic_delete_bindings=automatic_delete_bindings,
+                automatic_delete_result=automatic_delete_result,
+                delete_snapshot_id=delete_snapshot_id,
+                delete_inventory=delete_inventory,
+                delete_operation=delete_operation,
+                delete_csrf=delete_csrf,
+                inventory_request_available=inventory_request_available,
+                inventory_request_pending=inventory_request_pending,
                 registered_count=registered_count,
                 next_finger_slot=next_finger_slot,
                 recovery_binding=recovery_binding,
@@ -1395,7 +1991,7 @@ def wccr_fingerprint_management_v1():
                 recovery_csrf=recovery_csrf,
                 recovery_base_csrf=recovery_base_csrf,
                 csrf=csrf,
-                wccr_admin_csrf=_wccr_fingerprint_admin_token() if (can_register or (recovery_binding is not None and not recovery_pending)) else "",
+                wccr_admin_csrf=_wccr_fingerprint_admin_token() if (delete_csrf or can_register or (recovery_binding is not None and not recovery_pending)) else "",
                 message=message,
             )
         )
@@ -1403,8 +1999,8 @@ def wccr_fingerprint_management_v1():
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Content-Security-Policy"] = (
-            "default-src 'none'; style-src 'unsafe-inline'; "
-            "script-src 'sha256-2ZmLFNViQi3XowLsUfNRewgQCVSoG4cM8f2WRVE37t8='; "
+            "default-src 'none'; style-src 'unsafe-inline'; connect-src 'self'; "
+            "script-src 'sha256-ung1frsOKNlNvj5tCq2zaQg/jvQVFI9PVu4yw5iCdL0=' 'sha256-PPG6ROIWw1KuU4J4i8zVOm8W/NlgugjAdZgdof+yb/4='; "
             "form-action 'self'; base-uri 'none'; "
             "frame-ancestors 'none'"
         )

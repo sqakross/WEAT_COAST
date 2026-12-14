@@ -129,6 +129,110 @@ def active_identity(
     require(len(rows) == 1)
 
 
+
+# WCCR_AUTOMATIC_DELETE_PROMOTION_V1
+def promote_pending_employee_delete(
+    connection, *,
+    terminal_id,
+    snapshot_request_id,
+    now,
+):
+    from services.terminal_employee_delete_intent_v1 import (
+        promote_verified_inventory,
+        TABLE as DELETE_INTENT_TABLE,
+    )
+
+    from services.terminal_maintenance_policy_v1 import (
+        MaintenanceRejected,
+    )
+
+    storage = connection.execute(
+        """
+        SELECT 1 FROM sqlite_master
+        WHERE type='table'
+          AND name=?
+        """,
+        (DELETE_INTENT_TABLE,)
+    ).fetchone()
+
+    if storage is None:
+        return None
+
+    if connection.execute(
+        "PRAGMA recursive_triggers"
+    ).fetchone()[0] != 1:
+        raise RuntimeError(
+            "Recursive triggers required for delete promotion"
+        )
+
+    connection.execute(
+        "SAVEPOINT wccr_inventory_delete_hook_v1"
+    )
+
+    try:
+        result = promote_verified_inventory(
+            connection,
+            terminal_id=terminal_id,
+            snapshot_request_id=snapshot_request_id,
+        )
+
+    except (
+        MaintenanceRejected,
+        PermissionError,
+        ValueError,
+    ):
+        connection.execute(
+            "ROLLBACK TO wccr_inventory_delete_hook_v1"
+        )
+
+        connection.execute(
+            "RELEASE wccr_inventory_delete_hook_v1"
+        )
+
+        connection.execute(
+            f"""
+            UPDATE {DELETE_INTENT_TABLE}
+            SET state='rejected',
+                finished_at=?,
+                error_code='DELETE_POLICY_REJECTED'
+            WHERE terminal_id=?
+              AND state='waiting_inventory'
+              AND inventory_request_id IN (
+                  SELECT request_id
+                  FROM wccr_terminal_inventory_request_v1
+                  WHERE terminal_id=?
+                    AND completed_at IS NOT NULL
+                    AND snapshot_request_id=?
+              )
+            """,
+            (
+                now,
+                terminal_id,
+                terminal_id,
+                snapshot_request_id,
+            )
+        )
+
+        return None
+
+    except BaseException:
+        connection.execute(
+            "ROLLBACK TO wccr_inventory_delete_hook_v1"
+        )
+
+        connection.execute(
+            "RELEASE wccr_inventory_delete_hook_v1"
+        )
+
+        raise
+
+    connection.execute(
+        "RELEASE wccr_inventory_delete_hook_v1"
+    )
+
+    return result
+
+
 def store_verified(
     connection,
     *,
@@ -251,6 +355,38 @@ def store_verified(
             digest,
         ),
     )
+
+    # WCCR_INVENTORY_REQUEST_COMPLETION_V1
+    # Complete only after verified inventory persistence.
+    # The caller owns the same database transaction.
+    request_storage = connection.execute(
+        """
+        SELECT 1 FROM sqlite_master
+        WHERE type = 'table'
+          AND name = 'wccr_terminal_inventory_request_v1'
+        """
+    ).fetchone()
+
+    if request_storage is not None:
+        from services.terminal_inventory_request_v1 import (
+            complete_inventory,
+        )
+
+        inventory_completed = complete_inventory(
+            connection,
+            terminal_id=terminal_id,
+            snapshot_request_id=request_id,
+            captured_at=captured_at,
+            now=accepted_at,
+        )
+
+        if inventory_completed:
+            promote_pending_employee_delete(
+                connection,
+                terminal_id=terminal_id,
+                snapshot_request_id=request_id,
+                now=accepted_at,
+            )
 
     return {
         "state": "accepted",

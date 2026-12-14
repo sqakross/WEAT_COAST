@@ -402,13 +402,21 @@ class AttendanceHttpService:
                     "Attendance operation rejected"
                 ) from exc
 
-        return GuardedTerminalSessionAuthorization(
+        result = GuardedTerminalSessionAuthorization(
             conn
         ).execute(
             **request,
             expected_action=expected_action,
             operation=operation,
         )
+
+        if action == "attendance.clock_out":
+            return _wccr_attach_closed_shift_summary(
+                conn,
+                result,
+            )
+
+        return result
 
     def dispatch(self, action):
 
@@ -431,3 +439,144 @@ class AttendanceHttpService:
 
     def clock_out_http(self):
         return self.dispatch("attendance.clock_out")
+
+
+
+# WCCR_POST_COMMIT_SUMMARY_V1
+# Optional display data. Never change attendance results.
+
+def _wccr_summary_runtime():
+    from flask import current_app
+
+    app = current_app._get_current_object()
+    extension = app.extensions.get("sqlalchemy")
+
+    if extension is None:
+        raise RuntimeError("SQLAlchemy unavailable")
+
+    db = getattr(extension, "db", extension)
+
+    if not hasattr(db, "session"):
+        raise RuntimeError("SQLAlchemy session unavailable")
+
+    return db, app
+
+
+def _wccr_summary_calculate(
+    db, app, *, user_id, shift_id, started_at, ended_at
+):
+    from datetime import datetime, timezone
+    from services.terminal_shift_summary_erp_v1 import (
+        calculate_terminal_summary,
+    )
+
+    return calculate_terminal_summary(
+        db,
+        app,
+        user_id=user_id,
+        shift_id=shift_id,
+        started_at=started_at,
+        ended_at=ended_at,
+        now=datetime.now(timezone.utc),
+    )
+
+
+def _wccr_attach_closed_shift_summary(conn, result):
+
+    try:
+        if conn.in_transaction:
+            return result
+
+        if type(result) is not dict:
+            return result
+
+        if result.get("action") != "out":
+            return result
+
+        if result.get("event_created") is not True:
+            return result
+
+        user_id = result.get("user_id")
+        shift_id = result.get("shift_id")
+
+        if type(user_id) is not int or user_id <= 0:
+            return result
+
+        if type(shift_id) is not int or shift_id <= 0:
+            return result
+
+        row = conn.execute(
+            """
+            SELECT started_at, ended_at
+            FROM employee_time_shifts
+            WHERE id = ?
+              AND user_id = ?
+              AND ended_at IS NOT NULL
+            """,
+            (shift_id, user_id),
+        ).fetchone()
+
+        if row is None or conn.in_transaction:
+            return result
+
+        db, app = _wccr_summary_runtime()
+
+        summary = _wccr_summary_calculate(
+            db,
+            app,
+            user_id=user_id,
+            shift_id=shift_id,
+            started_at=row[0],
+            ended_at=row[1],
+        )
+
+        if type(summary) is not dict:
+            return result
+
+        if summary.get("version") != 1:
+            return result
+
+        if summary.get("user_id") != user_id:
+            return result
+
+        if summary.get("shift_id") != shift_id:
+            return result
+
+        if summary.get("calculation_only") is not True:
+            return result
+
+        if summary.get("payroll_approved") is not False:
+            return result
+
+        if summary.get("scope") != "workday":
+            return result
+
+        import json
+
+        encoded = json.dumps(
+            summary,
+            ensure_ascii=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+
+        if not 0 < len(encoded) <= 2048:
+            return result
+
+        enriched = dict(result)
+        enriched["shift_summary_v1"] = encoded
+
+        return enriched
+
+    except Exception as exc:
+        try:
+            from flask import current_app
+
+            current_app.logger.warning(
+                "WCCR_TERMINAL_SUMMARY_UNAVAILABLE: %s",
+                type(exc).__name__,
+            )
+        except Exception:
+            pass
+
+        return result

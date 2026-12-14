@@ -275,11 +275,40 @@ def complete_operation(conn, data):
 
 
 # WCCR_RESERVED_RECOVERY_DISCOVERY_V1
+
+# WCCR_MAINTENANCE_STATUS_HINT_V1
+# Advisory only. Never authorizes physical deletion.
+
+def _wccr_maintenance_pending_v1(connection, context):
+    return connection.execute(
+        """
+        SELECT 1
+        FROM wccr_terminal_maintenance_approval_v1
+        WHERE terminal_id=?
+          AND scanner_uid=?
+          AND key_id=?
+          AND state='approved'
+          AND created_at<=?
+          AND expires_at>?
+          AND dispatched_at IS NULL
+          AND completed_at IS NULL
+        LIMIT 1
+        """,
+        (
+            context["terminal_id"],
+            context["scanner_uid"],
+            context["key_id"],
+            context["accepted_at"],
+            context["accepted_at"],
+        )
+    ).fetchone() is not None
+
 def status_operation(
     conn,
     data,
     *,
-    include_enrollment=False
+    include_enrollment=False,
+    include_inventory=False, include_maintenance=False
 ):
 
     def operation(connection, context, payload):
@@ -385,6 +414,42 @@ AND (
 
             result["enrollment_pending"] = pending
 
+        # WCCR_INVENTORY_STATUS_HINT_V1
+        # Advisory only. Does not authorize scanner maintenance.
+        if include_inventory is True:
+
+            inventory_pending = False
+
+            request_storage = connection.execute(
+                """
+                SELECT 1 FROM sqlite_master
+                WHERE type='table'
+                  AND name='wccr_terminal_inventory_request_v1'
+                """
+            ).fetchone()
+
+            if request_storage is not None:
+                from services.terminal_inventory_request_v1 import (
+                    pending as pending_inventory_request,
+                )
+
+                inventory_pending = (
+                    pending_inventory_request(
+                        connection,
+                        terminal_id=terminal_id,
+                        now=context["accepted_at"],
+                    ) is not None
+                )
+
+            result["inventory_pending"] = inventory_pending
+
+        if include_maintenance is True:
+            result["maintenance_pending"] = (
+                _wccr_maintenance_pending_v1(
+                    connection, context
+                )
+            )
+
         return result
 
     return GuardedTerminalSessionAuthorization(
@@ -425,7 +490,8 @@ def dispatch(parser, operation):
 
         gateway = recovery_guard()
 
-        gateway.admit_peer(
+        # WCCR_SESSION_ADMISSION_BUDGET_V1
+        gateway.admit_session_peer(
             peer_ip=peer
         )
 
@@ -490,10 +556,34 @@ def complete_http():
 
 def status_http():
 
-    include_enrollment = (
-        request.headers.get(
-            "X-WCCR-Status-Format"
-        ) == "enrollment-v1"
+    if request.headers.get(
+        "X-WCCR-Status-Format"
+    ) == "maintenance-v1":
+
+        return dispatch(
+            parse_status,
+            lambda conn, data: status_operation(
+                conn,
+                data,
+                include_enrollment=True,
+                include_inventory=True,
+                include_maintenance=True
+            )
+        )
+
+
+
+    status_format = request.headers.get(
+        "X-WCCR-Status-Format"
+    )
+
+    include_enrollment = status_format in (
+        "enrollment-v1",
+        "inventory-v1",
+    )
+
+    include_inventory = (
+        status_format == "inventory-v1"
     )
 
     return dispatch(
@@ -501,6 +591,7 @@ def status_http():
         lambda conn, data: status_operation(
             conn,
             data,
-            include_enrollment=include_enrollment
+            include_enrollment=include_enrollment,
+            include_inventory=include_inventory
         )
     )

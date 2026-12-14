@@ -9,6 +9,8 @@ request and be checked again before physical enrollment.
 
 import sqlite3
 
+from services.terminal_slot_allocator_v2 import reserve_slot_id
+
 from services.terminal_enrollment_transaction_v1 import (
     EnrollmentTransactionAdapter,
 )
@@ -116,14 +118,17 @@ def select_free_id(
         validate_inventory(reserved_ids)
     )
 
-    # Include every historical binding,
-    # including revoked and recovery_required.
+    # WCCR_REUSABLE_SCANNER_ID_V1
+    # Revoked bindings remain immutable history.
+    # Physical inventory and unresolved bindings
+    # continue to block occupied scanner IDs.
 
     for row in connection.execute(
         """
         SELECT fingerprint_id
         FROM wccr_terminal_fingerprint_v1
         WHERE terminal_id=?
+          AND state != 'revoked'
         """,
         (terminal_id,)
     ):
@@ -195,9 +200,38 @@ class SafeEnrollmentTransactionAdapter(
                 "Scanner inventory terminal mismatch"
             )
 
-        return select_free_id(
+        # WCCR_STABLE_SLOT_INTEGRATION_V2
+        context = getattr(self, "_wccr_slot_context", None)
+
+        if context is None:
+            raise ScannerInventoryRejected(
+                "Enrollment slot context required"
+            )
+
+        user_id, finger_slot = context
+
+        return reserve_slot_id(
             self.db,
             terminal_id,
+            user_id,
+            finger_slot,
             self.physical_inventory,
-            reserved_ids=self.reserved_ids
+            self.reserved_ids
         )
+
+    def reserve(
+        self, actor, terminal_id,
+        user_id, slot, reason
+    ):
+        if getattr(self, "_wccr_slot_context", None) is not None:
+            raise RuntimeError("Nested reservation rejected")
+
+        self._wccr_slot_context = (user_id, slot)
+
+        try:
+            return super().reserve(
+                actor, terminal_id,
+                user_id, slot, reason
+            )
+        finally:
+            self._wccr_slot_context = None

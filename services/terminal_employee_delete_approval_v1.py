@@ -35,6 +35,42 @@ from services.terminal_scanner_inventory_runtime_v1 import (
 )
 
 
+
+# WCCR_POST_MAINTENANCE_INVENTORY_V1
+def require_post_maintenance_inventory(
+    db, terminal_id, snapshot_request_id
+):
+    row = db.execute("""
+        SELECT captured_at, accepted_at
+        FROM wccr_terminal_scanner_inventory_v1
+        WHERE terminal_id=?
+          AND request_id=?
+    """, (
+        terminal_id, snapshot_request_id
+    )).fetchone()
+
+    require(
+        row is not None,
+        "Current scanner inventory required"
+    )
+
+    completed = db.execute("""
+        SELECT MAX(completed_at)
+        FROM wccr_terminal_maintenance_approval_v1
+        WHERE terminal_id=?
+          AND state='completed'
+    """, (terminal_id,)).fetchone()[0]
+
+    if completed is not None:
+        require(
+            row[0] > completed
+            and row[1] > completed,
+            "New scanner inventory required after maintenance"
+        )
+
+    return True
+
+
 def prepare_employee_delete(
     db,
     *,
@@ -88,6 +124,12 @@ def prepare_employee_delete(
     require(
         snapshot["request_id"] == snapshot_request_id,
         "Scanner inventory changed; refresh required"
+    )
+
+    require_post_maintenance_inventory(
+        db,
+        terminal_id,
+        snapshot_request_id,
     )
 
     token(snapshot["scanner_uid"])

@@ -295,7 +295,7 @@ class UnifiedEnrollmentService:
                 # Revalidate the original reservation and
                 # existing ERP permissions before returning it.
 
-                self.binding.get(
+                verified_job = self.binding.get(
                     context,
                     binding_id,
                     nonce
@@ -310,6 +310,10 @@ class UnifiedEnrollmentService:
                     "fingerprint_id": fingerprint_id,
                     "nonce": nonce,
                     "expires_at": deadline,
+                    # WCCR_ENROLLMENT_EMPLOYEE_NAME_V1
+                    "employee_name": (
+                        verified_job.get("employee_name", "")
+                    ),
                     "state": "reserved"
                 }
 
@@ -397,5 +401,9 @@ class UnifiedEnrollmentService:
                 "fingerprint_id": fingerprint_id,
                 "nonce": nonce,
                 "expires_at": deadline,
+                # WCCR_ENROLLMENT_EMPLOYEE_NAME_V1
+                "employee_name": (
+                    result.get("employee_name", "")
+                ),
                 "state": "reserved"
             }
