@@ -1,0 +1,762 @@
+PASS: Production checkpoint: terminal_admin_http_v1.py
+PASS: Production checkpoint: terminal_admin_scanner_safety_v1.py
+PASS: Production checkpoint: terminal_admin_employee_operations_v1.py
+PASS: Production checkpoint: terminal_admin_employee_catalog_v1.py
+PASS: Production checkpoint: terminal_admin_session_binding_v1.py
+PASS: Production checkpoint: terminal_employee_delete_intent_v1.py
+PASS: Production checkpoint: terminal_employee_delete_router_v1.py
+PASS: Production checkpoint: terminal_admin_replacement_continuation_v1.py
+PASS: Original HTTP backup verified
+PASS: Existing signed payload contract located
+PASS: Existing HTTP service located
+PASS: Existing HTTP methods located
+PASS: Exact original action registry
+PASS: Exact original close_http(self) signature
+PASS: Original HTTP wrapper return contract
+PASS: Exact original dispatch(action) contract
+PASS: Unique wrapper anchor: catalog
+PASS: Unique wrapper anchor: register
+PASS: Unique wrapper anchor: delete
+PASS: Unique wrapper anchor: reregister
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Original HTTP AST preserved
+PASS: Actual HTTP candidate loaded
+PASS: Original action preserved: admin.begin
+PASS: Original path preserved: admin.begin
+PASS: Original action preserved: admin.complete
+PASS: Original path preserved: admin.complete
+PASS: Original action preserved: admin.close
+PASS: Original path preserved: admin.close
+PASS: Seven signed administrative actions
+PASS: Complete signed action registry
+PASS: Flask-compatible wrapper: begin_http
+PASS: Wrapper returns dispatch result: admin.begin
+PASS: Exact dispatch action: admin.begin
+PASS: Flask-compatible wrapper: complete_http
+PASS: Wrapper returns dispatch result: admin.complete
+PASS: Exact dispatch action: admin.complete
+PASS: Flask-compatible wrapper: close_http
+PASS: Wrapper returns dispatch result: admin.close
+PASS: Exact dispatch action: admin.close
+PASS: Flask-compatible wrapper: catalog_http
+PASS: Wrapper returns dispatch result: admin.catalog
+PASS: Exact dispatch action: admin.catalog
+PASS: Flask-compatible wrapper: register_http
+PASS: Wrapper returns dispatch result: admin.register
+PASS: Exact dispatch action: admin.register
+PASS: Flask-compatible wrapper: delete_http
+PASS: Wrapper returns dispatch result: admin.delete
+PASS: Exact dispatch action: admin.delete
+PASS: Flask-compatible wrapper: reregister_http
+PASS: Wrapper returns dispatch result: admin.reregister
+PASS: Exact dispatch action: admin.reregister
+PASS: Normalized payload: admin.catalog
+PASS: Canonical bytes: admin.catalog
+PASS: Signed payload round trip: admin.catalog
+PASS: Canonical ordering: admin.catalog
+PASS: Normalized payload: admin.register
+PASS: Canonical bytes: admin.register
+PASS: Signed payload round trip: admin.register
+PASS: Canonical ordering: admin.register
+PASS: Normalized payload: admin.delete
+PASS: Canonical bytes: admin.delete
+PASS: Signed payload round trip: admin.delete
+PASS: Canonical ordering: admin.delete
+PASS: Normalized payload: admin.reregister
+PASS: Canonical bytes: admin.reregister
+PASS: Signed payload round trip: admin.reregister
+PASS: Canonical ordering: admin.reregister
+PASS: Invalid payload rejected: 0
+PASS: Invalid payload rejected: 1
+PASS: Invalid payload rejected: 2
+PASS: Invalid payload rejected: 3
+PASS: Invalid payload rejected: 4
+PASS: Invalid payload rejected: 5
+PASS: Invalid payload rejected: 6
+PASS: Invalid payload rejected: 7
+PASS: Invalid payload rejected: 8
+PASS: Invalid payload rejected: 9
+PASS: Invalid payload rejected: 10
+PASS: Invalid payload rejected: 11
+PASS: Invalid payload rejected: 12
+PASS: Invalid payload rejected: 13
+PASS: Invalid payload rejected: 14
+PASS: Invalid payload rejected: 15
+PASS: Invalid payload rejected: 16
+PASS: Invalid payload rejected: 17
+PASS: Catalog rejects target substitution
+PASS: Noncanonical payload rejected: admin.catalog
+PASS: Cross-action payload rejected: admin.catalog -> admin.register
+PASS: Cross-action payload rejected: admin.catalog -> admin.delete
+PASS: Cross-action payload rejected: admin.catalog -> admin.reregister
+PASS: Noncanonical payload rejected: admin.register
+PASS: Cross-action payload rejected: admin.register -> admin.catalog
+PASS: Cross-action payload rejected: admin.register -> admin.delete
+PASS: Cross-action payload rejected: admin.register -> admin.reregister
+PASS: Noncanonical payload rejected: admin.delete
+PASS: Cross-action payload rejected: admin.delete -> admin.catalog
+PASS: Cross-action payload rejected: admin.delete -> admin.register
+PASS: Cross-action payload rejected: admin.delete -> admin.reregister
+PASS: Noncanonical payload rejected: admin.reregister
+PASS: Cross-action payload rejected: admin.reregister -> admin.catalog
+PASS: Cross-action payload rejected: admin.reregister -> admin.register
+PASS: Cross-action payload rejected: admin.reregister -> admin.delete
+PASS: Legacy normalization unchanged: admin.begin
+PASS: Legacy canonical bytes unchanged: admin.begin
+PASS: Legacy normalization unchanged: admin.complete
+PASS: Legacy canonical bytes unchanged: admin.complete
+PASS: Legacy normalization unchanged: admin.close
+PASS: Legacy canonical bytes unchanged: admin.close
+PASS: Isolated SQLite memory only
+PASS: Correct operation connection
+PASS: Original bound session provider passed
+PASS: Exact session token passed
+PASS: Account activity callback preserved
+PASS: Unknown account rejected by callback
+PASS: Correct native handler: catalog
+PASS: Exact signed context forwarded
+PASS: Catalog has no mutation target
+PASS: Wrong signed context rejected
+PASS: Rejected context cannot reach handler
+PASS: Correct operation connection
+PASS: Original bound session provider passed
+PASS: Exact session token passed
+PASS: Account activity callback preserved
+PASS: Unknown account rejected by callback
+PASS: Correct native handler: register
+PASS: Exact signed context forwarded
+PASS: Exact target and slot forwarded
+PASS: Wrong signed context rejected
+PASS: Rejected context cannot reach handler
+PASS: Correct operation connection
+PASS: Original bound session provider passed
+PASS: Exact session token passed
+PASS: Account activity callback preserved
+PASS: Unknown account rejected by callback
+PASS: Correct native handler: delete
+PASS: Exact signed context forwarded
+PASS: Exact target and slot forwarded
+PASS: Wrong signed context rejected
+PASS: Rejected context cannot reach handler
+PASS: Correct operation connection
+PASS: Original bound session provider passed
+PASS: Exact session token passed
+PASS: Account activity callback preserved
+PASS: Unknown account rejected by callback
+PASS: Correct native handler: reregister
+PASS: Exact signed context forwarded
+PASS: Exact target and slot forwarded
+PASS: Wrong signed context rejected
+PASS: Rejected context cannot reach handler
+PASS: Exactly four native handlers reached
+PASS: Missing transaction rejected
+PASS: Production unchanged: terminal_admin_http_v1.py
+PASS: Production unchanged: terminal_admin_scanner_safety_v1.py
+PASS: Production unchanged: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged: terminal_admin_employee_catalog_v1.py
+PASS: Production unchanged: terminal_admin_session_binding_v1.py
+PASS: Production unchanged: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged: terminal_employee_delete_router_v1.py
+PASS: Production unchanged: terminal_admin_replacement_continuation_v1.py
+============================================================================
+CANDIDATE: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7A_FIX1_20261216_152048_419\candidate\terminal_admin_http_v1.py
+SHA256: 5C7896E7EBD7C91FF82A4C6756E6E43AB5426399256133058C99604EEFE91695
+000001: """WCCR signed terminal administration HTTP protocol.
+000002: 
+000003: No standalone authentication.
+000004: No Flask login or attendance mutation.
+000005: No route registration by this module.
+000006: """
+000007: 
+000008: import json
+000009: 
+000010: from services import terminal_session_http_v1 as session_http
+000011: from services import terminal_session_crypto_v1 as crypto
+000012: 
+000013: from services.terminal_session_runtime_guard_v1 import (
+000014:     GuardedTerminalSessionAuthorization,
+000015: )
+000016: 
+000017: from services.terminal_maintenance_http_v1 import (
+000018:     SESSION_FIELDS,
+000019: )
+000020: 
+000021: from services.terminal_admin_session_v1 import (
+000022:     admin_sessions,
+000023:     digest,
+000024: )
+000025: 
+000026: from services.terminal_admin_identity_v1 import (
+000027:     AdminIdentityRejected,
+000028: )
+000029: 
+000030: 
+000031: ACTIONS = {
+000032:     "admin.begin": "ADMIN_BEGIN",
+000033:     "admin.complete": "ADMIN_COMPLETE",
+000034:     "admin.close": "ADMIN_CLOSE",
+000035: }
+000036: 
+000037: PATHS = {
+000038:     "admin.begin":
+000039:         "/api/mobile/v2/terminal/admin/begin",
+000040: 
+000041:     "admin.complete":
+000042:         "/api/mobile/v2/terminal/admin/complete",
+000043: 
+000044:     "admin.close":
+000045:         "/api/mobile/v2/terminal/admin/close",
+000046: }
+000047: 
+000048: PAYLOAD_FIELDS = {
+000049:     "admin.begin": set(),
+000050: 
+000051:     "admin.complete": {
+000052:         "challenge",
+000053:         "fingerprint_id",
+000054:     },
+000055: 
+000056:     "admin.close": {
+000057:         "session_token",
+000058:     },
+000059: }
+000060: 
+000061: 
+000062: def normalize(action, payload):
+000063: 
+000064:     crypto.require(action in ACTIONS)
+000065: 
+000066:     crypto.require(type(payload) is dict)
+000067: 
+000068:     crypto.require(
+000069:         set(payload) == PAYLOAD_FIELDS[action]
+000070:     )
+000071: 
+000072:     if action == "admin.complete":
+000073: 
+000074:         try:
+000075: 
+000076:             digest(payload["challenge"])
+000077: 
+000078:         except AdminIdentityRejected as exc:
+000079: 
+000080:             raise crypto.SessionRejected(
+000081:                 "Invalid challenge"
+000082:             ) from exc
+000083: 
+000084:         fingerprint_id = payload["fingerprint_id"]
+000085: 
+000086:         crypto.require(
+000087:             type(fingerprint_id) is int
+000088:             and 1 <= fingerprint_id <= 65534
+000089:         )
+000090: 
+000091:     elif action == "admin.close":
+000092: 
+000093:         try:
+000094: 
+000095:             digest(payload["session_token"])
+000096: 
+000097:         except AdminIdentityRejected as exc:
+000098: 
+000099:             raise crypto.SessionRejected(
+000100:                 "Invalid admin session"
+000101:             ) from exc
+000102: 
+000103:     return dict(payload)
+000104: 
+000105: 
+000106: def canonical_bytes(action, payload):
+000107: 
+000108:     value = {
+000109:         "version": 1,
+000110:         "action": action,
+000111:         "payload": normalize(action, payload),
+000112:     }
+000113: 
+000114:     return json.dumps(
+000115:         value,
+000116:         ensure_ascii=True,
+000117:         sort_keys=True,
+000118:         separators=(",", ":"),
+000119:         allow_nan=False,
+000120:     ).encode("utf-8")
+000121: 
+000122: 
+000123: def decode_signed(action, raw):
+000124: 
+000125:     crypto.require(type(raw) is bytes)
+000126: 
+000127:     value = session_http.decode_json(
+000128:         raw,
+000129:         max_bytes=4096,
+000130:     )
+000131: 
+000132:     session_http.exact_fields(
+000133:         value,
+000134:         {"version", "action", "payload"},
+000135:     )
+000136: 
+000137:     crypto.require(
+000138:         type(value["version"]) is int
+000139:         and value["version"] == 1
+000140:     )
+000141: 
+000142:     crypto.require(value["action"] == action)
+000143: 
+000144:     payload = normalize(
+000145:         action,
+000146:         value["payload"],
+000147:     )
+000148: 
+000149:     crypto.require(
+000150:         raw == canonical_bytes(action, payload)
+000151:     )
+000152: 
+000153:     return payload
+000154: 
+000155: 
+000156: def parse_request(raw, action):
+000157: 
+000158:     crypto.require(action in ACTIONS)
+000159: 
+000160:     value = session_http.decode_json(
+000161:         raw,
+000162:         max_bytes=session_http.MAX_REQUEST_BYTES,
+000163:     )
+000164: 
+000165:     session_http.exact_fields(
+000166:         value,
+000167:         SESSION_FIELDS | {"payload"},
+000168:     )
+000169: 
+000170:     envelope = {
+000171:         key: value[key]
+000172:         for key in SESSION_FIELDS
+000173:     }
+000174: 
+000175:     data = session_http.parse_status(
+000176:         json.dumps(
+000177:             envelope,
+000178:             separators=(",", ":"),
+000179:             allow_nan=False,
+000180:         ).encode("utf-8")
+000181:     )
+000182: 
+000183:     data["payload"] = canonical_bytes(
+000184:         action,
+000185:         value["payload"],
+000186:     )
+000187: 
+000188:     data["action"] = ACTIONS[action]
+000189: 
+000190:     return data
+000191: 
+000192: 
+000193: from services.terminal_admin_session_binding_v1 import bound_admin_sessions
+000194: 
+000195: # WCCR_ADMIN_HTTP_BOUND_SESSION_V1
+000196: 
+000197: class AdminHttpService:
+000198: 
+000199:     def __init__(
+000200:         self,
+000201:         *,
+000202:         account_active,
+000203:         sessions=bound_admin_sessions,
+000204:     ):
+000205: 
+000206:         if not callable(account_active):
+000207: 
+000208:             raise TypeError(
+000209:                 "Trusted account resolver required"
+000210:             )
+000211: 
+000212:         self.account_active = account_active
+000213:         self.sessions = sessions
+000214: 
+000215:     def execute(self, conn, data, action):
+000216: 
+000217:         crypto.require(action in ACTIONS)
+000218:         crypto.require(type(data) is dict)
+000219: 
+000220:         request = dict(data)
+000221: 
+000222:         expected_action = ACTIONS[action]
+000223: 
+000224:         crypto.require(
+000225:             request.get("action") == expected_action
+000226:         )
+000227: 
+000228:         def operation(
+000229:             connection,
+000230:             context,
+000231:             signed_payload,
+000232:         ):
+000233: 
+000234:             crypto.require(connection is conn)
+000235: 
+000236:             crypto.require(
+000237:                 connection.in_transaction
+000238:             )
+000239: 
+000240:             payload = decode_signed(
+000241:                 action,
+000242:                 signed_payload,
+000243:             )
+000244: 
+000245:             # Terminal identity comes from the signed
+000246:             # envelope, verified by the existing guard.
+000247: 
+000248:             crypto.require(type(context) is dict)
+000249: 
+000250:             for field in (
+000251:                 "terminal_uid",
+000252:                 "scanner_uid",
+000253:                 "key_id",
+000254:                 "session_id",
+000255:             ):
+000256:                 crypto.require(
+000257:                     context.get(field) == request.get(field)
+000258:                 )
+000259: 
+000260:             try:
+000261: 
+000262:                 if action == "admin.begin":
+000263: 
+000264:                     return self.sessions.begin(
+000265:                         context=context,
+000266:                     )
+000267: 
+000268:                 if action == "admin.complete":
+000269: 
+000270:                     return self.sessions.complete(
+000271:                         connection,
+000272:                         context=context,
+000273:                         challenge=payload["challenge"],
+000274:                         fingerprint_id=payload[
+000275:                             "fingerprint_id"
+000276:                         ],
+000277:                         account_active=lambda uid: (
+000278:                             self.account_active(
+000279:                                 connection,
+000280:                                 uid,
+000281:                             )
+000282:                         ),
+000283:                     )
+000284: 
+000285:                 if action == "admin.close":
+000286: 
+000287:                     return {
+000288:                         "closed": self.sessions.close(
+000289:                             context=context,
+000290:                             session_token=payload[
+000291:                                 "session_token"
+000292:                             ],
+000293:                         )
+000294:                     }
+000295: 
+000296:             except AdminIdentityRejected as exc:
+000297: 
+000298:                 raise crypto.SessionRejected(
+000299:                     "Administration access denied"
+000300:                 ) from exc
+000301: 
+000302:             raise crypto.SessionRejected(
+000303:                 "Unknown administration action"
+000304:             )
+000305: 
+000306:         return GuardedTerminalSessionAuthorization(
+000307:             conn
+000308:         ).execute(
+000309:             **request,
+000310:             expected_action=expected_action,
+000311:             operation=operation,
+000312:         )
+000313: 
+000314:     def dispatch(self, action):
+000315: 
+000316:         crypto.require(action in ACTIONS)
+000317: 
+000318:         return session_http.dispatch(
+000319:             lambda raw: parse_request(raw, action),
+000320:             lambda conn, data: self.execute(
+000321:                 conn,
+000322:                 data,
+000323:                 action,
+000324:             ),
+000325:         )
+000326: 
+000327:     def begin_http(self):
+000328: 
+000329:         return self.dispatch("admin.begin")
+000330: 
+000331:     def complete_http(self):
+000332: 
+000333:         return self.dispatch("admin.complete")
+000334: 
+000335:     def close_http(self):
+000336: 
+000337:         return self.dispatch("admin.close")
+000338: 
+000339: # WCCR_SIGNED_NATIVE_ADMIN_HTTP_V1
+000340: 
+000341: from services.terminal_admin_employee_catalog_v1 import (
+000342:     employee_catalog,
+000343: )
+000344: 
+000345: from services.terminal_admin_employee_operations_v1 import (
+000346:     register_fingerprint,
+000347:     delete_fingerprint,
+000348:     reregister_fingerprint,
+000349: )
+000350: 
+000351: NATIVE_ACTIONS = {
+000352:     "admin.catalog": "ADMIN_CATALOG",
+000353:     "admin.register": "ADMIN_REGISTER",
+000354:     "admin.delete": "ADMIN_DELETE",
+000355:     "admin.reregister": "ADMIN_REREGISTER",
+000356: }
+000357: 
+000358: NATIVE_OPERATIONS = frozenset((
+000359:     "admin.register",
+000360:     "admin.delete",
+000361:     "admin.reregister",
+000362: ))
+000363: 
+000364: ACTIONS.update(NATIVE_ACTIONS)
+000365: 
+000366: PATHS.update({
+000367:     action: "/api/mobile/v2/terminal/admin/"
+000368:         + action.split(".", 1)[1]
+000369:     for action in NATIVE_ACTIONS
+000370: })
+000371: 
+000372: _original_normalize = normalize
+000373: 
+000374: 
+000375: def normalize(action, payload):
+000376: 
+000377:     if action not in NATIVE_ACTIONS:
+000378:         return _original_normalize(action, payload)
+000379: 
+000380:     crypto.require(type(payload) is dict)
+000381: 
+000382:     fields = {"session_token"}
+000383: 
+000384:     if action in NATIVE_OPERATIONS:
+000385:         fields.update(("user_id", "finger_slot"))
+000386: 
+000387:     crypto.require(set(payload) == fields)
+000388: 
+000389:     token = payload["session_token"]
+000390: 
+000391:     crypto.require(
+000392:         type(token) is str
+000393:         and len(token) == 64
+000394:         and all(c in "0123456789abcdef" for c in token)
+000395:     )
+000396: 
+000397:     result = {"session_token": token}
+000398: 
+000399:     if action in NATIVE_OPERATIONS:
+000400: 
+000401:         user_id = payload["user_id"]
+000402:         finger_slot = payload["finger_slot"]
+000403: 
+000404:         crypto.require(
+000405:             type(user_id) is int
+000406:             and 0 < user_id <= 9223372036854775807
+000407:         )
+000408: 
+000409:         crypto.require(
+000410:             type(finger_slot) is int
+000411:             and finger_slot in (1, 2)
+000412:         )
+000413: 
+000414:         result.update({
+000415:             "user_id": user_id,
+000416:             "finger_slot": finger_slot,
+000417:         })
+000418: 
+000419:     return result
+000420: 
+000421: 
+000422: def execute_native_operation(
+000423:     service,
+000424:     connection,
+000425:     *,
+000426:     context,
+000427:     action,
+000428:     payload,
+000429: ):
+000430: 
+000431:     crypto.require(action in NATIVE_ACTIONS)
+000432: 
+000433:     crypto.require(
+000434:         isinstance(context, dict)
+000435:         and context.get("action") == ACTIONS[action]
+000436:         and connection.in_transaction
+000437:     )
+000438: 
+000439:     payload = normalize(action, payload)
+000440: 
+000441:     common = {
+000442:         "context": context,
+000443:         "session_token": payload["session_token"],
+000444:         "account_active": lambda uid:
+000445:             service.account_active(connection, uid),
+000446:         "sessions": service.sessions,
+000447:     }
+000448: 
+000449:     if action == "admin.catalog":
+000450: 
+000451:         return employee_catalog(
+000452:             connection,
+000453:             **common,
+000454:         )
+000455: 
+000456:     handlers = {
+000457:         "admin.register": register_fingerprint,
+000458:         "admin.delete": delete_fingerprint,
+000459:         "admin.reregister": reregister_fingerprint,
+000460:     }
+000461: 
+000462:     return handlers[action](
+000463:         connection,
+000464:         user_id=payload["user_id"],
+000465:         finger_slot=payload["finger_slot"],
+000466:         **common,
+000467:     )
+000468: 
+000469: 
+000470: class NativeAdminHttpService(AdminHttpService):
+000471: 
+000472:     def execute(self, conn, data, action):
+000473: 
+000474:         if action not in NATIVE_ACTIONS:
+000475:             return super().execute(conn, data, action)
+000476: 
+000477:         crypto.require(type(data) is dict)
+000478: 
+000479:         request = dict(data)
+000480: 
+000481:         expected_action = ACTIONS[action]
+000482: 
+000483:         crypto.require(
+000484:             request.get("action") == expected_action
+000485:         )
+000486: 
+000487:         def operation(
+000488:             connection,
+000489:             context,
+000490:             signed_payload,
+000491:         ):
+000492: 
+000493:             crypto.require(
+000494:                 connection is conn
+000495:                 and connection.in_transaction
+000496:             )
+000497: 
+000498:             crypto.require(
+000499:                 isinstance(context, dict)
+000500:             )
+000501: 
+000502:             for field in (
+000503:                 "terminal_uid",
+000504:                 "scanner_uid",
+000505:                 "key_id",
+000506:                 "session_id",
+000507:             ):
+000508: 
+000509:                 crypto.require(
+000510:                     context.get(field) == request.get(field)
+000511:                 )
+000512: 
+000513:             payload = decode_signed(
+000514:                 action,
+000515:                 signed_payload,
+000516:             )
+000517: 
+000518:             try:
+000519: 
+000520:                 return execute_native_operation(
+000521:                     self,
+000522:                     connection,
+000523:                     context=context,
+000524:                     action=action,
+000525:                     payload=payload,
+000526:                 )
+000527: 
+000528:             except (
+000529:                 PermissionError,
+000530:                 ValueError,
+000531:                 TypeError,
+000532:             ) as exc:
+000533: 
+000534:                 raise crypto.SessionRejected(
+000535:                     "Native administration rejected"
+000536:                 ) from exc
+000537: 
+000538:         return GuardedTerminalSessionAuthorization(
+000539:             conn
+000540:         ).execute(
+000541:             **request,
+000542:             expected_action=expected_action,
+000543:             operation=operation,
+000544:         )
+000545: 
+000546:     def catalog_http(self):
+000547: 
+000548:         return self.dispatch("admin.catalog")
+000549: 
+000550:     def register_http(self):
+000551: 
+000552:         return self.dispatch("admin.register")
+000553: 
+000554:     def delete_http(self):
+000555: 
+000556:         return self.dispatch("admin.delete")
+000557: 
+000558:     def reregister_http(self):
+000559: 
+000560:         return self.dispatch("admin.reregister")
+000561: 
+000562: 
+000563: PAYLOAD_FIELDS.update({
+000564:     "admin.catalog": {"session_token"},
+000565:     "admin.register": {
+000566:         "session_token", "user_id", "finger_slot"
+000567:     },
+000568:     "admin.delete": {
+000569:         "session_token", "user_id", "finger_slot"
+000570:     },
+000571:     "admin.reregister": {
+000572:         "session_token", "user_id", "finger_slot"
+000573:     },
+000574: })
+============================================================================
+CANONICAL PAYLOAD CORE: PASS
+INVALID PAYLOAD CORE: PASS
+LEGACY CONTRACT CORE: PASS
+NATIVE ROUTING CORE: PASS
+REAL ECDSA REGRESSION: PENDING
+SESSION TRANSACTION SAFETY: PENDING
+HTTP ROUTE ACTIVATION: PENDING
+PRODUCTION INSTALLATION: PENDING
+RESULT: STEP 24.7A HTTP STAGING PASS

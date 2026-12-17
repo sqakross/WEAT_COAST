@@ -1,0 +1,74 @@
+PASS: Patch not previously installed
+PASS: Unique dispatch function
+PASS: Unique dispatch authorization anchor
+PASS: Candidate syntax
+PASS: Original function preserved: load_employee_identity
+PASS: Original function preserved: require_active_binding
+PASS: Verified fixture boundaries
+PASS: Approval dispatch fixture extension
+PASS: Actual router connected to candidate
+PASS: Permission: terminal_admin_access
+PASS: Permission: revoke
+PASS: Permission: enroll
+PASS: Permission: replace
+PASS: Expected snapshot terminal
+PASS: Native approval ready
+PASS: Permission: revoke
+PASS: Permission revoked before dispatch - approval unchanged
+PASS: Permission revoked before dispatch - no writes
+PASS: Permission: revoke
+PASS: Signed context substitution: terminal_id - approval unchanged
+PASS: Signed context substitution: terminal_id - no writes
+PASS: Signed context substitution: scanner_uid - approval unchanged
+PASS: Signed context substitution: scanner_uid - no writes
+PASS: Signed context substitution: key_id - approval unchanged
+PASS: Signed context substitution: key_id - no writes
+PASS: Signed context substitution: action - approval unchanged
+PASS: Signed context substitution: action - no writes
+PASS: Expired dispatch context - approval unchanged
+PASS: Expired dispatch context - no writes
+PASS: Changed physical inventory - approval unchanged
+PASS: Changed physical inventory - no writes
+PASS: Changed active binding - approval unchanged
+PASS: Changed active binding - no writes
+PASS: Sidecar substitution: user_id - approval unchanged
+PASS: Sidecar substitution: user_id - no writes
+PASS: Sidecar substitution: finger_slot - approval unchanged
+PASS: Sidecar substitution: finger_slot - no writes
+PASS: Sidecar substitution: binding_id - approval unchanged
+PASS: Sidecar substitution: binding_id - no writes
+PASS: Sidecar substitution: binding_verified_at - approval unchanged
+PASS: Sidecar substitution: binding_verified_at - no writes
+PASS: Native actor substitution - approval unchanged
+PASS: Native actor substitution - no writes
+PASS: Native Clear All forbidden - approval unchanged
+PASS: Native Clear All forbidden - no writes
+PASS: Exact delegated physical command
+PASS: Only selected fingerprint removed from plan
+PASS: Approval consumed
+PASS: Duplicate dispatch - approval unchanged
+PASS: Duplicate dispatch - no writes
+PASS: Database bindings remain active until confirmation
+PASS: Complete caller rollback
+PASS: Expected snapshot terminal
+PASS: Permission: replace
+PASS: Replacement permission revoked - approval unchanged
+PASS: Replacement permission revoked - no writes
+PASS: Permission: replace
+PASS: Authorized replacement dispatch
+PASS: Expected snapshot terminal
+PASS: Legacy intent has no native scope
+PASS: Legacy reason cannot bypass authorization - approval unchanged
+PASS: Legacy reason cannot bypass authorization - no writes
+PASS: Legacy technical dispatch preserved
+PASS: SQLite integrity
+PASS: SQLite foreign keys
+============================================================================
+ACTUAL EMPLOYEE DISPATCH: VERIFIED
+ACTUAL EMPLOYEE ROUTER: VERIFIED
+ACTUAL ERP PERMISSION ADAPTER: VERIFIED
+SIGNED CONTEXT VALIDATOR: VERIFIED
+DATABASE: ISOLATED MEMORY ONLY
+PHYSICAL SCANNER: NOT ACCESSED
+NATIVE DISPATCH FIX2 CORE TESTS: PASS
+============================================================================

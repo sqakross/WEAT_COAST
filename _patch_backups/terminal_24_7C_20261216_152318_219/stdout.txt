@@ -1,0 +1,174 @@
+PASS: Exact B7A HTTP candidate
+PASS: Actual staged HTTP candidate loaded
+PASS: Existing ECDSA candidate injection
+PASS: Native HTTP service selected
+PASS: Existing signed ADMIN_CLOSE call located
+PASS: Reusable signed close request contract
+GENERATED TEST: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7C_20261216_152318_219\native_ecdsa_fixture.py
+PASS: Actual authorization execute implementation
+PASS: Actual HTTP envelope parser
+PASS: Real signed ADMIN_BEGIN
+PASS: Accepted request recorded
+PASS: Real signed request replay rejected
+PASS: Replay creates no additional request
+PASS: Wrong ECDSA private key rejected
+PASS: Modified fingerprint payload rejected
+PASS: Expired signed request rejected
+PASS: Rejected signatures do not commit requests
+PASS: Real signed ADMIN_COMPLETE
+PASS: Admin session timeout preserved
+PASS: Consumed challenge rejected
+PASS: Actual SQLite connection
+PASS: Native operation inside signed transaction
+PASS: Native operation uses memory database
+PASS: Actual bound admin session authorized
+PASS: Exact signed terminal identity
+PASS: Actual SQLite connection
+PASS: Native operation inside signed transaction
+PASS: Native operation uses memory database
+PASS: Actual bound admin session authorized
+PASS: Exact signed terminal identity
+PASS: Exact signed employee target
+PASS: Exact signed fingerprint slot
+PASS: Actual SQLite connection
+PASS: Native operation inside signed transaction
+PASS: Native operation uses memory database
+PASS: Actual bound admin session authorized
+PASS: Exact signed terminal identity
+PASS: Exact signed employee target
+PASS: Exact signed fingerprint slot
+PASS: Actual SQLite connection
+PASS: Native operation inside signed transaction
+PASS: Native operation uses memory database
+PASS: Actual bound admin session authorized
+PASS: Exact signed terminal identity
+PASS: Exact signed employee target
+PASS: Exact signed fingerprint slot
+PASS: Real signed ADMIN_CLOSE
+PASS: Closed admin session cannot be reused
+PASS: Delegated employee signed authentication
+PASS: Unauthorized employee rejected
+PASS: Revoked terminal session rejected
+PASS: No leaked SQLite transaction
+PASS: SQLite integrity
+PASS: SQLite foreign key integrity
+============================================================================
+ECDSA SIGNATURE VERIFICATION: ACTUAL
+AUTHORIZATION EXECUTE: ACTUAL
+HTTP ENVELOPE PARSER: ACTUAL
+ADMIN SESSION SERVICE: ACTUAL
+RUNTIME POLICY AND KEY LOOKUP: FIXTURES
+TRANSACTION WRAPPER: ISOLATED FIXTURE
+BIOMETRIC IDENTITY RESOLVER: MOCKED
+DATABASE: MEMORY ONLY
+CORE REAL SIGNATURE TESTS: PASS
+============================================================================
+PASS: All four signed native actions reached
+PASS: Production unchanged: terminal_activation_authorization_v1.py
+PASS: Production unchanged: terminal_activation_challenge_v1.py
+PASS: Production unchanged: terminal_activation_coordinator_v1.py
+PASS: Production unchanged: terminal_activation_erp_v1.py
+PASS: Production unchanged: terminal_activation_gateway_v1.py
+PASS: Production unchanged: terminal_activation_http_v1.py
+PASS: Production unchanged: terminal_activation_persistent_guard_v1.py
+PASS: Production unchanged: terminal_activation_recovery_v1.py
+PASS: Production unchanged: terminal_activation_trust_bridge_v1.py
+PASS: Production unchanged: terminal_activation_v1.py
+PASS: Production unchanged: terminal_admin_employee_catalog_v1.py
+PASS: Production unchanged: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged: terminal_admin_http_v1.py
+PASS: Production unchanged: terminal_admin_identity_v1.py
+PASS: Production unchanged: terminal_admin_replacement_continuation_v1.py
+PASS: Production unchanged: terminal_admin_scanner_safety_v1.py
+PASS: Production unchanged: terminal_admin_session_binding_v1.py
+PASS: Production unchanged: terminal_admin_session_v1.py
+PASS: Production unchanged: terminal_admin_v1.py
+PASS: Production unchanged: terminal_attendance_http_v1.py
+PASS: Production unchanged: terminal_attendance_payload_v1.py
+PASS: Production unchanged: terminal_attendance_v1.py
+PASS: Production unchanged: terminal_attestation_v1.py
+PASS: Production unchanged: terminal_authorization_v1.py
+PASS: Production unchanged: terminal_catalog_http_v1.py
+PASS: Production unchanged: terminal_catalog_v1.py
+PASS: Production unchanged: terminal_device_trust_v1.py
+PASS: Production unchanged: terminal_employee_delete_approval_v1.py
+PASS: Production unchanged: terminal_employee_delete_attendance_v1.py
+PASS: Production unchanged: terminal_employee_delete_confirmation_v1.py
+PASS: Production unchanged: terminal_employee_delete_dispatch_v1.py
+PASS: Production unchanged: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged: terminal_employee_delete_persistence_v1.py
+PASS: Production unchanged: terminal_employee_delete_policy_v1.py
+PASS: Production unchanged: terminal_employee_delete_recovery_v1.py
+PASS: Production unchanged: terminal_employee_delete_router_v1.py
+PASS: Production unchanged: terminal_employee_delete_scope_v1.py
+PASS: Production unchanged: terminal_employee_delete_storage_v1.py
+PASS: Production unchanged: terminal_employee_maintenance_authorization_v1.py
+PASS: Production unchanged: terminal_employee_photo_audit_v1.py
+PASS: Production unchanged: terminal_employee_photo_operations_v1.py
+PASS: Production unchanged: terminal_employee_photo_v1.py
+PASS: Production unchanged: terminal_employee_policy_http_v1.py
+PASS: Production unchanged: terminal_employee_policy_write_v1.py
+PASS: Production unchanged: terminal_employee_read_bridge_v1.py
+PASS: Production unchanged: terminal_employee_runtime_v1.py
+PASS: Production unchanged: terminal_employee_status_v1.py
+PASS: Production unchanged: terminal_enrollment_admin_v1.py
+PASS: Production unchanged: terminal_enrollment_allocator_v1.py
+PASS: Production unchanged: terminal_enrollment_binding_v1.py
+PASS: Production unchanged: terminal_enrollment_completion_v1.py
+PASS: Production unchanged: terminal_enrollment_http_v1.py
+PASS: Production unchanged: terminal_enrollment_http_v2.py
+PASS: Production unchanged: terminal_enrollment_intent_v1.py
+PASS: Production unchanged: terminal_enrollment_jobs_v1.py
+PASS: Production unchanged: terminal_enrollment_operations_v1.py
+PASS: Production unchanged: terminal_enrollment_payload_v1.py
+PASS: Production unchanged: terminal_enrollment_payload_v2.py
+PASS: Production unchanged: terminal_enrollment_resolution_v1.py
+PASS: Production unchanged: terminal_enrollment_runtime_v1.py
+PASS: Production unchanged: terminal_enrollment_transaction_v1.py
+PASS: Production unchanged: terminal_enrollment_unified_v1.py
+PASS: Production unchanged: terminal_erp_bridge_v1.py
+PASS: Production unchanged: terminal_inventory_request_v1.py
+PASS: Production unchanged: terminal_maintenance_admin_v1.py
+PASS: Production unchanged: terminal_maintenance_approval_v1.py
+PASS: Production unchanged: terminal_maintenance_http_v1.py
+PASS: Production unchanged: terminal_maintenance_payload_v1.py
+PASS: Production unchanged: terminal_maintenance_policy_v1.py
+PASS: Production unchanged: terminal_maintenance_recovery_v1.py
+PASS: Production unchanged: terminal_maintenance_schema_v1.py
+PASS: Production unchanged: terminal_permission_registry_v1.py
+PASS: Production unchanged: terminal_recovery_admin_v1.py
+PASS: Production unchanged: terminal_recovery_admission_v1.py
+PASS: Production unchanged: terminal_recovery_approval_v1.py
+PASS: Production unchanged: terminal_recovery_completion_v1.py
+PASS: Production unchanged: terminal_recovery_get_v1.py
+PASS: Production unchanged: terminal_recovery_http_v1.py
+PASS: Production unchanged: terminal_recovery_http_v2.py
+PASS: Production unchanged: terminal_recovery_proof_v1.py
+PASS: Production unchanged: terminal_registration_http_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_http_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_payload_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_runtime_v1.py
+PASS: Production unchanged: terminal_scanner_management_http_v1.py
+PASS: Production unchanged: terminal_scanner_management_v1.py
+PASS: Production unchanged: terminal_session_authorization_v1.py
+PASS: Production unchanged: terminal_session_crypto_v1.py
+PASS: Production unchanged: terminal_session_http_v1.py
+PASS: Production unchanged: terminal_session_policy_v1.py
+PASS: Production unchanged: terminal_session_runtime_guard_v1.py
+PASS: Production unchanged: terminal_session_schema_v1.py
+PASS: Production unchanged: terminal_session_service_v1.py
+PASS: Production unchanged: terminal_shift_summary_erp_v1.py
+PASS: Production unchanged: terminal_shift_summary_v1.py
+PASS: Production unchanged: terminal_slot_allocator_v2.py
+PASS: Production unchanged: terminal_storage_v1.py
+PASS: Production unchanged: terminal_transaction_v1.py
+PASS: Production unchanged: terminal_trust_administration_v1.py
+PASS: HTTP candidate unchanged
+============================================================================
+REAL ECDSA NATIVE ACTIONS: PASS
+ACTUAL BOUND ADMIN SESSION: PASS
+NATIVE HANDLERS: CONTROLLED FIXTURES
+SESSION TRANSACTION SAFETY: PENDING
+HTTP ROUTE ACTIVATION: PENDING
+RESULT: STEP 24.7C PASS
+============================================================================

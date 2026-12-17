@@ -1,0 +1,191 @@
+============================================================================
+WCCR TERMINAL - STEP 24.9B FIX1
+MODE: LIVE HTTPS ACTIVATION VERIFICATION
+============================================================================
+
+CORE 1: INSTALLED SOURCE CHECKPOINTS
+PASS: services/terminal_admin_http_v1.py
+PASS: mobile_api/enrollment_http_v27.py
+
+CORE 2: HTTPS TRANSPORT
+BASE URL: https://127.0.0.1:5000
+HTTP STATUS: 302
+PASS: Production HTTPS responds
+
+CORE 3: EIGHT NATIVE ADMIN ENDPOINTS
+
+ENDPOINT: /api/mobile/v2/terminal/admin/begin
+GET STATUS: 405
+PASS: POST-only endpoint: begin
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: begin
+PASS: JSON rejection: begin
+PASS: Valid rejection response: begin
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: begin
+PASS: JSON rejection: begin
+PASS: Valid rejection response: begin
+
+ENDPOINT: /api/mobile/v2/terminal/admin/complete
+GET STATUS: 405
+PASS: POST-only endpoint: complete
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: complete
+PASS: JSON rejection: complete
+PASS: Valid rejection response: complete
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: complete
+PASS: JSON rejection: complete
+PASS: Valid rejection response: complete
+
+ENDPOINT: /api/mobile/v2/terminal/admin/catalog
+GET STATUS: 405
+PASS: POST-only endpoint: catalog
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: catalog
+PASS: JSON rejection: catalog
+PASS: Valid rejection response: catalog
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: catalog
+PASS: JSON rejection: catalog
+PASS: Valid rejection response: catalog
+
+ENDPOINT: /api/mobile/v2/terminal/admin/register
+GET STATUS: 405
+PASS: POST-only endpoint: register
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: register
+PASS: JSON rejection: register
+PASS: Valid rejection response: register
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: register
+PASS: JSON rejection: register
+PASS: Valid rejection response: register
+
+ENDPOINT: /api/mobile/v2/terminal/admin/delete
+GET STATUS: 405
+PASS: POST-only endpoint: delete
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: delete
+PASS: JSON rejection: delete
+PASS: Valid rejection response: delete
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: delete
+PASS: JSON rejection: delete
+PASS: Valid rejection response: delete
+
+ENDPOINT: /api/mobile/v2/terminal/admin/reregister
+GET STATUS: 405
+PASS: POST-only endpoint: reregister
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: reregister
+PASS: JSON rejection: reregister
+PASS: Valid rejection response: reregister
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: reregister
+PASS: JSON rejection: reregister
+PASS: Valid rejection response: reregister
+
+ENDPOINT: /api/mobile/v2/terminal/admin/activity
+GET STATUS: 405
+PASS: POST-only endpoint: activity
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: activity
+PASS: JSON rejection: activity
+PASS: Valid rejection response: activity
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: activity
+PASS: JSON rejection: activity
+PASS: Valid rejection response: activity
+
+ENDPOINT: /api/mobile/v2/terminal/admin/close
+GET STATUS: 405
+PASS: POST-only endpoint: close
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: close
+PASS: JSON rejection: close
+PASS: Valid rejection response: close
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: close
+PASS: JSON rejection: close
+PASS: Valid rejection response: close
+
+CORE 4: FINAL SOURCE PROTECTION
+PASS: Source unchanged: services/terminal_admin_http_v1.py
+PASS: Source unchanged: mobile_api/enrollment_http_v27.py
+
+ENDPOINTS PASSED: 8
+FAILURE COUNT: 0
+PASS: All eight live admin endpoints verified
+============================================================================
+HTTPS TRANSPORT: PASS
+NATIVE ADMIN ROUTES: 8/8 PASS
+UNSIGNED REQUEST REJECTION: 16/16 PASS
+SOURCE CHECKPOINTS: PASS
+LIVE SIGNED TABLET TEST: PENDING
+RESULT: STEP 24.9B FIX1 PASS
+============================================================================

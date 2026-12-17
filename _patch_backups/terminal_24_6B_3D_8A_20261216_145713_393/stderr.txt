@@ -1,0 +1,36 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_20261216_145713_393\test_completion_runtime.py", line 559, in <module>
+    result = reconcile(approval_id)
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_20261216_145713_393\test_completion_runtime.py", line 322, in reconcile
+    return router.reconcile(
+           ~~~~~~~~~~~~~~~~^
+        db,
+        ^^^
+    ...<5 lines>...
+        physical_inventory=inventory,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_20261216_145713_393\candidate\terminal_employee_delete_router_v1.py", line 210, in reconcile
+    result = handler(
+        db,
+    ...<2 lines>...
+        physical_inventory=physical_inventory,
+    )
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_employee_delete_recovery_v1.py", line 197, in reconcile_employee_delete
+    result = reconcile_maintenance(
+        db,
+    ...<2 lines>...
+        physical_inventory=actual,
+    )
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_maintenance_recovery_v1.py", line 348, in reconcile
+    db.execute(
+    ~~~~~~~~~~^
+        f"""
+        ^^^^
+    ...<16 lines>...
+        )
+        ^
+    )
+    ^
+sqlite3.OperationalError: no such table: wccr_terminal_maintenance_recovery_receipt_v1

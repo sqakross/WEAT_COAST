@@ -1,0 +1,281 @@
+PASS: Production checkpoint: terminal_admin_employee_catalog_v1.py
+PASS: Production checkpoint: terminal_admin_employee_operations_v1.py
+PASS: Production checkpoint: terminal_employee_delete_intent_v1.py
+PASS: Production checkpoint: terminal_employee_delete_router_v1.py
+PASS: Production checkpoint: terminal_admin_replacement_continuation_v1.py
+PASS: Production checkpoint: terminal_admin_http_v1.py
+PASS: New safety module target absent
+PASS: B4B candidate checkpoint: terminal_admin_scanner_safety_v1.py
+PASS: B4B candidate checkpoint: terminal_admin_employee_catalog_v1.py
+PASS: B4B candidate checkpoint: terminal_admin_employee_operations_v1.py
+PASS: Original backup verified: terminal_admin_employee_catalog_v1.py
+PASS: Original backup verified: terminal_admin_employee_operations_v1.py
+PASS: Unique original maintenance expiration SQL
+PASS: Exact original expiration parameters
+PASS: Original maintenance SQL format
+PASS: SQL literal segment
+PASS: SQL literal segment
+PASS: Exact maintenance table
+ORIGINAL EXPIRATION SQL:
+
+        UPDATE wccr_terminal_maintenance_approval_v1
+        SET state='expired'
+        WHERE terminal_id=?
+          AND state='approved'
+          AND expires_at<=?
+        
+PASS: Unique B4B housekeeping anchor
+PASS: Catalog housekeeping integration
+PASS: Candidate syntax: terminal_admin_employee_catalog_v1.py
+PASS: Operations housekeeping integration
+PASS: Candidate syntax: terminal_admin_employee_operations_v1.py
+PASS: Actual housekeeping candidate loaded
+PASS: Isolated SQLite memory only
+PASS: Actual maintenance schema preserves transaction
+PASS: Actual maintenance table installed
+PASS: Actual maintenance unique index installed
+CORE 1: EXPIRED DELETE INTENT
+PASS: Expired unresolved intent initially blocks
+PASS: Actual Delete Intent expired
+PASS: Terminal released after intent expiration
+CORE 2: EXPIRED MAINTENANCE APPROVAL
+PASS: Expired approval initially blocks
+PASS: Expired approval released by original SQL
+PASS: Terminal released after approval expiration
+PASS: Foreign terminal approval unchanged
+CORE 3: FRESH APPROVAL
+PASS: Fresh approval preserved
+PASS: Fresh approval still blocks
+CORE 4: DISPATCHED AND RECOVERY PROTECTION
+PASS: Physical state preserved: dispatched
+PASS: Physical operation remains blocked
+PASS: Physical state preserved: recovery_required
+PASS: Physical operation remains blocked
+CORE 5: ATOMIC HOUSEKEEPING FAILURE
+PASS: Expected injected failure
+PASS: Delete expiration rolled back atomically
+PASS: Maintenance approval unchanged
+PASS: Outer transaction preserved after failure
+CORE 6: INTEGRITY
+PASS: SQLite integrity
+PASS: SQLite foreign key integrity
+PASS: Previous integrated caller test available
+PASS: Integrated candidate checkpoint updated
+PASS: Integrated candidate checkpoint updated
+PASS: Integrated fixture expiration columns
+PASS: Integrated expiration expectation updated
+============================================================================
+RUNNING INTEGRATED CALLER REGRESSION
+PASS: Production checkpoint: terminal_admin_employee_operations_v1.py
+PASS: Production checkpoint: terminal_admin_employee_catalog_v1.py
+PASS: Production checkpoint: terminal_employee_delete_intent_v1.py
+PASS: Production checkpoint: terminal_employee_delete_router_v1.py
+PASS: Production checkpoint: terminal_admin_replacement_continuation_v1.py
+PASS: Production checkpoint: terminal_admin_http_v1.py
+PASS: Safety candidate checkpoint
+PASS: Operations candidate checkpoint
+PASS: Original backup checkpoint: terminal_admin_employee_operations_v1
+PASS: Original backup checkpoint: terminal_admin_employee_catalog_v1
+PASS: Actual candidate loaded: terminal_admin_scanner_safety_v1
+PASS: Actual candidate loaded: terminal_admin_employee_operations_v1
+PASS: Actual candidate loaded: terminal_admin_employee_catalog_v1
+PASS: SQLite memory only
+CORE 1: AVAILABLE TERMINAL
+PASS: Session uses isolated connection
+PASS: Catalog reports available terminal
+PASS: Correct available operation buttons
+PASS: Session uses isolated connection
+PASS: Enrollment boundary connection
+PASS: Actual operation reaches boundary: register
+PASS: Session uses isolated connection
+PASS: Delete boundary connection
+PASS: Actual operation reaches boundary: delete
+PASS: Session uses isolated connection
+PASS: Delete boundary connection
+PASS: Actual operation reaches boundary: reregister
+CORE 2: EVERY BUSY STATE
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_enrollment_intent_v1/queued
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_enrollment_intent_v1/reserved
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_enrollment_intent_v1/recovery_required
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_fingerprint_v1/pending
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_fingerprint_v1/recovery_required
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_employee_delete_intent_v1/waiting_inventory
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_maintenance_approval_v1/approved
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_maintenance_approval_v1/dispatched
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_maintenance_approval_v1/recovery_required
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+CORE 3: PERMISSION CHANGES
+PASS: Session uses isolated connection
+PASS: Revoked permission reflected in catalog
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Enroll permission independently enforced
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+CORE 4: FOREIGN SLOT
+PASS: Session uses isolated connection
+PASS: Foreign occupied slot not offered
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+CORE 5: VERIFIED HISTORY
+PASS: Session uses isolated connection
+PASS: Historical slot requires replacement permission
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Historical slot available with replacement rights
+PASS: Session uses isolated connection
+PASS: Enrollment boundary connection
+PASS: Actual operation reaches boundary: register
+CORE 6: EXPIRATION CONTRACT
+PASS: Session uses isolated connection
+EXPIRED STATE: wccr_terminal_employee_delete_intent_v1 waiting_inventory BUSY: False
+PASS: Expired undispatched operation released
+PASS: Session uses isolated connection
+EXPIRED STATE: wccr_terminal_maintenance_approval_v1 approved BUSY: False
+PASS: Expired undispatched operation released
+CORE 7: TRANSACTION AND INTEGRITY
+PASS: Outer transaction preserved
+PASS: Original fingerprint fixture unchanged
+PASS: SQLite integrity
+PASS: SQLite foreign key integrity
+PASS: Production unchanged: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged: terminal_admin_employee_catalog_v1.py
+PASS: Production unchanged: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged: terminal_employee_delete_router_v1.py
+PASS: Production unchanged: terminal_admin_replacement_continuation_v1.py
+PASS: Production unchanged: terminal_admin_http_v1.py
+============================================================================
+CATALOG / OPERATIONS INTEGRATION: PASS
+MUTATION BOUNDARY TESTS: PASS
+EXPIRATION HOUSEKEEPING: PENDING
+PRODUCTION INSTALLATION: PENDING
+RESULT: B4A INTEGRATED CORE PASS
+
+PASS: Integrated regression process
+PASS: All original caller CORE tests passed
+PASS: Both expiration paths verified through Catalog
+PASS: Production unchanged before installation: terminal_admin_employee_catalog_v1.py
+PASS: Production unchanged before installation: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged before installation: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged before installation: terminal_employee_delete_router_v1.py
+PASS: Production unchanged before installation: terminal_admin_replacement_continuation_v1.py
+PASS: Production unchanged before installation: terminal_admin_http_v1.py
+PASS: Original maintenance service unchanged
+PASS: Safety target still absent
+PASS: Installed candidate verified: terminal_admin_scanner_safety_v1.py
+PASS: Installed candidate verified: terminal_admin_employee_operations_v1.py
+PASS: Installed candidate verified: terminal_admin_employee_catalog_v1.py
+PASS: Protected source preserved: terminal_employee_delete_intent_v1.py
+PASS: Protected source preserved: terminal_employee_delete_router_v1.py
+PASS: Protected source preserved: terminal_admin_replacement_continuation_v1.py
+PASS: Protected source preserved: terminal_admin_http_v1.py
+PASS: Maintenance source preserved
+============================================================================
+INSTALLED: terminal_admin_scanner_safety_v1.py
+SHA256: 67120096AFEFA5647E51B993D7C1F89418F1D6AC14EAA1C23BCD5A5834885F70
+INSTALLED: terminal_admin_employee_operations_v1.py
+SHA256: 76CE7689BB67B756B0E85473F8BC5C08212554D8D69A92BF34FDC47F07C52C1A
+INSTALLED: terminal_admin_employee_catalog_v1.py
+SHA256: 542B2CDC1A7883CB772A7582AD687601E390B82F769446FE8E177D31734ACDA6
+BACKUP: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_4C_FIX1_20261216_151711_233\original
+HOUSEKEEPING CORE: PASS
+CATALOG / OPERATIONS REGRESSION: PASS
+RECOVERY PROTECTION: PASS
+HTTP ACTIVATION: PENDING
+PRODUCTION MIGRATION: PENDING
+RESULT: B4C GUARDED INSTALL PASS

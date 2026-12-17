@@ -1,0 +1,55 @@
+PASS: Exact B7A HTTP candidate
+PASS: Actual staged HTTP candidate loaded
+PASS: Existing ECDSA candidate injection
+PASS: Native HTTP service selected
+PASS: Transaction-safe HTTP inheritance
+PASS: Actual ECDSA fixture uses transaction-safe service
+PASS: Actual production transaction guard selected
+PASS: Existing signed ADMIN_CLOSE call located
+PASS: Reusable signed close request contract
+GENERATED TEST: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_20261216_152648_659\native_ecdsa_fixture.py
+PASS: Actual authorization execute implementation
+PASS: Actual HTTP envelope parser
+PASS: Actual transaction-safe service invoked
+PASS: Actual SQLite connection
+PASS: Isolated database only
+PASS: Signed request leaves no open transaction
+PASS: Real signed ADMIN_BEGIN
+PASS: Accepted request recorded
+PASS: Actual transaction-safe service invoked
+PASS: Actual SQLite connection
+PASS: Isolated database only
+PASS: Signed request leaves no open transaction
+PASS: Real signed request replay rejected
+PASS: Replay creates no additional request
+PASS: Actual transaction-safe service invoked
+PASS: Actual SQLite connection
+PASS: Isolated database only
+PASS: Signed request leaves no open transaction
+PASS: Wrong ECDSA private key rejected
+PASS: Actual transaction-safe service invoked
+PASS: Actual SQLite connection
+PASS: Isolated database only
+PASS: Signed request leaves no open transaction
+PASS: Modified fingerprint payload rejected
+PASS: Actual transaction-safe service invoked
+PASS: Actual SQLite connection
+PASS: Isolated database only
+PASS: Signed request leaves no open transaction
+PASS: Expired signed request rejected
+PASS: Rejected signatures do not commit requests
+PASS: Actual transaction-safe service invoked
+PASS: Actual SQLite connection
+PASS: Isolated database only
+PASS: Signed request leaves no open transaction
+PASS: Real signed ADMIN_COMPLETE
+PASS: Admin session timeout preserved
+PASS: Actual transaction-safe service invoked
+PASS: Actual SQLite connection
+PASS: Isolated database only
+PASS: Signed request leaves no open transaction
+PASS: Consumed challenge rejected
+PASS: Actual transaction-safe service invoked
+PASS: Actual SQLite connection
+PASS: Isolated database only
+PASS: Signed request leaves no open transaction

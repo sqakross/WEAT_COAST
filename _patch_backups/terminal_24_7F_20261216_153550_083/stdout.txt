@@ -1,0 +1,114 @@
+PASS: Exact final HTTP checkpoint
+PASS: Exact production runtime guard
+PASS: Exact production authorization
+PASS: Actual production guard selected
+ACTUAL TRANSACTION IMPLEMENTATION:
+    def _transaction(self,operation):
+        crypto.require(not self.conn.in_transaction)
+
+        crypto.require(
+            getattr(
+                self,"_wccr_policy_generation",None
+            ) is None
+        )
+
+        controller = policy.GlobalSessionPolicyController(
+            self.conn,
+            authorize=lambda:False
+        )
+
+        try:
+            # Reconciliation can only revoke access.
+            # It cannot enable sessions.
+            controller.reconcile_disabled_trust()
+
+            self._wccr_policy_generation = (
+                policy.require_enabled(self.conn)
+            )
+
+        except policy.PolicyRejected as exc:
+            self._wccr_policy_generation = None
+
+            raise crypto.SessionRejected(
+                "Session policy rejected"
+            ) from exc
+
+        try:
+            return super()._transaction(operation)
+
+        except BaseException:
+            # Parent transaction must already have rolled back.
+            # Persist revocation if a trust failure was observed.
+            if (
+                not self.conn.in_transaction
+                and not policy.trust_enabled()
+            ):
+                controller.reconcile_disabled_trust()
+
+            raise
+
+        finally:
+            self._wccr_policy_generation = None
+
+ACTUAL PARENT TRANSACTION:
+    def _transaction(self, operation):
+        require(not self.conn.in_transaction)
+
+        self._policy()
+
+        self.conn.execute("PRAGMA foreign_keys=ON")
+        self.conn.execute("PRAGMA recursive_triggers=ON")
+
+        require(
+            self.conn.execute(
+                "PRAGMA foreign_keys"
+            ).fetchone()[0] == 1
+        )
+
+        require(
+            self.conn.execute(
+                "PRAGMA recursive_triggers"
+            ).fetchone()[0] == 1
+        )
+
+        self.conn.execute("BEGIN IMMEDIATE")
+
+        try:
+            result = operation()
+
+            self._policy()
+
+            self.conn.commit()
+
+            return result
+
+        except sqlite3.IntegrityError:
+            self.conn.rollback()
+
+            raise SessionRejected(
+                "Terminal session unavailable"
+            ) from None
+
+        except BaseException:
+            self.conn.rollback()
+            raise
+
+PASS: Memory database only
+
+CORE 1: ACTUAL TRANSACTION COMMIT
+PASS: Policy fixture uses isolated connection
+PASS: Actual SQLite transaction active
+PASS: Original transaction result preserved
+PASS: Actual SQLite commit persisted
+PASS: No transaction leaked after commit
+
+CORE 2: ACTUAL TRANSACTION ROLLBACK
+PASS: Policy fixture uses isolated connection
+PASS: Actual SQLite transaction active
+PASS: Injected operation failure propagated
+PASS: Actual SQLite rollback removed failed mutation
+PASS: No transaction leaked after rollback
+
+CORE 3: DEFERRED FOREIGN KEY COMMIT FAILURE
+PASS: Policy fixture uses isolated connection
+PASS: Actual SQLite transaction active

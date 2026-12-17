@@ -1,0 +1,270 @@
+PASS: Production checkpoint: terminal_admin_employee_operations_v1.py
+PASS: Production checkpoint: terminal_admin_employee_catalog_v1.py
+PASS: Production checkpoint: terminal_employee_delete_intent_v1.py
+PASS: Production checkpoint: terminal_employee_delete_router_v1.py
+PASS: Production checkpoint: terminal_admin_replacement_continuation_v1.py
+PASS: Production checkpoint: terminal_admin_http_v1.py
+PASS: B4 safety checkpoint
+PASS: B4A integrated test available
+PASS: Original candidate preserved: terminal_admin_employee_catalog_v1.py
+PASS: Original candidate preserved: terminal_admin_employee_operations_v1.py
+PASS: Original candidate preserved: terminal_admin_scanner_safety_v1.py
+PASS: Actual delete expiration contract
+ACTUAL DELETE EXPIRATION:
+def expire_waiting(db, terminal_id, now):
+    transaction(db)
+
+    db.execute(
+        f"""
+        UPDATE {TABLE}
+        SET state='expired',
+            finished_at=?,
+            error_code='INVENTORY_TIMEOUT'
+        WHERE terminal_id=?
+          AND state='waiting_inventory'
+          AND expires_at<=?
+        """,
+        (now, terminal_id, now)
+    )
+
+============================================================================
+MAINTENANCE EXPIRATION FUNCTION: approve
+def approve(
+    db, *,
+    actor_id,
+    terminal_id,
+    scanner_uid,
+    key_id,
+    action,
+    target_id,
+    physical_inventory,
+    reason,
+    now,
+    authorize,
+):
+    transaction(db)
+
+    identity(actor_id)
+    identity(terminal_id)
+    token(scanner_uid)
+    token(key_id)
+    clock(now)
+
+    require(
+        type(reason) is str
+        and 3 <= len(reason.strip()) <= 500,
+        "Administrative reason required"
+    )
+
+    authorize_actor(
+        authorize, actor_id, terminal_id, action
+    )
+
+    no_enrollment(db, terminal_id)
+
+    plan = plan_delete(
+        db,
+        terminal_id=terminal_id,
+        physical_inventory=physical_inventory,
+        action=action,
+        target_id=target_id,
+    )
+
+    db.execute(
+        f"""
+        UPDATE {TABLE}
+        SET state='expired'
+        WHERE terminal_id=?
+          AND state='approved'
+          AND expires_at<=?
+        """,
+        (terminal_id, now)
+    )
+
+    require(
+        db.execute(
+            f"""
+            SELECT 1 FROM {TABLE}
+            WHERE terminal_id=?
+              AND state IN (
+                  'approved',
+                  'dispatched',
+                  'recovery_required'
+              )
+            """,
+            (terminal_id,)
+        ).fetchone() is None,
+        "Another maintenance operation is unresolved"
+    )
+
+    approval_id = secrets.token_hex(32)
+
+    db.execute(
+        f"""
+        INSERT INTO {TABLE} (
+            approval_id,
+            terminal_id,
+            scanner_uid,
+            key_id,
+            actor_id,
+            action,
+            target_id,
+            before_json,
+            after_json,
+            reason,
+            created_at,
+            expires_at,
+            state
+        ) VALUES (
+            ?,?,?,?,?,?,?,?,?,?,?,?,'approved'
+        )
+        """,
+        (
+            approval_id,
+            terminal_id,
+            scanner_uid,
+            key_id,
+            actor_id,
+            action,
+            target_id,
+            encode(plan["before"]),
+            encode(plan["expected_after"]),
+            reason.strip(),
+            now,
+            now + TTL_SECONDS,
+        )
+    )
+
+    return approval_id
+============================================================================
+MAINTENANCE EXPIRATION FUNCTION: dispatch
+def dispatch(
+    db, *,
+    approval_id,
+    context,
+    physical_inventory,
+    authorize,
+):
+    transaction(db)
+
+    row = load(db, approval_id)
+
+    now = match_context(
+        row, context, "MAINTENANCE_DISPATCH"
+    )
+
+    require(
+        row["state"] == "approved",
+        "Approval already used"
+    )
+
+    require(
+        row["created_at"] <= now < row["expires_at"],
+        "Approval expired"
+    )
+
+    authorize_actor(
+        authorize,
+        row["actor_id"],
+        row["terminal_id"],
+        row["action"]
+    )
+
+    no_enrollment(db, row["terminal_id"])
+
+    plan = plan_delete(
+        db,
+        terminal_id=row["terminal_id"],
+        physical_inventory=physical_inventory,
+        action=row["action"],
+        target_id=row["target_id"]
+    )
+
+    verify_before(
+        {"before": decode(row["before_json"])},
+        physical_inventory
+    )
+
+    require(
+        plan["expected_after"]
+        == decode(row["after_json"]),
+        "Approved deletion plan changed"
+    )
+
+    updated = db.execute(
+        f"""
+        UPDATE {TABLE}
+        SET state='dispatched',
+            dispatched_at=?
+        WHERE approval_id=?
+          AND state='approved'
+        """,
+        (now, approval_id)
+    )
+
+    require(
+        updated.rowcount == 1,
+        "Approval consumption failed"
+    )
+
+    return {
+        "approval_id": approval_id,
+        "terminal_id": row["terminal_id"],
+        "scanner_uid": row["scanner_uid"],
+        "action": row["action"],
+        "target_id": row["target_id"],
+        "before": plan["before"],
+        "expected_after": plan["expected_after"],
+        "expires_at": row["expires_at"],
+    }
+PASS: Existing maintenance expiration implementation located
+PASS: Isolated SQLite memory only
+CORE 1: EXACT EXPIRATION BOUNDARY
+PASS: Waiting request expires at exact TTL
+PASS: Expiration timestamp recorded
+PASS: Actual timeout reason recorded
+PASS: Other terminal unchanged
+PASS: Approved intent not expired
+CORE 2: FRESH REQUEST
+PASS: Fresh request preserved
+CORE 3: IDEMPOTENCE
+PASS: Repeated housekeeping does not rewrite history
+CORE 4: TRANSACTION ROLLBACK
+PASS: Second terminal expiration executed
+PASS: Expiration rolls back atomically
+PASS: Caller owns transaction
+PASS: SQLite integrity
+PASS: SQLite foreign key integrity
+PASS: Housekeeping not previously added
+PASS: Shared expiration entry point prepared
+PASS: Only one housekeeping function added
+PASS: Existing safety logic preserved
+PASS: Existing safety logic preserved
+PASS: Existing safety logic preserved
+PASS: Existing safety logic preserved
+PASS: Existing safety logic preserved
+PASS: Existing safety logic preserved
+PASS: Existing safety logic preserved
+PASS: Existing safety logic preserved
+PASS: Production unchanged: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged: terminal_admin_employee_catalog_v1.py
+PASS: Production unchanged: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged: terminal_employee_delete_router_v1.py
+PASS: Production unchanged: terminal_admin_replacement_continuation_v1.py
+PASS: Production unchanged: terminal_admin_http_v1.py
+============================================================================
+CANDIDATE: terminal_admin_employee_catalog_v1.py
+SHA256: CB73B640D361C895B8E1470579B9EFB78A9A4282E7E5F8AE653EC7304E84A6AF
+============================================================================
+CANDIDATE: terminal_admin_employee_operations_v1.py
+SHA256: DC6DB4BD53068E291BC300E6405DDDA265F0A8DCB9AD0E6A65D48B34C5D59107
+============================================================================
+CANDIDATE: terminal_admin_scanner_safety_v1.py
+SHA256: 2343A33497E363B21E7E081FC6F1EED0275843704615B8181AC3D57F8DFF34E8
+============================================================================
+DELETE EXPIRATION CORE: PASS
+MAINTENANCE CONTRACT: LOCATED
+HOUSEKEEPING CANDIDATE: PREPARED
+MAINTENANCE TRANSITION TEST: PENDING
+PRODUCTION INSTALLATION: PENDING
+RESULT: B4B EXPIRATION STAGING PASS

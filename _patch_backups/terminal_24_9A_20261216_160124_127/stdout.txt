@@ -1,0 +1,275 @@
+============================================================================
+WCCR TERMINAL - STEP 24.9A
+MODE: STAGING + ISOLATED CORE
+============================================================================
+
+CORE 1: VERIFIED PRODUCTION CHECKPOINTS
+PASS: Installed HTTP checkpoint
+PASS: Installed blueprint checkpoint
+PASS: Activity extension not installed
+PASS: Exact transaction-safe service located
+PASS: Exact signed execute method located
+
+CORE 2: BUILD ACTIVITY CANDIDATE
+PASS: Unique authenticated operation boundary
+PASS: Activity route not previously installed
+PASS: All original HTTP logic preserved
+PASS: All existing routes preserved
+
+CORE 3: ACTUAL CANDIDATE PROTOCOL
+PASS: Distinct signed activity action
+PASS: All eight admin actions available
+PASS: Canonical activity payload round trip
+PASS: Activity cannot be replayed as catalog
+PASS: Invalid activity payload rejected
+PASS: Invalid activity payload rejected
+PASS: Invalid activity payload rejected
+PASS: Invalid activity payload rejected
+PASS: Invalid activity payload rejected
+
+CORE 4: ACTUAL BOUND SESSION ACTIVITY
+PASS: Identity checked inside transaction
+PASS: Initial timeout exactly 30 seconds
+PASS: Identity checked inside transaction
+PASS: Identity checked inside transaction
+PASS: Catalog polling does not refresh timeout
+PASS: Identity checked inside transaction
+PASS: Identity checked inside transaction
+PASS: Activity response contract
+PASS: Activity refreshes idle timeout
+PASS: Foreign admin token rejected
+PASS: Foreign token cannot extend session
+PASS: Rejected signature cannot refresh
+PASS: Rejected signature preserves deadline
+PASS: Identity checked inside transaction
+PASS: Identity checked inside transaction
+PASS: Background polling still does not refresh
+PASS: Expired session cannot be revived
+PASS: Identity checked inside transaction
+PASS: Identity checked inside transaction
+PASS: Revoked administrator rejected
+PASS: Identity checked inside transaction
+PASS: Identity checked inside transaction
+PASS: Identity checked inside transaction
+PASS: Activity transaction rollback rejected
+PASS: Rollback invalidates refreshed session
+PASS: No dangling SQLite transaction
+PASS: Identity checked inside transaction
+PASS: Identity checked inside transaction
+PASS: Existing close behavior preserved
+PASS: Closed session cannot be refreshed
+PASS: Isolated database integrity
+
+CORE 5: ISOLATED FLASK ROUTING
+PASS: Activity route dispatches exact action
+PASS: Activity endpoint is POST only
+
+CORE 6: PRODUCTION PROTECTION
+PASS: Production unchanged: terminal_activation_authorization_v1.py
+PASS: Production unchanged: terminal_activation_challenge_v1.py
+PASS: Production unchanged: terminal_activation_coordinator_v1.py
+PASS: Production unchanged: terminal_activation_erp_v1.py
+PASS: Production unchanged: terminal_activation_gateway_v1.py
+PASS: Production unchanged: terminal_activation_http_v1.py
+PASS: Production unchanged: terminal_activation_persistent_guard_v1.py
+PASS: Production unchanged: terminal_activation_recovery_v1.py
+PASS: Production unchanged: terminal_activation_trust_bridge_v1.py
+PASS: Production unchanged: terminal_activation_v1.py
+PASS: Production unchanged: terminal_admin_employee_catalog_v1.py
+PASS: Production unchanged: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged: terminal_admin_http_v1.py
+PASS: Production unchanged: terminal_admin_identity_v1.py
+PASS: Production unchanged: terminal_admin_replacement_continuation_v1.py
+PASS: Production unchanged: terminal_admin_scanner_safety_v1.py
+PASS: Production unchanged: terminal_admin_session_binding_v1.py
+PASS: Production unchanged: terminal_admin_session_v1.py
+PASS: Production unchanged: terminal_admin_v1.py
+PASS: Production unchanged: terminal_attendance_http_v1.py
+PASS: Production unchanged: terminal_attendance_payload_v1.py
+PASS: Production unchanged: terminal_attendance_v1.py
+PASS: Production unchanged: terminal_attestation_v1.py
+PASS: Production unchanged: terminal_authorization_v1.py
+PASS: Production unchanged: terminal_catalog_http_v1.py
+PASS: Production unchanged: terminal_catalog_v1.py
+PASS: Production unchanged: terminal_device_trust_v1.py
+PASS: Production unchanged: terminal_employee_delete_approval_v1.py
+PASS: Production unchanged: terminal_employee_delete_attendance_v1.py
+PASS: Production unchanged: terminal_employee_delete_confirmation_v1.py
+PASS: Production unchanged: terminal_employee_delete_dispatch_v1.py
+PASS: Production unchanged: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged: terminal_employee_delete_persistence_v1.py
+PASS: Production unchanged: terminal_employee_delete_policy_v1.py
+PASS: Production unchanged: terminal_employee_delete_recovery_v1.py
+PASS: Production unchanged: terminal_employee_delete_router_v1.py
+PASS: Production unchanged: terminal_employee_delete_scope_v1.py
+PASS: Production unchanged: terminal_employee_delete_storage_v1.py
+PASS: Production unchanged: terminal_employee_maintenance_authorization_v1.py
+PASS: Production unchanged: terminal_employee_photo_audit_v1.py
+PASS: Production unchanged: terminal_employee_photo_operations_v1.py
+PASS: Production unchanged: terminal_employee_photo_v1.py
+PASS: Production unchanged: terminal_employee_policy_http_v1.py
+PASS: Production unchanged: terminal_employee_policy_write_v1.py
+PASS: Production unchanged: terminal_employee_read_bridge_v1.py
+PASS: Production unchanged: terminal_employee_runtime_v1.py
+PASS: Production unchanged: terminal_employee_status_v1.py
+PASS: Production unchanged: terminal_enrollment_admin_v1.py
+PASS: Production unchanged: terminal_enrollment_allocator_v1.py
+PASS: Production unchanged: terminal_enrollment_binding_v1.py
+PASS: Production unchanged: terminal_enrollment_completion_v1.py
+PASS: Production unchanged: terminal_enrollment_http_v1.py
+PASS: Production unchanged: terminal_enrollment_http_v2.py
+PASS: Production unchanged: terminal_enrollment_intent_v1.py
+PASS: Production unchanged: terminal_enrollment_jobs_v1.py
+PASS: Production unchanged: terminal_enrollment_operations_v1.py
+PASS: Production unchanged: terminal_enrollment_payload_v1.py
+PASS: Production unchanged: terminal_enrollment_payload_v2.py
+PASS: Production unchanged: terminal_enrollment_resolution_v1.py
+PASS: Production unchanged: terminal_enrollment_runtime_v1.py
+PASS: Production unchanged: terminal_enrollment_transaction_v1.py
+PASS: Production unchanged: terminal_enrollment_unified_v1.py
+PASS: Production unchanged: terminal_erp_bridge_v1.py
+PASS: Production unchanged: terminal_inventory_request_v1.py
+PASS: Production unchanged: terminal_maintenance_admin_v1.py
+PASS: Production unchanged: terminal_maintenance_approval_v1.py
+PASS: Production unchanged: terminal_maintenance_http_v1.py
+PASS: Production unchanged: terminal_maintenance_payload_v1.py
+PASS: Production unchanged: terminal_maintenance_policy_v1.py
+PASS: Production unchanged: terminal_maintenance_recovery_v1.py
+PASS: Production unchanged: terminal_maintenance_schema_v1.py
+PASS: Production unchanged: terminal_permission_registry_v1.py
+PASS: Production unchanged: terminal_recovery_admin_v1.py
+PASS: Production unchanged: terminal_recovery_admission_v1.py
+PASS: Production unchanged: terminal_recovery_approval_v1.py
+PASS: Production unchanged: terminal_recovery_completion_v1.py
+PASS: Production unchanged: terminal_recovery_get_v1.py
+PASS: Production unchanged: terminal_recovery_http_v1.py
+PASS: Production unchanged: terminal_recovery_http_v2.py
+PASS: Production unchanged: terminal_recovery_proof_v1.py
+PASS: Production unchanged: terminal_registration_http_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_http_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_payload_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_runtime_v1.py
+PASS: Production unchanged: terminal_scanner_management_http_v1.py
+PASS: Production unchanged: terminal_scanner_management_v1.py
+PASS: Production unchanged: terminal_session_authorization_v1.py
+PASS: Production unchanged: terminal_session_crypto_v1.py
+PASS: Production unchanged: terminal_session_http_v1.py
+PASS: Production unchanged: terminal_session_policy_v1.py
+PASS: Production unchanged: terminal_session_runtime_guard_v1.py
+PASS: Production unchanged: terminal_session_schema_v1.py
+PASS: Production unchanged: terminal_session_service_v1.py
+PASS: Production unchanged: terminal_shift_summary_erp_v1.py
+PASS: Production unchanged: terminal_shift_summary_v1.py
+PASS: Production unchanged: terminal_slot_allocator_v2.py
+PASS: Production unchanged: terminal_storage_v1.py
+PASS: Production unchanged: terminal_transaction_v1.py
+PASS: Production unchanged: terminal_trust_administration_v1.py
+PASS: Production unchanged: enrollment_http_v27.py
+PASS: Production unchanged: app.py
+
+CANDIDATE HTTP: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_9A_20261216_160124_127\candidate\terminal_admin_http_v1.py
+CANDIDATE HTTP SHA256: D60D878035DAC2A8DB4AEB714424831F81D4E8FEC9F8F171B5B353439988FF85
+
+CANDIDATE ROUTES: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_9A_20261216_160124_127\candidate\enrollment_http_v27.py
+CANDIDATE ROUTES SHA256: DF7675D9396CAE77C33B914E8031AC4349091CB5F02957B9051D879A8A6692C1
+
+ACTIVITY HTTP EXTENSION:
+
+                    if action == "admin.activity":
+
+                        sessions.authorize(
+                            connection,
+                            context=context,
+                            session_token=payload[
+                                "session_token"
+                            ],
+                            account_active=active,
+                            activity=True,
+                        )
+
+                        activity_completed = True
+
+                        return {
+                            "active": True,
+                            "idle_timeout": 30,
+                        }
+
+
+
+
+# WCCR_NATIVE_ADMIN_ACTIVITY_V1
+
+ACTIONS["admin.activity"] = "ADMIN_ACTIVITY"
+
+PATHS["admin.activity"] = (
+    "/api/mobile/v2/terminal/admin/activity"
+)
+
+PAYLOAD_FIELDS["admin.activity"] = {
+    "session_token",
+}
+
+_wccr_previous_admin_normalize_v1 = normalize
+
+
+def normalize(action, payload):
+
+    if action != "admin.activity":
+
+        return _wccr_previous_admin_normalize_v1(
+            action,
+            payload,
+        )
+
+    crypto.require(type(payload) is dict)
+
+    crypto.require(
+        set(payload) == {"session_token"}
+    )
+
+    token = payload["session_token"]
+
+    crypto.require(
+        type(token) is str
+        and len(token) == 64
+        and all(
+            c in "0123456789abcdef"
+            for c in token
+        )
+    )
+
+    return {"session_token": token}
+
+
+# END WCCR_NATIVE_ADMIN_ACTIVITY_V1
+
+
+ACTIVITY ROUTE EXTENSION:
+
+
+# WCCR_NATIVE_ADMIN_ACTIVITY_ROUTE_V1
+
+@mobile_enrollment_v27_bp.route(
+    "/api/mobile/v2/terminal/admin/activity",
+    methods=["POST"],
+    provide_automatic_options=False,
+)
+def wccr_native_admin_activity_v1():
+
+    return _wccr_native_admin_service_v1().dispatch(
+        "admin.activity"
+    )
+
+# END WCCR_NATIVE_ADMIN_ACTIVITY_ROUTE_V1
+
+============================================================================
+ACTIVITY PROTOCOL CORE: PASS
+BOUND SESSION TIMEOUT CORE: PASS
+CATALOG NON-REFRESH CORE: PASS
+ROLLBACK INVALIDATION CORE: PASS
+ISOLATED FLASK ROUTING: PASS
+PRODUCTION SOURCE PROTECTION: PASS
+REAL ECDSA ACTIVITY TEST: PENDING
+PRODUCTION INSTALLATION: NOT PERFORMED
+RESULT: STEP 24.9A STAGING PASS
+============================================================================

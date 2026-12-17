@@ -1,0 +1,46 @@
+PASS: Actual production dispatch connected
+PASS: Actual employee confirmation connected
+PASS: Actual employee reconciliation connected
+PASS: Actual enrollment service connected
+PASS: Verified fixture boundaries
+PASS: Maintenance timestamp extension
+PASS: Permission: terminal_admin_access
+PASS: Permission: revoke
+PASS: Permission: enroll
+PASS: Permission: replace
+PASS: Database is isolated SQLite memory
+PASS: Fixture transaction completed
+PASS: Recovery schema target is isolated memory
+PASS: Recovery schema transaction active
+PASS: Actual maintenance recovery receipt schema
+PASS: Actual recovery trigger: wccr_maint_recovery_insert_guard_v1
+PASS: Actual recovery trigger: wccr_maint_recovery_update_guard_v1
+PASS: Actual recovery trigger: wccr_maint_recovery_delete_guard_v1
+PASS: Actual recovery trigger: wccr_maint_state_guard_v1
+PASS: Actual enrollment and continuation schemas installed
+PASS: Actual native queue connected
+PASS: Actual ERP permission bridge connected
+PASS: Actual fingerprint slot projection connected
+PASS: Isolated SQLite only
+
+CORE 1: DELEGATED DELETE
+PASS: Actor is not Superadmin
+PASS: Caller transaction active
+PASS: Inventory fixture uses isolated SQLite
+PASS: Actual queue inventory provider contract
+PASS: Actual inventory provider exists
+PASS: Pending inventory isolated connection
+PASS: Actual caller inventory connection
+PASS: Exact inventory request identity
+PASS: Inventory request timestamp
+PASS: Actual caller requested inventory exactly once
+PASS: Actual queue persisted inventory identity
+PASS: Actual queue timestamp preserved
+PASS: Actual queue persisted waiting state
+PASS: Exact inventory completion schema
+PASS: Inventory request completed exactly once
+PASS: Caller did not commit outer transaction
+PASS: Durable native scope exists
+PASS: Exact durable scope identity
+PASS: Caller waits for verified inventory
+PASS: Outer transaction preserved

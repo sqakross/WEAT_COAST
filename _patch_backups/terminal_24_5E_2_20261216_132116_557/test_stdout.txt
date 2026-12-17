@@ -1,0 +1,91 @@
+PASS: Patch not previously installed
+PASS: Unique source anchor: Binding service import
+PASS: Unique source anchor: Default bound session service
+PASS: Unique source anchor: Verified authorization context
+PASS: Exactly three administration session calls
+PASS: Candidate Python syntax
+PASS: Default service uses secure session binding
+PASS: Existing action identifiers preserved
+PASS: Existing API paths preserved
+PASS: Existing HTTP handler: admin.begin
+PASS: Existing HTTP handler: admin.complete
+PASS: Existing HTTP handler: admin.close
+PASS: Unique source anchor: ECDSA candidate injection
+PASS: Unique source anchor: ECDSA bound session implementation
+PASS: Unique source anchor: ECDSA identity fixture target
+============================================================================
+REAL ECDSA REGRESSION
+============================================================================
+PASS: Actual authorization execute implementation
+PASS: Actual HTTP envelope parser
+PASS: Real signed ADMIN_BEGIN
+PASS: Accepted request recorded
+PASS: Real signed request replay rejected
+PASS: Replay creates no additional request
+PASS: Wrong ECDSA private key rejected
+PASS: Modified fingerprint payload rejected
+PASS: Expired signed request rejected
+PASS: Rejected signatures do not commit requests
+PASS: Real signed ADMIN_COMPLETE
+PASS: Admin session timeout preserved
+PASS: Consumed challenge rejected
+PASS: Real signed ADMIN_CLOSE
+PASS: Closed admin session cannot be reused
+PASS: Delegated employee signed authentication
+PASS: Unauthorized employee rejected
+PASS: Revoked terminal session rejected
+PASS: No leaked SQLite transaction
+PASS: SQLite integrity
+PASS: SQLite foreign key integrity
+============================================================================
+ECDSA SIGNATURE VERIFICATION: ACTUAL
+AUTHORIZATION EXECUTE: ACTUAL
+HTTP ENVELOPE PARSER: ACTUAL
+ADMIN SESSION SERVICE: ACTUAL
+RUNTIME POLICY AND KEY LOOKUP: FIXTURES
+TRANSACTION WRAPPER: ISOLATED FIXTURE
+BIOMETRIC IDENTITY RESOLVER: MOCKED
+DATABASE: MEMORY ONLY
+CORE REAL SIGNATURE TESTS: PASS
+============================================================================
+============================================================================
+HTTP CONTEXT BINDING CORE TESTS
+============================================================================
+PASS: Expected action enforced
+PASS: Expected action enforced
+PASS: Challenge cannot cross signed sessions
+PASS: Expected action enforced
+PASS: Identity uses guarded transaction
+PASS: HTTP authentication returns resolved employee
+PASS: HTTP preserves 30 second inactivity
+PASS: Expected action enforced
+PASS: Envelope/context mismatch rejected: terminal_uid
+PASS: Expected action enforced
+PASS: Envelope/context mismatch rejected: scanner_uid
+PASS: Expected action enforced
+PASS: Envelope/context mismatch rejected: key_id
+PASS: Expected action enforced
+PASS: Envelope/context mismatch rejected: session_id
+PASS: Expected action enforced
+PASS: Old admin token cannot cross signed sessions
+PASS: Expected action enforced
+PASS: Original bound HTTP session closes correctly
+PASS: Expected action enforced
+PASS: Expected action enforced
+PASS: Identity uses guarded transaction
+PASS: Delegated employee HTTP authorization
+PASS: Expected action enforced
+PASS: Expired HTTP admin session cannot remain active
+PASS: Expected action enforced
+PASS: Expected action enforced
+PASS: Identity uses guarded transaction
+PASS: Employee without current permission rejected
+PASS: Expected action enforced
+PASS: Missing verified context rejected
+============================================================================
+HTTP SESSION BINDING: ACTUAL
+ECDSA VERIFICATION: ACTUAL
+BIOMETRIC RESOLVER: MOCKED
+DATABASE: ISOLATED MEMORY ONLY
+CORE HTTP BINDING INTEGRATION: PASS
+============================================================================

@@ -1,0 +1,22 @@
+
+CORE 1: CHECKPOINTS
+PASS: Exact verified migration
+PASS: Exact verified HTTP candidate
+PASS: Expected Alembic source head
+PASS: Migration not previously installed
+
+CORE 2: EXACT ERP DATABASE
+PASS: Expected ERP SQLite database exists
+DATABASE: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\instance\inventory.db
+DATABASE SIZE: 70438912
+MISSING REQUIRED TABLES: []
+PASS: Required production terminal schema exists
+ACTUAL DATABASE REVISION: ('wccrterminal15',)
+PASS: Exact expected production revision
+PASS: Native admin migration not previously applied
+PASS: Production database integrity
+EMPLOYEE COUNT: 73
+TERMINAL COUNT: 1
+EXISTING FOREIGN KEY VIOLATIONS: 253
+DATABASE PATH CONFIRMATION REQUIRED
+RESULT: DATABASE PREFLIGHT PASS

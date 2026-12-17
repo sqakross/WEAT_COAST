@@ -100,6 +100,67 @@ def dispatch(
     )
 
 
+
+def continue_verified_replacement(
+    db, *, approval_id, context, result
+):
+    # WCCR_NATIVE_SIGNED_COMPLETION_V1
+
+    import logging
+
+    transaction(db)
+
+    approval = load(db, approval_id)
+
+    if approval["state"] != "completed":
+        return result
+
+    db.execute(
+        "SAVEPOINT wccr_optional_replacement_v1"
+    )
+
+    try:
+
+        from services.terminal_admin_replacement_continuation_v1 import (
+            continue_replacement,
+        )
+
+        def account_active(uid):
+            return db.execute(
+                'SELECT 1 FROM "user" WHERE id=?',
+                (uid,),
+            ).fetchone() is not None
+
+        continue_replacement(
+            db,
+            context=context,
+            approval_id=approval_id,
+            account_active=account_active,
+        )
+
+        db.execute(
+            "RELEASE SAVEPOINT wccr_optional_replacement_v1"
+        )
+
+    except Exception:
+
+        db.execute(
+            "ROLLBACK TO SAVEPOINT wccr_optional_replacement_v1"
+        )
+
+        db.execute(
+            "RELEASE SAVEPOINT wccr_optional_replacement_v1"
+        )
+
+        logging.getLogger(__name__).exception(
+            "Native replacement continuation failed; "
+            "verified deletion preserved"
+        )
+
+    # Preserve the existing signed response contract.
+    return result
+
+
 def complete(
     db, *,
     approval_id,
@@ -114,12 +175,22 @@ def complete(
         else technical_complete
     )
 
-    return handler(
+    result = handler(
         db,
         approval_id=approval_id,
         context=context,
         physical_inventory=physical_inventory,
     )
+
+    if handler is complete_employee_delete:
+        return continue_verified_replacement(
+            db,
+            approval_id=approval_id,
+            context=context,
+            result=result,
+        )
+
+    return result
 
 
 def reconcile(
@@ -136,9 +207,19 @@ def reconcile(
         else technical_reconcile
     )
 
-    return handler(
+    result = handler(
         db,
         approval_id=approval_id,
         context=context,
         physical_inventory=physical_inventory,
     )
+
+    if handler is reconcile_employee_delete:
+        return continue_verified_replacement(
+            db,
+            approval_id=approval_id,
+            context=context,
+            result=result,
+        )
+
+    return result

@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_5E_1_20261216_131848_762\test_admin_session_binding.py", line 232, in <module>
+    denied(
+    ~~~~~~^
+        lambda: close(token, other),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "Close rejects changed " + label,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_5E_1_20261216_131848_762\test_admin_session_binding.py", line 50, in denied
+    raise AssertionError(label)
+AssertionError: Close rejects changed Terminal UID

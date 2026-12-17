@@ -1,0 +1,46 @@
+PASS: Existing Register implementation preserved
+PASS: Candidate Python syntax
+PASS: Invalid slot rejected
+PASS: Boolean slot rejected
+PASS: Boolean employee ID rejected
+PASS: Invalid administration token rejected
+PASS: Expired administration session rejected
+PASS: Administration permission required
+PASS: Employee revocation permission required
+PASS: Existing maintenance authorization preserved
+PASS: Employee scope enforced
+PASS: Foreign terminal fingerprint rejected
+PASS: Ineligible employee rejected
+PASS: Denied requests create no delete or inventory intent
+PASS: Actual delete intent queued
+PASS: Exact delegated actor and selected binding persisted
+PASS: Fresh inventory request created
+PASS: No fingerprint revoked before physical confirmation
+PASS: Internal scanner identifiers not exposed
+PASS: Concurrent deletion rejected
+PASS: Only one pending delete intent
+PASS: Outer transaction remains active
+PASS: Outer rollback removes delete and inventory requests
+PASS: Rollback preserves both employee fingerprints
+PASS: Active enrollment blocks deletion
+PASS: Active maintenance blocks deletion
+PASS: Unverified fingerprint rejected
+PASS: Recovery state blocks employee deletion
+PASS: Disabled terminal rejected
+PASS: Unexpected queue identity rejected
+PASS: Invalid queue result rolls back all writes
+PASS: Authorized intent persists after commit
+PASS: Commit does not directly revoke fingerprint
+PASS: SQLite integrity
+PASS: SQLite foreign keys
+============================================================================
+DELETE INTENT SERVICE: ACTUAL
+DELETE INTENT SCHEMA: ACTUAL
+SQLITE COMMIT AND ROLLBACK: ACTUAL
+FINGERPRINT SLOT PROJECTION: ACTUAL
+AUTHORIZATION: CONTROLLED FIXTURE
+INVENTORY REQUEST ADAPTER: CONTROLLED FIXTURE
+PHYSICAL SCANNER COMMANDS: NOT EXECUTED
+DATABASE: ISOLATED MEMORY ONLY
+CORE DELETE INTENT TESTS: PASS
+============================================================================

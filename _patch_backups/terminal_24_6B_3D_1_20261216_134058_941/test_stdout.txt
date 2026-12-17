@@ -1,0 +1,88 @@
+ACTUAL MAINTENANCE ACTIONS: {'maintenance.dispatch': 'MAINTENANCE_DISPATCH', 'maintenance.confirm': 'MAINTENANCE_CONFIRM', 'maintenance.reconcile': 'MAINTENANCE_RECONCILE'}
+PASS: Actual confirmation action verified
+PASS: Actual reconciliation action verified
+PASS: Actual dispatch action verified
+PASS: Patch not previously installed
+PASS: Unique patch anchor: "MAINTENANCE_COMPLETE",
+PASS: Unique patch anchor: # WCCR_REPLACEMENT_CONTEXT_FIX_V1
+PASS: Invalid legacy action removed
+PASS: Candidate syntax
+PASS: Unique patch anchor: "action": "MAINTENANCE_COMPLETE",
+PASS: Unique patch anchor: ("action", "MAINTENANCE_DISPATCH"),
+PASS: Unique patch anchor: result = resume()
+
+    check(
+        result["state"] == "queued",
+        "Actu
+PASS: Previous CORE regression preserved
+PASS: Candidate syntax and imports
+MAINTENANCE CONTEXT SIGNATURE: (row, context, action)
+MAINTENANCE LOAD SIGNATURE: (db, approval_id)
+PASS: Ordinary deletion never creates enrollment
+PASS: Incomplete deletion blocked: approved
+PASS: Incomplete deletion blocked: dispatched
+PASS: Incomplete deletion blocked: recovery_required
+PASS: Foreign terminal rejected
+PASS: Stale continuation rejected
+PASS: Actual maintenance context validator active
+PASS: Invalid verified context rejected: scanner_uid=02:00:00:00:00:99
+PASS: Invalid verified context rejected: key_id=e03132ef-26ef-46e0-aebc-fb58e79deb3e
+PASS: Invalid verified context rejected: terminal_id=2
+PASS: Invalid verified context rejected: terminal_id=True
+PASS: Invalid verified context rejected: action=MAINTENANCE_DISPATCH
+PASS: Invalid verified context rejected: action=MAINTENANCE_COMPLETE
+PASS: Invalid verified context rejected: action=ADMIN_COMPLETE
+PASS: Invalid verified context rejected: accepted_at=None
+PASS: Invalid verified context rejected: accepted_at=1799999969
+PASS: Invalid verified context rejected: accepted_at=1800000006
+PASS: Missing context field rejected: scanner_uid
+PASS: Missing context field rejected: key_id
+PASS: Missing context field rejected: action
+PASS: Missing context field rejected: accepted_at
+PASS: Invalid context creates no enrollment
+PASS: Permission rechecked: terminal_admin_access
+PASS: Permission rechecked: enroll
+PASS: Permission rechecked: replace
+PASS: Permission rechecked: revoke
+PASS: Inactive original administrator rejected
+PASS: Changed employee policy rejected
+PASS: Rejected continuations create no enrollment
+PASS: Completed approval without revoked binding rejected
+PASS: Conflicting fingerprint slot rejected
+PASS: Actual reconciliation action accepted
+PASS: Reconciliation test rollback verified
+PASS: Actual enrollment intent created
+PASS: Original actor and exact replacement slot preserved
+PASS: Durable continuation record created
+PASS: Repeated confirmation returns original enrollment
+PASS: Duplicate enrollment prevented
+PASS: Outer rollback removes enrollment and continuation
+PASS: Unexpected enrollment slot rejected
+PASS: Savepoint removes invalid enrollment writes
+PASS: Idempotency persists after commit
+PASS: Only one committed replacement enrollment
+PASS: Other registered fingerprint preserved
+PASS: Old binding remains revoked
+PASS: SQLite integrity
+PASS: SQLite foreign keys
+============================================================================
+ENROLLMENT INTENT SERVICE: ACTUAL
+REVOKED BINDING VALIDATION: ACTUAL
+SLOT PROJECTION: ACTUAL
+CONTINUATION PERSISTENCE: ACTUAL
+SQLITE COMMIT AND ROLLBACK: ACTUAL
+MAINTENANCE APPROVAL INPUT: FIXTURE
+MAINTENANCE CONTEXT VALIDATION: ACTUAL
+AUTHORIZATION: CONTROLLED FIXTURE
+PRODUCTION DATABASE: NOT OPENED
+CORE REPLACEMENT CONTINUATION TESTS: PASS
+============================================================================
+
+REGRESSION EXIT CODE: 0
+PASS: Regression marker: CORE REPLACEMENT CONTINUATION TESTS: PASS
+PASS: Regression marker: MAINTENANCE CONTEXT VALIDATION: ACTUAL
+PASS: Regression marker: Actual reconciliation action accepted
+PASS: Regression marker: Invalid verified context rejected: action=MAINTENANCE_COMPLETE
+============================================================================
+SIGNED ACTION CONTRACT CORE TESTS: PASS
+============================================================================

@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_9A_FIX1_20261216_150540_333\test_native_caller_fix1.py", line 960, in <module>
+    approval_result = promote(snapshot_id)
+  File "<verified_fixture>", line 328, in promote
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_employee_delete_intent_v1.py", line 571, in promote_verified_inventory
+    require(
+    ~~~~~~~^
+        snapshot is not None
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        "Fresh post-confirmation inventory required"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_employee_delete_intent_v1.py", line 90, in require
+    raise ValueError(message)
+ValueError: Fresh post-confirmation inventory required

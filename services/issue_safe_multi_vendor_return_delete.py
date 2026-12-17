@@ -14,6 +14,76 @@ from models import (
 )
 
 
+
+# WCCR_LINKED_RETURN_DELETE_V1
+def _wccr_verified_return_sources(record, batch):
+    raw_invoice = str(record.inv_ref or "").strip()
+
+    if (
+        not raw_invoice
+        or not raw_invoice.isascii()
+        or not raw_invoice.isdigit()
+    ):
+        return []
+
+    invoice = int(raw_invoice)
+
+    if invoice <= 0:
+        return []
+
+    if not record.issue_date:
+        return []
+
+    sources = IssuedPartRecord.query.filter_by(
+        invoice_number=invoice,
+        part_id=record.part_id,
+        issued_to=record.issued_to,
+    ).all()
+
+    sources = [
+        src for src in sources
+        if int(src.quantity or 0) > 0
+        and src.id < record.id
+        and src.issue_date is not None
+        and src.issue_date <= record.issue_date
+    ]
+
+    if record.source_receipt_line_id is not None:
+        sources = [
+            src for src in sources
+            if src.source_receipt_line_id
+            == record.source_receipt_line_id
+        ]
+
+    if not sources:
+        return []
+
+    for src in sources:
+        if src.batch_id is None:
+            return []
+
+        original_batch = db.session.get(
+            IssuedBatch, src.batch_id
+        )
+
+        if original_batch is None:
+            return []
+
+        if original_batch.id == batch.id:
+            return []
+
+        if original_batch.work_order_id != batch.work_order_id:
+            return []
+
+    if sum(
+        int(src.quantity or 0)
+        for src in sources
+    ) < abs(int(record.quantity or 0)):
+        return []
+
+    return sources
+
+
 def safe_delete_multi_vendor_return(invoice_number, actor):
     def reject(message):
         db.session.rollback()
@@ -51,9 +121,8 @@ def safe_delete_multi_vendor_return(invoice_number, actor):
         if (
             batch is None
             or batch.invoice_number != invoice_number
-            or batch.work_order_id is not None
         ):
-            return reject("Issue batch mismatch or linked Work Order.")
+            return reject("Issue batch mismatch.")
 
         if any((
             batch.consumed_flag,
@@ -82,6 +151,12 @@ def safe_delete_multi_vendor_return(invoice_number, actor):
                     .upper().startswith("RETURN ")
             ):
                 return reject(f"Invalid VENDOR return row {r.id}.")
+
+            if batch.work_order_id is not None:
+                if not _wccr_verified_return_sources(r, batch):
+                    return reject(
+                        f"Original issue ownership mismatch: {r.id}."
+                    )
 
             if r.part is None:
                 return reject(f"Missing inventory part for row {r.id}.")
@@ -231,6 +306,7 @@ def safe_delete_multi_vendor_return(invoice_number, actor):
 
         for record in records:
             data = snapshot(record)
+            data["_wccr_work_order_id"] = batch.work_order_id
 
             linked_items = [
                 i for i in all_items

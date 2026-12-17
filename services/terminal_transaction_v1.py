@@ -294,6 +294,7 @@ class TerminalTransactionService:
             if occupied:
                 raise ValueError("Finger slot occupied")
 
+            # WCCR_RECOVERY_RETRY_POLICY_V1
             historical = self.db.execute(
                 """
                 SELECT 1
@@ -301,6 +302,7 @@ class TerminalTransactionService:
                 WHERE user_id = ?
                   AND finger_slot = ?
                   AND state = 'revoked'
+                  AND verified_at IS NOT NULL
                 """,
                 (user_id, slot)
             ).fetchone()
@@ -386,6 +388,7 @@ class TerminalTransactionService:
                 terminal_id, user_id
             )
 
+            # WCCR_CONFIRM_RETRY_POLICY_V1
             historical = self.db.execute(
                 """
                 SELECT 1
@@ -393,6 +396,7 @@ class TerminalTransactionService:
                 WHERE user_id = ?
                   AND finger_slot = ?
                   AND state = 'revoked'
+                  AND verified_at IS NOT NULL
                 """,
                 (
                     user_id,

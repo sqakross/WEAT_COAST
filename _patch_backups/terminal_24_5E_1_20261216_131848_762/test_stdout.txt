@@ -1,0 +1,13 @@
+PASS: Candidate Python syntax
+PASS: Challenge rejects changed Terminal ID
+PASS: Challenge rejects changed Terminal UID
+PASS: Challenge rejects changed Scanner
+PASS: Challenge rejects changed Signing key
+PASS: Challenge rejects changed Signed session
+PASS: Bound administrator authentication
+PASS: 30 second inactivity timeout
+PASS: Verified terminal ID returned
+PASS: Consumed challenge rejected
+PASS: Admin token rejects changed Terminal ID
+PASS: Close rejects changed Terminal ID
+PASS: Admin token rejects changed Terminal UID

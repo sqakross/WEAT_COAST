@@ -207,6 +207,14 @@ def post_receiving_batch(
                 )
                 continue
 
+            # WCCR_RECEIVING_ATOMIC_V2
+            applied = int(item.applied_qty or 0)
+            if applied < 0 or applied > quantity:
+                validation_errors.append(
+                    f'{part_number}: invalid applied_qty '
+                    f'{applied}/{quantity}'
+                )
+                continue
             validated_items.append(
                 (item, part_number, quantity)
             )
@@ -246,6 +254,14 @@ def post_receiving_batch(
         }
 
         for item, part_number, quantity in validated_items:
+            applied = int(item.applied_qty or 0)
+            remaining = quantity - applied
+            if remaining == 0:
+                if part_number not in existing_parts:
+                    raise ValueError(
+                        f'{part_number}: applied stock record missing'
+                    )
+                continue
             _, _, actual_cost = _ensure_line_cost_fields(item)
 
             # Защита от отрицательной или некорректной себестоимости.
@@ -329,7 +345,7 @@ def post_receiving_batch(
                     quantity,
                 )
 
-            after_quantity = before_quantity + quantity
+            after_quantity = before_quantity + remaining
             _set_part_on_hand(part, after_quantity)
 
             # Складская стоимость — фактическая стоимость с extra expenses.

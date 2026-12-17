@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7F_20261216_153550_083\test_actual_transaction.py", line 266, in <module>
+    guard._transaction(invalid_commit)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_session_runtime_guard_v1.py", line 65, in _transaction
+    return super()._transaction(operation)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_session_service_v1.py", line 118, in _transaction
+    raise SessionRejected(
+        "Terminal session unavailable"
+    ) from None
+services.terminal_session_crypto_v1.SessionRejected: Terminal session unavailable

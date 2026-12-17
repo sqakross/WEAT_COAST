@@ -1,0 +1,224 @@
+PASS: Verified signed HTTP candidate
+PASS: Exact bound session checkpoint
+PASS: Previous signed HTTP implementation preserved
+PASS: Actual transaction-safe candidate loaded
+PASS: Actual terminal UID validator
+PASS: Actual scanner UID validator
+PASS: Actual UUID validator: key_id
+PASS: Actual UUID validator: session_id
+PASS: Complete actual bound identity contract
+
+CORE 1: BACKGROUND POLLING
+PASS: Exact isolated connection
+PASS: Exact isolated connection
+PASS: Exact 30-second inactivity timeout
+PASS: Exact isolated connection
+PASS: Native handler inside transaction
+PASS: Catalog does not refresh inactivity
+
+CORE 1B: STALE CHALLENGE ISOLATION
+PASS: Exact isolated connection
+PASS: Exact isolated connection
+PASS: Exact isolated connection
+PASS: Consumed challenge rejected
+PASS: Consumed challenge preserves active session
+PASS: Rejected challenge does not extend timeout
+PASS: Exact isolated connection
+PASS: Unknown challenge rejected
+PASS: Unknown challenge preserves active session
+PASS: Exact isolated connection
+PASS: Native handler inside transaction
+PASS: Original session remains usable
+PASS: Rejected challenges produce no database mutation
+
+CORE 2: SUCCESSFUL ACTIVITY
+PASS: Exact isolated connection
+PASS: Native handler inside transaction
+PASS: Successful operation refreshes timeout
+PASS: Successful transaction committed
+
+CORE 3: INVALID SIGNATURE
+PASS: Exact isolated connection
+PASS: Invalid signature rejected
+PASS: Invalid signature cannot modify session
+PASS: Invalid signature cannot mutate database
+
+CORE 4: INVALID ADMIN TOKEN
+PASS: Exact isolated connection
+PASS: Foreign admin token rejected
+PASS: Foreign token cannot invalidate session
+
+CORE 5: TRANSACTION ROLLBACK
+PASS: Exact isolated connection
+PASS: Native handler inside transaction
+PASS: Injected transaction failure rejected
+PASS: Native mutation rolled back
+PASS: Rolled-back activity invalidates session
+PASS: Exact isolated connection
+PASS: Invalidated token cannot be reused
+
+CORE 6: FAILED SESSION CREATION
+PASS: Exact isolated connection
+PASS: Exact isolated connection
+PASS: Session creation rollback rejected
+PASS: Failed authentication leaves no session
+PASS: Failed authentication leaves no challenge
+
+CORE 7: EXACT IDLE EXPIRATION
+PASS: Exact isolated connection
+PASS: Exact isolated connection
+PASS: Exact 30-second inactivity timeout
+PASS: Exact isolated connection
+PASS: Native handler inside transaction
+PASS: Exact isolated connection
+PASS: Session expires after exactly 30 seconds
+
+CORE 8: HANDLER FAILURE
+PASS: Exact isolated connection
+PASS: Exact isolated connection
+PASS: Exact 30-second inactivity timeout
+PASS: Exact isolated connection
+PASS: Native handler inside transaction
+PASS: Native handler failure rejected
+PASS: Handler failure rolls back mutation
+PASS: Handler failure invalidates session
+
+CORE 9: ADMIN_CLOSE RESPONSE CONTRACT
+PASS: Exact isolated connection
+PASS: Exact isolated connection
+PASS: Exact 30-second inactivity timeout
+PASS: Exact isolated connection
+PASS: Foreign close token rejected
+PASS: Foreign close preserves active session
+PASS: Foreign close does not extend session
+PASS: Exact isolated connection
+PASS: Close returns HTTP response object
+PASS: Exact original close response
+PASS: Successful close removes session
+PASS: Exact isolated connection
+PASS: Closed session token cannot be reused
+PASS: Close does not mutate operation data
+
+CORE 10: ADMIN_CLOSE ROLLBACK
+PASS: Exact isolated connection
+PASS: Exact isolated connection
+PASS: Exact 30-second inactivity timeout
+PASS: Exact isolated connection
+PASS: Close transaction failure rejected
+PASS: Failed close remains fail-closed
+PASS: Exact isolated connection
+PASS: Failed close cannot resurrect token
+PASS: No leaked SQLite transaction
+PASS: SQLite integrity
+PASS: SQLite foreign key integrity
+PASS: Production unchanged: terminal_activation_authorization_v1.py
+PASS: Production unchanged: terminal_activation_challenge_v1.py
+PASS: Production unchanged: terminal_activation_coordinator_v1.py
+PASS: Production unchanged: terminal_activation_erp_v1.py
+PASS: Production unchanged: terminal_activation_gateway_v1.py
+PASS: Production unchanged: terminal_activation_http_v1.py
+PASS: Production unchanged: terminal_activation_persistent_guard_v1.py
+PASS: Production unchanged: terminal_activation_recovery_v1.py
+PASS: Production unchanged: terminal_activation_trust_bridge_v1.py
+PASS: Production unchanged: terminal_activation_v1.py
+PASS: Production unchanged: terminal_admin_employee_catalog_v1.py
+PASS: Production unchanged: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged: terminal_admin_http_v1.py
+PASS: Production unchanged: terminal_admin_identity_v1.py
+PASS: Production unchanged: terminal_admin_replacement_continuation_v1.py
+PASS: Production unchanged: terminal_admin_scanner_safety_v1.py
+PASS: Production unchanged: terminal_admin_session_binding_v1.py
+PASS: Production unchanged: terminal_admin_session_v1.py
+PASS: Production unchanged: terminal_admin_v1.py
+PASS: Production unchanged: terminal_attendance_http_v1.py
+PASS: Production unchanged: terminal_attendance_payload_v1.py
+PASS: Production unchanged: terminal_attendance_v1.py
+PASS: Production unchanged: terminal_attestation_v1.py
+PASS: Production unchanged: terminal_authorization_v1.py
+PASS: Production unchanged: terminal_catalog_http_v1.py
+PASS: Production unchanged: terminal_catalog_v1.py
+PASS: Production unchanged: terminal_device_trust_v1.py
+PASS: Production unchanged: terminal_employee_delete_approval_v1.py
+PASS: Production unchanged: terminal_employee_delete_attendance_v1.py
+PASS: Production unchanged: terminal_employee_delete_confirmation_v1.py
+PASS: Production unchanged: terminal_employee_delete_dispatch_v1.py
+PASS: Production unchanged: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged: terminal_employee_delete_persistence_v1.py
+PASS: Production unchanged: terminal_employee_delete_policy_v1.py
+PASS: Production unchanged: terminal_employee_delete_recovery_v1.py
+PASS: Production unchanged: terminal_employee_delete_router_v1.py
+PASS: Production unchanged: terminal_employee_delete_scope_v1.py
+PASS: Production unchanged: terminal_employee_delete_storage_v1.py
+PASS: Production unchanged: terminal_employee_maintenance_authorization_v1.py
+PASS: Production unchanged: terminal_employee_photo_audit_v1.py
+PASS: Production unchanged: terminal_employee_photo_operations_v1.py
+PASS: Production unchanged: terminal_employee_photo_v1.py
+PASS: Production unchanged: terminal_employee_policy_http_v1.py
+PASS: Production unchanged: terminal_employee_policy_write_v1.py
+PASS: Production unchanged: terminal_employee_read_bridge_v1.py
+PASS: Production unchanged: terminal_employee_runtime_v1.py
+PASS: Production unchanged: terminal_employee_status_v1.py
+PASS: Production unchanged: terminal_enrollment_admin_v1.py
+PASS: Production unchanged: terminal_enrollment_allocator_v1.py
+PASS: Production unchanged: terminal_enrollment_binding_v1.py
+PASS: Production unchanged: terminal_enrollment_completion_v1.py
+PASS: Production unchanged: terminal_enrollment_http_v1.py
+PASS: Production unchanged: terminal_enrollment_http_v2.py
+PASS: Production unchanged: terminal_enrollment_intent_v1.py
+PASS: Production unchanged: terminal_enrollment_jobs_v1.py
+PASS: Production unchanged: terminal_enrollment_operations_v1.py
+PASS: Production unchanged: terminal_enrollment_payload_v1.py
+PASS: Production unchanged: terminal_enrollment_payload_v2.py
+PASS: Production unchanged: terminal_enrollment_resolution_v1.py
+PASS: Production unchanged: terminal_enrollment_runtime_v1.py
+PASS: Production unchanged: terminal_enrollment_transaction_v1.py
+PASS: Production unchanged: terminal_enrollment_unified_v1.py
+PASS: Production unchanged: terminal_erp_bridge_v1.py
+PASS: Production unchanged: terminal_inventory_request_v1.py
+PASS: Production unchanged: terminal_maintenance_admin_v1.py
+PASS: Production unchanged: terminal_maintenance_approval_v1.py
+PASS: Production unchanged: terminal_maintenance_http_v1.py
+PASS: Production unchanged: terminal_maintenance_payload_v1.py
+PASS: Production unchanged: terminal_maintenance_policy_v1.py
+PASS: Production unchanged: terminal_maintenance_recovery_v1.py
+PASS: Production unchanged: terminal_maintenance_schema_v1.py
+PASS: Production unchanged: terminal_permission_registry_v1.py
+PASS: Production unchanged: terminal_recovery_admin_v1.py
+PASS: Production unchanged: terminal_recovery_admission_v1.py
+PASS: Production unchanged: terminal_recovery_approval_v1.py
+PASS: Production unchanged: terminal_recovery_completion_v1.py
+PASS: Production unchanged: terminal_recovery_get_v1.py
+PASS: Production unchanged: terminal_recovery_http_v1.py
+PASS: Production unchanged: terminal_recovery_http_v2.py
+PASS: Production unchanged: terminal_recovery_proof_v1.py
+PASS: Production unchanged: terminal_registration_http_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_http_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_payload_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_runtime_v1.py
+PASS: Production unchanged: terminal_scanner_management_http_v1.py
+PASS: Production unchanged: terminal_scanner_management_v1.py
+PASS: Production unchanged: terminal_session_authorization_v1.py
+PASS: Production unchanged: terminal_session_crypto_v1.py
+PASS: Production unchanged: terminal_session_http_v1.py
+PASS: Production unchanged: terminal_session_policy_v1.py
+PASS: Production unchanged: terminal_session_runtime_guard_v1.py
+PASS: Production unchanged: terminal_session_schema_v1.py
+PASS: Production unchanged: terminal_session_service_v1.py
+PASS: Production unchanged: terminal_shift_summary_erp_v1.py
+PASS: Production unchanged: terminal_shift_summary_v1.py
+PASS: Production unchanged: terminal_slot_allocator_v2.py
+PASS: Production unchanged: terminal_storage_v1.py
+PASS: Production unchanged: terminal_transaction_v1.py
+PASS: Production unchanged: terminal_trust_administration_v1.py
+============================================================================
+CANDIDATE: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_FIX2_20261216_152935_812\core\candidate\terminal_admin_http_v1.py
+SHA256: A1D64CA90EE797EB5303A4517006BF4A27E615763BA4719EA38A385F8D70508F
+ACTUAL BOUND SESSION: PASS
+IDLE TIMEOUT CORE: PASS
+ROLLBACK CORE: PASS
+INVALID TOKEN CORE: PASS
+TRANSACTION GUARD: CONTROLLED FIXTURE
+REAL GUARD REGRESSION: PENDING
+PRODUCTION INSTALLATION: PENDING
+RESULT: STEP 24.7D STAGING PASS
+============================================================================

@@ -1,0 +1,45 @@
+PASS: Register and Delete implementations preserved
+PASS: Candidate Python syntax
+PASS: Third slot rejected
+PASS: Boolean slot rejected
+PASS: Invalid administration token rejected
+PASS: Expired administration session rejected
+PASS: Required permission enforced: terminal_admin_access
+PASS: Required permission enforced: enroll
+PASS: Required permission enforced: replace
+PASS: Required permission enforced: revoke
+PASS: Existing maintenance authorization enforced
+PASS: Empty slot cannot be replaced
+PASS: Employee policy enforced: enabled
+PASS: Employee policy enforced: enrollment_allowed
+PASS: Employee policy enforced: replacement_allowed
+PASS: Denied replacements create no requests
+PASS: Replacement delete intent queued
+PASS: Exact replacement identity persisted
+PASS: Replacement marker persisted
+PASS: Existing fingerprints remain unchanged
+PASS: No premature enrollment intent
+PASS: Concurrent replacement rejected
+PASS: Only one replacement delete intent
+PASS: Outer rollback removes replacement requests
+PASS: Conflicting foreign terminal slot rejected
+PASS: Unfinished terminal enrollment blocks replacement
+PASS: Unverified fingerprint rejected
+PASS: Unexpected delete identity rejected
+PASS: Invalid result rolls back all replacement writes
+PASS: Replacement request persists after commit
+PASS: Commit does not revoke old fingerprint
+PASS: Enrollment waits for physical deletion
+PASS: SQLite integrity
+PASS: SQLite foreign keys
+============================================================================
+DELETE INTENT SERVICE: ACTUAL
+REPLACEMENT MARKER: PERSISTED
+SQLITE COMMIT AND ROLLBACK: ACTUAL
+AUTHORIZATION: CONTROLLED FIXTURE
+INVENTORY REQUEST: CONTROLLED FIXTURE
+PHYSICAL SCANNER: NOT EXECUTED
+AUTOMATIC REPLACEMENT CONTINUATION: PENDING
+DATABASE: ISOLATED MEMORY ONLY
+CORE REPLACEMENT REQUEST TESTS: PASS
+============================================================================

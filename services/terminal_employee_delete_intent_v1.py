@@ -219,7 +219,7 @@ def require_idle(db, terminal_id):
     )
 
 
-def queue_delete(
+def _queue_delete(
     db, *,
     actor_id,
     terminal_id,
@@ -227,7 +227,9 @@ def queue_delete(
     finger_slot,
     target_id,
     binding_id,
-    reason
+    reason,
+    native_operation=None,
+    account_active=None
 ):
     transaction(db)
 
@@ -254,7 +256,45 @@ def queue_delete(
         "Administrative reason required"
     )
 
-    require_authorized(db, actor_id, terminal_id)
+    # WCCR_NATIVE_DELETE_QUEUE_V1
+
+    if native_operation is None:
+
+        require_authorized(db, actor_id, terminal_id)
+
+    else:
+
+        from services.terminal_employee_maintenance_authorization_v1 import (
+            authorization as employee_authorization,
+        )
+
+        require(
+            type(native_operation) is str
+            and native_operation in ("delete", "reregister"),
+            "Invalid native employee operation"
+        )
+
+        require(
+            callable(account_active),
+            "Account activity provider required"
+        )
+
+        authorize = employee_authorization(
+            db,
+            authenticated_actor_id=actor_id,
+            terminal_id=terminal_id,
+            user_id=user_id,
+            account_active=account_active,
+            replacement=native_operation == "reregister",
+        )
+
+        if authorize(
+            actor_id, terminal_id, "delete_one"
+        ) is not True:
+
+            raise PermissionError(
+                "Native employee deletion denied"
+            )
 
     now = int(time.time())
 
@@ -351,6 +391,39 @@ def queue_delete(
 
         result = get_intent(db, intent_id)
 
+        if native_operation is not None:
+
+            from services.terminal_employee_delete_scope_v1 import (
+                bind_intent,
+            )
+
+            require(
+                result is not None
+                and result["state"] == "waiting_inventory"
+                and result["created_at"]
+                    <= int(time.time()) < result["expires_at"],
+                "Native delete intent expired"
+            )
+
+            scope = bind_intent(
+                db,
+                intent_id=intent_id,
+                authenticated_actor_id=actor_id,
+                terminal_id=terminal_id,
+                user_id=user_id,
+                finger_slot=finger_slot,
+                binding_id=binding_id,
+                target_id=target_id,
+                operation=native_operation,
+                account_active=account_active,
+            )
+
+            require(
+                scope["intent_id"] == intent_id
+                and scope["operation"] == native_operation,
+                "Native employee scope mismatch"
+            )
+
     except BaseException:
         db.execute(
             "ROLLBACK TO wccr_delete_queue_v1"
@@ -363,6 +436,74 @@ def queue_delete(
     db.execute("RELEASE wccr_delete_queue_v1")
 
     return result
+
+
+
+def queue_delete(
+    db, *,
+    actor_id,
+    terminal_id,
+    user_id,
+    finger_slot,
+    target_id,
+    binding_id,
+    reason
+):
+    """Original ERP employee deletion entry point."""
+
+    return _queue_delete(
+        db,
+        actor_id=actor_id,
+        terminal_id=terminal_id,
+        user_id=user_id,
+        finger_slot=finger_slot,
+        target_id=target_id,
+        binding_id=binding_id,
+        reason=reason,
+    )
+
+
+def queue_native_delete(
+    db, *,
+    actor_id,
+    terminal_id,
+    user_id,
+    finger_slot,
+    target_id,
+    binding_id,
+    operation,
+    account_active
+):
+    """Trusted native admin entry point.
+
+    Caller must derive actor_id from authenticated admin session.
+    Never expose this function directly to an untrusted request.
+    """
+
+    require(
+        type(operation) is str
+        and operation in ("delete", "reregister"),
+        "Invalid native employee operation"
+    )
+
+    reason = (
+        "Fingerprint replacement requested from terminal administration"
+        if operation == "reregister"
+        else "Employee fingerprint deletion requested from terminal administration"
+    )
+
+    return _queue_delete(
+        db,
+        actor_id=actor_id,
+        terminal_id=terminal_id,
+        user_id=user_id,
+        finger_slot=finger_slot,
+        target_id=target_id,
+        binding_id=binding_id,
+        reason=reason,
+        native_operation=operation,
+        account_active=account_active,
+    )
 
 
 def promote_verified_inventory(
@@ -435,9 +576,66 @@ def promote_verified_inventory(
             "Fresh post-confirmation inventory required"
         )
 
-        require_authorized(
-            db,intent["actor_id"],terminal_id
-        )
+        # WCCR_NATIVE_INVENTORY_PROMOTION_V1
+
+        native_intent_id = None
+
+        scope_table_exists = db.execute(
+            '''
+            SELECT 1 FROM sqlite_master
+            WHERE type='table'
+              AND name='wccr_terminal_employee_delete_scope_v1'
+            '''
+        ).fetchone() is not None
+
+        if scope_table_exists:
+
+            from services.terminal_employee_delete_scope_v1 import (
+                load_scope,
+                authorize_intent,
+            )
+
+            native_scope = load_scope(
+                db, intent["intent_id"]
+            )
+
+            if native_scope is not None:
+
+                native_intent_id = intent["intent_id"]
+
+                require(
+                    intent["created_at"]
+                        <= int(time.time())
+                        < intent["expires_at"],
+                    "Native delete intent expired"
+                )
+
+                def account_active(uid):
+                    return db.execute(
+                        'SELECT 1 FROM "user" WHERE id=?',
+                        (uid,)
+                    ).fetchone() is not None
+
+                authorize = authorize_intent(
+                    db,
+                    intent_id=native_intent_id,
+                    account_active=account_active,
+                )
+
+                require(
+                    authorize(
+                        intent["actor_id"],
+                        terminal_id,
+                        "delete_one"
+                    ) is True,
+                    "Native employee deletion denied"
+                )
+
+        if native_intent_id is None:
+
+            require_authorized(
+                db,intent["actor_id"],terminal_id
+            )
 
         require_idle(db,terminal_id)
 
@@ -465,7 +663,8 @@ def promote_verified_inventory(
             finger_slot=intent["finger_slot"],
             target_id=intent["target_id"],
             snapshot_request_id=snapshot_request_id,
-            reason=intent["reason"]
+            reason=intent["reason"],
+            native_intent_id=native_intent_id,
         )
 
         require(
@@ -474,7 +673,11 @@ def promote_verified_inventory(
                 == intent["binding_id"]
             and approval["terminal_id"] == terminal_id
             and approval["target_id"]
-                == intent["target_id"],
+                == intent["target_id"]
+            and approval["user_id"]
+                == intent["user_id"]
+            and approval["finger_slot"]
+                == intent["finger_slot"],
             "Approval identity mismatch"
         )
 

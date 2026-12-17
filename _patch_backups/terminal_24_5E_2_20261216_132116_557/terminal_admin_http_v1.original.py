@@ -1,0 +1,323 @@
+"""WCCR signed terminal administration HTTP protocol.
+
+No standalone authentication.
+No Flask login or attendance mutation.
+No route registration by this module.
+"""
+
+import json
+
+from services import terminal_session_http_v1 as session_http
+from services import terminal_session_crypto_v1 as crypto
+
+from services.terminal_session_runtime_guard_v1 import (
+    GuardedTerminalSessionAuthorization,
+)
+
+from services.terminal_maintenance_http_v1 import (
+    SESSION_FIELDS,
+)
+
+from services.terminal_admin_session_v1 import (
+    admin_sessions,
+    digest,
+)
+
+from services.terminal_admin_identity_v1 import (
+    AdminIdentityRejected,
+)
+
+
+ACTIONS = {
+    "admin.begin": "ADMIN_BEGIN",
+    "admin.complete": "ADMIN_COMPLETE",
+    "admin.close": "ADMIN_CLOSE",
+}
+
+PATHS = {
+    "admin.begin":
+        "/api/mobile/v2/terminal/admin/begin",
+
+    "admin.complete":
+        "/api/mobile/v2/terminal/admin/complete",
+
+    "admin.close":
+        "/api/mobile/v2/terminal/admin/close",
+}
+
+PAYLOAD_FIELDS = {
+    "admin.begin": set(),
+
+    "admin.complete": {
+        "challenge",
+        "fingerprint_id",
+    },
+
+    "admin.close": {
+        "session_token",
+    },
+}
+
+
+def normalize(action, payload):
+
+    crypto.require(action in ACTIONS)
+
+    crypto.require(type(payload) is dict)
+
+    crypto.require(
+        set(payload) == PAYLOAD_FIELDS[action]
+    )
+
+    if action == "admin.complete":
+
+        try:
+
+            digest(payload["challenge"])
+
+        except AdminIdentityRejected as exc:
+
+            raise crypto.SessionRejected(
+                "Invalid challenge"
+            ) from exc
+
+        fingerprint_id = payload["fingerprint_id"]
+
+        crypto.require(
+            type(fingerprint_id) is int
+            and 1 <= fingerprint_id <= 65534
+        )
+
+    elif action == "admin.close":
+
+        try:
+
+            digest(payload["session_token"])
+
+        except AdminIdentityRejected as exc:
+
+            raise crypto.SessionRejected(
+                "Invalid admin session"
+            ) from exc
+
+    return dict(payload)
+
+
+def canonical_bytes(action, payload):
+
+    value = {
+        "version": 1,
+        "action": action,
+        "payload": normalize(action, payload),
+    }
+
+    return json.dumps(
+        value,
+        ensure_ascii=True,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+
+
+def decode_signed(action, raw):
+
+    crypto.require(type(raw) is bytes)
+
+    value = session_http.decode_json(
+        raw,
+        max_bytes=4096,
+    )
+
+    session_http.exact_fields(
+        value,
+        {"version", "action", "payload"},
+    )
+
+    crypto.require(
+        type(value["version"]) is int
+        and value["version"] == 1
+    )
+
+    crypto.require(value["action"] == action)
+
+    payload = normalize(
+        action,
+        value["payload"],
+    )
+
+    crypto.require(
+        raw == canonical_bytes(action, payload)
+    )
+
+    return payload
+
+
+def parse_request(raw, action):
+
+    crypto.require(action in ACTIONS)
+
+    value = session_http.decode_json(
+        raw,
+        max_bytes=session_http.MAX_REQUEST_BYTES,
+    )
+
+    session_http.exact_fields(
+        value,
+        SESSION_FIELDS | {"payload"},
+    )
+
+    envelope = {
+        key: value[key]
+        for key in SESSION_FIELDS
+    }
+
+    data = session_http.parse_status(
+        json.dumps(
+            envelope,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    )
+
+    data["payload"] = canonical_bytes(
+        action,
+        value["payload"],
+    )
+
+    data["action"] = ACTIONS[action]
+
+    return data
+
+
+class AdminHttpService:
+
+    def __init__(
+        self,
+        *,
+        account_active,
+        sessions=admin_sessions,
+    ):
+
+        if not callable(account_active):
+
+            raise TypeError(
+                "Trusted account resolver required"
+            )
+
+        self.account_active = account_active
+        self.sessions = sessions
+
+    def execute(self, conn, data, action):
+
+        crypto.require(action in ACTIONS)
+        crypto.require(type(data) is dict)
+
+        request = dict(data)
+
+        expected_action = ACTIONS[action]
+
+        crypto.require(
+            request.get("action") == expected_action
+        )
+
+        def operation(
+            connection,
+            context,
+            signed_payload,
+        ):
+
+            crypto.require(connection is conn)
+
+            crypto.require(
+                connection.in_transaction
+            )
+
+            payload = decode_signed(
+                action,
+                signed_payload,
+            )
+
+            # Terminal identity comes from the signed
+            # envelope, verified by the existing guard.
+
+            terminal_uid = request["terminal_uid"]
+
+            try:
+
+                if action == "admin.begin":
+
+                    return self.sessions.begin(
+                        terminal_uid=terminal_uid,
+                    )
+
+                if action == "admin.complete":
+
+                    return self.sessions.complete(
+                        connection,
+                        terminal_uid=terminal_uid,
+                        challenge=payload["challenge"],
+                        fingerprint_id=payload[
+                            "fingerprint_id"
+                        ],
+                        account_active=lambda uid: (
+                            self.account_active(
+                                connection,
+                                uid,
+                            )
+                        ),
+                    )
+
+                if action == "admin.close":
+
+                    return {
+                        "closed": self.sessions.close(
+                            terminal_uid=terminal_uid,
+                            session_token=payload[
+                                "session_token"
+                            ],
+                        )
+                    }
+
+            except AdminIdentityRejected as exc:
+
+                raise crypto.SessionRejected(
+                    "Administration access denied"
+                ) from exc
+
+            raise crypto.SessionRejected(
+                "Unknown administration action"
+            )
+
+        return GuardedTerminalSessionAuthorization(
+            conn
+        ).execute(
+            **request,
+            expected_action=expected_action,
+            operation=operation,
+        )
+
+    def dispatch(self, action):
+
+        crypto.require(action in ACTIONS)
+
+        return session_http.dispatch(
+            lambda raw: parse_request(raw, action),
+            lambda conn, data: self.execute(
+                conn,
+                data,
+                action,
+            ),
+        )
+
+    def begin_http(self):
+
+        return self.dispatch("admin.begin")
+
+    def complete_http(self):
+
+        return self.dispatch("admin.complete")
+
+    def close_http(self):
+
+        return self.dispatch("admin.close")

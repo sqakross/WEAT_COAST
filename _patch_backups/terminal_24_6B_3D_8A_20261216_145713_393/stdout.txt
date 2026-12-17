@@ -1,0 +1,66 @@
+PASS: Actual production dispatch connected
+PASS: Actual employee confirmation connected
+PASS: Actual employee reconciliation connected
+PASS: Actual enrollment service connected
+PASS: Verified fixture boundaries
+PASS: Maintenance timestamp extension
+PASS: Permission: terminal_admin_access
+PASS: Permission: revoke
+PASS: Permission: enroll
+PASS: Permission: replace
+PASS: Database is isolated SQLite memory
+PASS: Fixture transaction completed
+PASS: Actual enrollment and continuation schemas installed
+
+CORE 1: NATIVE DELETE
+PASS: Expected snapshot terminal
+PASS: Actual selected fingerprint dispatched
+PASS: Approval dispatched
+PASS: Delete confirmation response
+PASS: Physical deletion completion persisted
+PASS: Exact employee binding revoked
+PASS: Other fingerprints preserved
+PASS: Exactly one employee deletion audit
+PASS: No enrollment intent
+PASS: No replacement continuation
+PASS: Caller rollback completed
+PASS: Fixture restored
+PASS: No enrollment intent
+PASS: No replacement continuation
+PASS: Audit rollback verified
+
+CORE 2: NATIVE RE-REGISTER
+PASS: Expected snapshot terminal
+PASS: Actual selected fingerprint dispatched
+PASS: Approval dispatched
+PASS: Original completion response preserved
+PASS: Physical deletion completion persisted
+PASS: Exact employee binding revoked
+PASS: Other fingerprints preserved
+PASS: Exactly one employee deletion audit
+PASS: Exactly one enrollment intent
+PASS: Exact terminal, actor, employee and slot
+PASS: Durable replacement identity
+PASS: Repeated reconciliation
+PASS: Duplicate enrollment prevented
+PASS: Physical deletion completion persisted
+PASS: Exact employee binding revoked
+PASS: Other fingerprints preserved
+PASS: Exactly one employee deletion audit
+PASS: Exactly one enrollment intent
+PASS: Exact terminal, actor, employee and slot
+PASS: Durable replacement identity
+PASS: Caller rollback completed
+PASS: Fixture restored
+PASS: No enrollment intent
+PASS: No replacement continuation
+PASS: Audit rollback verified
+
+CORE 3: RECOVERY AND RECONCILIATION
+PASS: Expected snapshot terminal
+PASS: Actual selected fingerprint dispatched
+PASS: Approval dispatched
+PASS: Unconfirmed deletion enters recovery
+PASS: Unconfirmed binding remains active
+PASS: No enrollment intent
+PASS: No replacement continuation

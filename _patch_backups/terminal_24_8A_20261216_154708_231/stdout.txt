@@ -1,0 +1,255 @@
+PASS: Exact durable authorization scope checkpoint
+PASS: Exact replacement continuation checkpoint
+PASS: Exact employee delete intent checkpoint
+
+CORE 1: MIGRATION REVISION CHAIN
+PASS: Unique Alembic source head
+PASS: New revision differs from parent
+PASS: New migration revision is unique
+DOWN REVISION: wccrterminal15
+NEW REVISION: wccrterminal_nativeadmin01
+PASS: Complete migration SQL available
+PASS: Migration candidate generated
+
+CORE 2: ACTUAL ALEMBIC MIGRATION
+PASS: Isolated memory database only
+PASS: Durable authorization scope table created
+PASS: Replacement continuation table created
+PASS: Immutable scope update guard installed
+PASS: Immutable scope delete guard installed
+PASS: Exact delete intent foreign key preserved
+PASS: Scope table initially empty
+PASS: Continuation table initially empty
+PASS: SQLite integrity
+PASS: SQLite foreign key integrity
+
+CORE 3: TRANSACTIONAL DDL ROLLBACK
+PASS: Injected migration failure reached
+PASS: Failed migration scope table rolled back
+PASS: Failed migration continuation table rolled back
+PASS: Existing parent table preserved
+PASS: No leaked migration transaction
+
+CORE 4: PRODUCTION INTEGRITY
+PASS: Production unchanged: terminal_activation_authorization_v1.py
+PASS: Production unchanged: terminal_activation_challenge_v1.py
+PASS: Production unchanged: terminal_activation_coordinator_v1.py
+PASS: Production unchanged: terminal_activation_erp_v1.py
+PASS: Production unchanged: terminal_activation_gateway_v1.py
+PASS: Production unchanged: terminal_activation_http_v1.py
+PASS: Production unchanged: terminal_activation_persistent_guard_v1.py
+PASS: Production unchanged: terminal_activation_recovery_v1.py
+PASS: Production unchanged: terminal_activation_trust_bridge_v1.py
+PASS: Production unchanged: terminal_activation_v1.py
+PASS: Production unchanged: terminal_admin_employee_catalog_v1.py
+PASS: Production unchanged: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged: terminal_admin_http_v1.py
+PASS: Production unchanged: terminal_admin_identity_v1.py
+PASS: Production unchanged: terminal_admin_replacement_continuation_v1.py
+PASS: Production unchanged: terminal_admin_scanner_safety_v1.py
+PASS: Production unchanged: terminal_admin_session_binding_v1.py
+PASS: Production unchanged: terminal_admin_session_v1.py
+PASS: Production unchanged: terminal_admin_v1.py
+PASS: Production unchanged: terminal_attendance_http_v1.py
+PASS: Production unchanged: terminal_attendance_payload_v1.py
+PASS: Production unchanged: terminal_attendance_v1.py
+PASS: Production unchanged: terminal_attestation_v1.py
+PASS: Production unchanged: terminal_authorization_v1.py
+PASS: Production unchanged: terminal_catalog_http_v1.py
+PASS: Production unchanged: terminal_catalog_v1.py
+PASS: Production unchanged: terminal_device_trust_v1.py
+PASS: Production unchanged: terminal_employee_delete_approval_v1.py
+PASS: Production unchanged: terminal_employee_delete_attendance_v1.py
+PASS: Production unchanged: terminal_employee_delete_confirmation_v1.py
+PASS: Production unchanged: terminal_employee_delete_dispatch_v1.py
+PASS: Production unchanged: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged: terminal_employee_delete_persistence_v1.py
+PASS: Production unchanged: terminal_employee_delete_policy_v1.py
+PASS: Production unchanged: terminal_employee_delete_recovery_v1.py
+PASS: Production unchanged: terminal_employee_delete_router_v1.py
+PASS: Production unchanged: terminal_employee_delete_scope_v1.py
+PASS: Production unchanged: terminal_employee_delete_storage_v1.py
+PASS: Production unchanged: terminal_employee_maintenance_authorization_v1.py
+PASS: Production unchanged: terminal_employee_photo_audit_v1.py
+PASS: Production unchanged: terminal_employee_photo_operations_v1.py
+PASS: Production unchanged: terminal_employee_photo_v1.py
+PASS: Production unchanged: terminal_employee_policy_http_v1.py
+PASS: Production unchanged: terminal_employee_policy_write_v1.py
+PASS: Production unchanged: terminal_employee_read_bridge_v1.py
+PASS: Production unchanged: terminal_employee_runtime_v1.py
+PASS: Production unchanged: terminal_employee_status_v1.py
+PASS: Production unchanged: terminal_enrollment_admin_v1.py
+PASS: Production unchanged: terminal_enrollment_allocator_v1.py
+PASS: Production unchanged: terminal_enrollment_binding_v1.py
+PASS: Production unchanged: terminal_enrollment_completion_v1.py
+PASS: Production unchanged: terminal_enrollment_http_v1.py
+PASS: Production unchanged: terminal_enrollment_http_v2.py
+PASS: Production unchanged: terminal_enrollment_intent_v1.py
+PASS: Production unchanged: terminal_enrollment_jobs_v1.py
+PASS: Production unchanged: terminal_enrollment_operations_v1.py
+PASS: Production unchanged: terminal_enrollment_payload_v1.py
+PASS: Production unchanged: terminal_enrollment_payload_v2.py
+PASS: Production unchanged: terminal_enrollment_resolution_v1.py
+PASS: Production unchanged: terminal_enrollment_runtime_v1.py
+PASS: Production unchanged: terminal_enrollment_transaction_v1.py
+PASS: Production unchanged: terminal_enrollment_unified_v1.py
+PASS: Production unchanged: terminal_erp_bridge_v1.py
+PASS: Production unchanged: terminal_inventory_request_v1.py
+PASS: Production unchanged: terminal_maintenance_admin_v1.py
+PASS: Production unchanged: terminal_maintenance_approval_v1.py
+PASS: Production unchanged: terminal_maintenance_http_v1.py
+PASS: Production unchanged: terminal_maintenance_payload_v1.py
+PASS: Production unchanged: terminal_maintenance_policy_v1.py
+PASS: Production unchanged: terminal_maintenance_recovery_v1.py
+PASS: Production unchanged: terminal_maintenance_schema_v1.py
+PASS: Production unchanged: terminal_permission_registry_v1.py
+PASS: Production unchanged: terminal_recovery_admin_v1.py
+PASS: Production unchanged: terminal_recovery_admission_v1.py
+PASS: Production unchanged: terminal_recovery_approval_v1.py
+PASS: Production unchanged: terminal_recovery_completion_v1.py
+PASS: Production unchanged: terminal_recovery_get_v1.py
+PASS: Production unchanged: terminal_recovery_http_v1.py
+PASS: Production unchanged: terminal_recovery_http_v2.py
+PASS: Production unchanged: terminal_recovery_proof_v1.py
+PASS: Production unchanged: terminal_registration_http_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_http_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_payload_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_runtime_v1.py
+PASS: Production unchanged: terminal_scanner_management_http_v1.py
+PASS: Production unchanged: terminal_scanner_management_v1.py
+PASS: Production unchanged: terminal_session_authorization_v1.py
+PASS: Production unchanged: terminal_session_crypto_v1.py
+PASS: Production unchanged: terminal_session_http_v1.py
+PASS: Production unchanged: terminal_session_policy_v1.py
+PASS: Production unchanged: terminal_session_runtime_guard_v1.py
+PASS: Production unchanged: terminal_session_schema_v1.py
+PASS: Production unchanged: terminal_session_service_v1.py
+PASS: Production unchanged: terminal_shift_summary_erp_v1.py
+PASS: Production unchanged: terminal_shift_summary_v1.py
+PASS: Production unchanged: terminal_slot_allocator_v2.py
+PASS: Production unchanged: terminal_storage_v1.py
+PASS: Production unchanged: terminal_transaction_v1.py
+PASS: Production unchanged: terminal_trust_administration_v1.py
+PASS: Production unchanged: 097c8034d48e_add_quantity_to_tool_assets.py
+PASS: Production unchanged: 10122025_add_receiving_table.py
+PASS: Production unchanged: 10132025_add_attachment_path_to_goods_receipts.py
+PASS: Production unchanged: 102720251_applied_qty.py
+PASS: Production unchanged: 11072025_add_stock.py
+PASS: Production unchanged: 13278e3c9f46_add_appliance_stock_class.py
+PASS: Production unchanged: 1c799d3a6825_technician_receipts_receipts_table.py
+PASS: Production unchanged: 20251010_add_ordered_date_to_wop.py
+PASS: Production unchanged: 20251030_extra_expenses.py
+PASS: Production unchanged: 20251108_supplier_returns.py
+PASS: Production unchanged: 20251124_add_tech_note_to_supplier_return_item.py
+PASS: Production unchanged: 20251124_supplier_return_tech_note.py
+PASS: Production unchanged: 20251126_add_consumed_job_ref.py
+PASS: Production unchanged: 20251126_add_issued_consumption_log.py
+PASS: Production unchanged: 20251208_add_insurance_supplied_flags.py
+PASS: Production unchanged: 20251214_add_po_and_invoice_fields.py
+PASS: Production unchanged: 20251215_add_inv_ref_to_issued_part_record.py
+PASS: Production unchanged: 20251221_add_indexes_for_wo_and_issued.py
+PASS: Production unchanged: 20260103_add_wo_audit_created_updated_by.py
+PASS: Production unchanged: 20260131_add_return_destination_meta.py
+PASS: Production unchanged: 20260201_add_job_reservation.py
+PASS: Production unchanged: 20260214_add_work_order_audit.py
+PASS: Production unchanged: 20260219_add_cost_link_to_issued_part_record.py
+PASS: Production unchanged: 20260219_add_receiving_lot_costs.py
+PASS: Production unchanged: 20260307_add_goods_receipts_updated_audit.py
+PASS: Production unchanged: 20260403_add_note_to_work_orders.py
+PASS: Production unchanged: 20260410_add_email_outbox_first_confirm.py
+PASS: Production unchanged: 20260411_add_retry_fields_to_email_outbox.py
+PASS: Production unchanged: 20260414_link_supplier_return_to_reports.py
+PASS: Production unchanged: 2449cf189f88_add_supplier_statement_invoice_.py
+PASS: Production unchanged: 28245b15c982_add_warehouse_and_permission_foundation.py
+PASS: Production unchanged: 43b93daf2f26_add_appliance_color.py
+PASS: Production unchanged: 43d42458ba81_add_supplier_return_reconciliation_.py
+PASS: Production unchanged: 4893e0c10a2a_add_appliance_model_specs_catalog.py
+PASS: Production unchanged: 48e9f313dce8_add_goods_receipts_and_goods_receipt_.py
+PASS: Production unchanged: 50ce3abeb7be_add_tools_system.py
+PASS: Production unchanged: 673e135df7d2_add_warehouse_to_work_order_parts.py
+PASS: Production unchanged: 6e8ac2df9352_add_appliance_repair_order.py
+PASS: Production unchanged: 739b7f1d176a_link_supplier_return_item_to_issued_part_record.py
+PASS: Production unchanged: 854efa97974c_add_warehouse_to_work_order_parts.py
+PASS: Production unchanged: 87dc3aa9b0c4_add_appliance_issue_and_movement.py
+PASS: Production unchanged: 8e50ed0a9440_add_work_order_edit_session.py
+PASS: Production unchanged: 9f2c1a7b4d10_add_supplier_statement_line_components.py
+PASS: Production unchanged: a2b60dbcddfd_add_tech_confirmation_fields_to_issued_.py
+PASS: Production unchanged: a91f36d4c7b2_add_statement_component_type.py
+PASS: Production unchanged: ab9ee67cc6c1_add_appliance_inventory_core.py
+PASS: Production unchanged: b2c04705d903_add_issued_batch_table_and_batch_id_fk.py
+PASS: Production unchanged: b7c4e2a91f30_add_rereceive_existing_appliance_link.py
+PASS: Production unchanged: bce4b147ac5a_add_quantity_to_tool_movements.py
+PASS: Production unchanged: c07f2122b00f_merge_heads.py
+PASS: Production unchanged: c26a1024pay10_payroll_active_dates.py
+PASS: Production unchanged: c26a1024pay1_payroll_rate_history.py
+PASS: Production unchanged: c26a1024pay2_payroll_status_history.py
+PASS: Production unchanged: c26a1024pay8_payroll_cancellation_audit.py
+PASS: Production unchanged: c26a1024pay9_payroll_corrections.py
+PASS: Production unchanged: c26a1027ca12_employee_california_rules.py
+PASS: Production unchanged: c31f4a2e9d70_appliance_manual_work_order_reference.py
+PASS: Production unchanged: cb7e71206e30_add_appliance_receiving_void_audit_.py
+PASS: Production unchanged: d26b1104mob1_mobile_device_registry.py
+PASS: Production unchanged: da0dc262ace1_add_technician_id_to_work_orders_and_.py
+PASS: Production unchanged: dccaf46c9bac_pre_drop_v_parts_search.py
+PASS: Production unchanged: e26b1104mob2_mobile_device_crypto_v3.py
+PASS: Production unchanged: f26b1104mob3_mobile_enrollment_audit.py
+PASS: Production unchanged: fa00164a1011_add_asset_assignments_and_assignment_.py
+PASS: Production unchanged: fb55c44e6b4e_merge_heads.py
+PASS: Production unchanged: ffea2646ab9d_add_invoice_number_and_location_to_.py
+PASS: Production unchanged: wccrterminal01_fingerprint_terminal_v1.py
+PASS: Production unchanged: wccrterminal02_activation_security.py
+PASS: Production unchanged: wccrterminal03_recovery_storage_v1.py
+PASS: Production unchanged: wccrterminal04_recovery_admission_v1.py
+PASS: Production unchanged: wccrterminal05_session_storage_v1.py
+PASS: Production unchanged: wccrterminal06_session_revocation_v1.py
+PASS: Production unchanged: wccrterminal07_session_replay_ledger_v1.py
+PASS: Production unchanged: wccrterminal08_global_session_policy_v1.py
+PASS: Production unchanged: wccrterminal09_enrollment_storage_v1.py
+PASS: Production unchanged: wccrterminal10_recovery_resolution_v1.py
+PASS: Production unchanged: wccrterminal11_recovery_approval_v1.py
+PASS: Production unchanged: wccrterminal12_scanner_maintenance.py
+PASS: Production unchanged: wccrterminal13_scanner_inventory.py
+PASS: Production unchanged: wccrterminal14_employee_delete_storage.py
+PASS: Production unchanged: wccrterminal15_inventory_request.py
+PASS: Production unchanged: app.py
+PASS: Final HTTP candidate unchanged
+
+MIGRATION CANDIDATE: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_8A_20261216_154708_231\wccrterminal_nativeadmin01.py
+MIGRATION SHA256: 418AC4DF7B4BCD387DBB7191BE3C602BE1F17098976D77FAAC47C69099F3A2C4
+ALEMBIC SOURCE HEAD: wccrterminal15
+PRODUCTION DATABASE REVISION: NOT CHECKED
+
+MIGRATION SOURCE:
+"""Native terminal administration persistence."""
+
+from alembic import op
+
+revision = 'wccrterminal_nativeadmin01'
+down_revision = 'wccrterminal15'
+branch_labels = None
+depends_on = None
+
+STATEMENTS = ("\nCREATE TABLE wccr_terminal_employee_delete_scope_v1 (\n    intent_id TEXT PRIMARY KEY NOT NULL,\n    actor_id INTEGER NOT NULL CHECK(actor_id > 0),\n    terminal_id INTEGER NOT NULL CHECK(terminal_id > 0),\n    user_id INTEGER NOT NULL CHECK(user_id > 0),\n    finger_slot INTEGER NOT NULL CHECK(finger_slot IN (1,2)),\n    binding_id INTEGER NOT NULL CHECK(binding_id > 0),\n    binding_verified_at TEXT NOT NULL,\n    target_id INTEGER NOT NULL CHECK(target_id BETWEEN 1 AND 65534),\n    inventory_request_id TEXT NOT NULL UNIQUE,\n    created_at INTEGER NOT NULL CHECK(created_at > 0),\n    operation TEXT NOT NULL CHECK(operation IN ('delete','reregister')),\n\n    FOREIGN KEY(intent_id)\n        REFERENCES wccr_terminal_employee_delete_intent_v1(intent_id)\n)\n", "\nCREATE TRIGGER wccr_delete_scope_no_update_v1\nBEFORE UPDATE ON wccr_terminal_employee_delete_scope_v1\nBEGIN\n    SELECT RAISE(ABORT, 'Employee delete scope is immutable');\nEND\n", "\nCREATE TRIGGER wccr_delete_scope_no_delete_v1\nBEFORE DELETE ON wccr_terminal_employee_delete_scope_v1\nBEGIN\n    SELECT RAISE(ABORT, 'Employee delete scope cannot be removed');\nEND\n", '\nCREATE TABLE IF NOT EXISTS\nwccr_terminal_admin_replacement_continuation_v1 (\n    delete_intent_id TEXT PRIMARY KEY,\n    approval_id TEXT NOT NULL UNIQUE,\n    enrollment_intent_id INTEGER NOT NULL UNIQUE,\n    terminal_id INTEGER NOT NULL,\n    actor_id INTEGER NOT NULL,\n    user_id INTEGER NOT NULL,\n    finger_slot INTEGER NOT NULL CHECK(finger_slot IN (1,2)),\n    binding_id INTEGER NOT NULL UNIQUE,\n    created_at INTEGER NOT NULL\n)\n')
+
+
+def upgrade():
+
+    for statement in STATEMENTS:
+        op.execute(statement)
+
+
+def downgrade():
+
+    raise RuntimeError(
+        "Automatic downgrade prohibited: "
+        "native fingerprint authorization history must be preserved"
+    )
+
+============================================================================
+MIGRATION REVISION CHAIN: PASS
+ACTUAL ALEMBIC DDL: PASS
+IMMUTABLE SCOPE GUARDS: PASS
+MIGRATION ROLLBACK: PASS
+PRODUCTION INTEGRITY: PASS
+RESULT: STEP 24.8A PASS
+============================================================================

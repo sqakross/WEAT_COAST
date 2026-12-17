@@ -1,0 +1,45 @@
+PASS: Corrected test syntax
+PASS: Actual scanner identity validator
+PASS: Invalid scanner identity still rejected
+============================================================================
+PYTHON STDOUT
+============================================================================
+PASS: Actual authorization execute implementation
+PASS: Actual HTTP envelope parser
+PASS: Real signed ADMIN_BEGIN
+PASS: Accepted request recorded
+PASS: Real signed request replay rejected
+PASS: Replay creates no additional request
+PASS: Wrong ECDSA private key rejected
+PASS: Modified fingerprint payload rejected
+PASS: Expired signed request rejected
+PASS: Rejected signatures do not commit requests
+PASS: Real signed ADMIN_COMPLETE
+PASS: Admin session timeout preserved
+PASS: Consumed challenge rejected
+PASS: Real signed ADMIN_CLOSE
+PASS: Closed admin session cannot be reused
+PASS: Delegated employee signed authentication
+PASS: Unauthorized employee rejected
+PASS: Revoked terminal session rejected
+PASS: No leaked SQLite transaction
+PASS: SQLite integrity
+PASS: SQLite foreign key integrity
+============================================================================
+ECDSA SIGNATURE VERIFICATION: ACTUAL
+AUTHORIZATION EXECUTE: ACTUAL
+HTTP ENVELOPE PARSER: ACTUAL
+ADMIN SESSION SERVICE: ACTUAL
+RUNTIME POLICY AND KEY LOOKUP: FIXTURES
+TRANSACTION WRAPPER: ISOLATED FIXTURE
+BIOMETRIC IDENTITY RESOLVER: MOCKED
+DATABASE: MEMORY ONLY
+CORE REAL SIGNATURE TESTS: PASS
+============================================================================
+
+============================================================================
+PYTHON STDERR
+============================================================================
+
+PYTHON EXIT CODE: 0
+FIX2 CORE ECDSA TESTS: PASS

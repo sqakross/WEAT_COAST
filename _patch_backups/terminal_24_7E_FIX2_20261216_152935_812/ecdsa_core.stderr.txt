@@ -1,0 +1,74 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_FIX2_20261216_152935_812\core\candidate\terminal_admin_http_v1.py", line 701, in operation
+    sessions.authorize(
+    ~~~~~~~~~~~~~~~~~~^
+        connection,
+        ^^^^^^^^^^^
+    ...<5 lines>...
+        activity=False,
+        ^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_admin_session_binding_v1.py", line 254, in authorize
+    require(item is not None)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_admin_session_binding_v1.py", line 39, in require
+    raise AdminIdentityRejected(
+        "Administration authorization denied"
+    )
+services.terminal_admin_identity_v1.AdminIdentityRejected: Administration authorization denied
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_FIX2_20261216_152935_812\test_transaction_safe_real_ecdsa_fix2.py", line 429, in <module>
+    exec(
+    ~~~~^
+        compile(
+        ^^^^^^^^
+    ...<8 lines>...
+        },
+        ^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_FIX2_20261216_152935_812\ecdsa\native_ecdsa_fixture.py", line 528, in <module>
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_FIX2_20261216_152935_812\ecdsa\native_ecdsa_fixture.py", line 326, in send
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_FIX2_20261216_152935_812\ecdsa\native_ecdsa_fixture.py", line 317, in execute
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_FIX2_20261216_152935_812\test_transaction_safe_real_ecdsa_fix2.py", line 147, in tracked_execute
+    return safe_execute(
+        self,
+    ...<2 lines>...
+        action,
+    )
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_FIX2_20261216_152935_812\core\candidate\terminal_admin_http_v1.py", line 764, in execute
+    return original_guard(conn).execute(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        **request,
+        ^^^^^^^^^^
+        expected_action=expected_action,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        operation=operation,
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_session_authorization_v1.py", line 292, in execute
+    return self._transaction(
+           ~~~~~~~~~~~~~~~~~^
+        authorized_operation
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_FIX2_20261216_152935_812\ecdsa\native_ecdsa_fixture.py", line 163, in _transaction
+    print('HTTP ENVELOPE PARSER: ACTUAL')
+                         ^^^^^^^^^^^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_session_authorization_v1.py", line 247, in authorized_operation
+    result = operation(
+        self.conn,
+        context,
+        payload
+    )
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_FIX2_20261216_152935_812\core\candidate\terminal_admin_http_v1.py", line 758, in operation
+    raise crypto.SessionRejected(
+        "Administration rejected"
+    ) from exc
+services.terminal_session_crypto_v1.SessionRejected: Administration rejected

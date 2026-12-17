@@ -1,0 +1,85 @@
+PASS: Approval patch not previously installed
+PASS: Unique anchor: snapshot_request_id,
+    reason,
+):
+    transaction(db)
+PASS: Unique anchor: authorize = authorization(db, actor_id)
+
+    authorize_actor(
+PASS: Unique anchor: return {
+        "approval_id": secrets.token_hex(32),
+PASS: Candidate syntax: terminal_employee_delete_approval_v1.py
+PASS: Unique anchor: snapshot_request_id,
+    reason,
+):
+    transaction(db)
+PASS: Unique anchor: snapshot_request_id=snapshot_request_id,
+            reason=reason,
+  
+PASS: Candidate syntax: terminal_employee_delete_persistence_v1.py
+PASS: Unique anchor: require_authorized(
+            db,intent["actor_id"],terminal_id
+    
+PASS: Unique anchor: snapshot_request_id=snapshot_request_id,
+            reason=intent["re
+PASS: Unique anchor: and approval["target_id"]
+                == intent["target_id"],
+    
+PASS: Candidate syntax: terminal_employee_delete_intent_v1.py
+PASS: Actual candidate approval preparation connected
+PASS: Actual candidate approval persistence connected
+PASS: Actual candidate intent reader connected
+PASS: Permission: terminal_admin_access
+PASS: Permission: revoke
+PASS: Permission: enroll
+PASS: Permission: replace
+PASS: Approval substitution denied: actor_id - no partial writes
+PASS: Approval substitution denied: terminal_id - no partial writes
+PASS: Approval substitution denied: user_id - no partial writes
+PASS: Approval substitution denied: finger_slot - no partial writes
+PASS: Approval substitution denied: target_id - no partial writes
+PASS: Approval substitution denied: snapshot_request_id - no partial writes
+PASS: Approval substitution denied: reason - no partial writes
+PASS: Permission: revoke
+PASS: Permission revoked before approval - no partial writes
+PASS: Permission: revoke
+PASS: Denied promotion created no approval
+PASS: Expected snapshot terminal
+PASS: Delegated native promotion approved
+PASS: Exact employee approval identity
+PASS: Intent, scope, approval and sidecar linked
+PASS: Intent consumed by exact approval
+PASS: Actual immutable employee sidecar persisted
+PASS: Consumed intent cannot create another approval
+PASS: Approval does not revoke fingerprints
+PASS: Expected snapshot terminal
+PASS: Injected failure after actual approval storage
+PASS: Approval storage rollback - no partial writes
+PASS: Rollback preserves original waiting intent
+PASS: No orphan approval or sidecar
+PASS: Permission: replace
+PASS: Replacement permission revoked before promotion - no partial writes
+PASS: Permission: replace
+PASS: Expected snapshot terminal
+PASS: Replacement approval preserves explicit scope
+PASS: Legacy reason cannot grant delegated authorization - no partial writes
+PASS: Expected snapshot terminal
+PASS: Original ERP promotion path preserved
+PASS: Legacy approval did not acquire native scope
+PASS: Expired native approval rejected - no partial writes
+PASS: Expired intent cannot be promoted
+PASS: Expired intent created no approval
+PASS: SQLite integrity
+PASS: SQLite foreign keys
+============================================================================
+ACTUAL PROMOTION: VERIFIED
+ACTUAL APPROVAL PREPARATION: VERIFIED
+ACTUAL APPROVAL PERSISTENCE: VERIFIED
+ACTUAL EMPLOYEE SIDECAR SCHEMA: VERIFIED
+ACTUAL EMPLOYEE AUTHORIZATION: VERIFIED
+INVENTORY SNAPSHOT PROVIDER: CONTROLLED FIXTURE
+MAINTENANCE APPROVAL TABLE: CONTROLLED FIXTURE
+LEGACY SUCCESS AUTHORIZATION: CONTROLLED FIXTURE
+DATABASE: ISOLATED MEMORY ONLY
+NATIVE INVENTORY APPROVAL CORE TESTS: PASS
+============================================================================

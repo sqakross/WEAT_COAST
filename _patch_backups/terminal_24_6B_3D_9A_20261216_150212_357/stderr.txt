@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_9A_20261216_150212_357\test_native_caller.py", line 788, in <module>
+    result, snapshot_id = through_fixture("delete")
+                          ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_9A_20261216_150212_357\test_native_caller.py", line 677, in through_fixture
+    check(
+    ~~~~~^
+        len(observed) == 1,
+        ^^^^^^^^^^^^^^^^^^^
+        "Actual native caller executed exactly once",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_9A_20261216_150212_357\test_native_caller.py", line 36, in check
+    raise AssertionError(label)
+AssertionError: Actual native caller executed exactly once

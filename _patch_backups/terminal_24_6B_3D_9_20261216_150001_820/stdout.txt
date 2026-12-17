@@ -1,0 +1,797 @@
+PASS: Checkpoint: terminal_admin_employee_operations_v1.py
+PASS: Checkpoint: terminal_employee_delete_intent_v1.py
+PASS: Checkpoint: terminal_admin_replacement_continuation_v1.py
+PASS: Checkpoint: terminal_employee_delete_router_v1.py
+PASS: Checkpoint: terminal_employee_delete_dispatch_v1.py
+PASS: Checkpoint: terminal_employee_delete_scope_v1.py
+PASS: Checkpoint: terminal_employee_maintenance_authorization_v1.py
+PASS: Checkpoint: terminal_admin_http_v1.py
+PASS: Original backup verified
+PASS: Actual native queue function
+PASS: Exact native queue contract
+PASS: Unique operation: delete_fingerprint
+PASS: Unique legacy technical guard: delete_fingerprint
+PASS: Exact legacy guard contract
+PASS: Unique legacy queue: delete_fingerprint
+PASS: Original connection preserved
+PASS: Exact legacy queue arguments
+PASS: Unique operation: reregister_fingerprint
+PASS: Unique legacy technical guard: reregister_fingerprint
+PASS: Exact legacy guard contract
+PASS: Unique legacy queue: reregister_fingerprint
+PASS: Original connection preserved
+PASS: Exact legacy queue arguments
+PASS: Unique legacy queue import
+PASS: Exact legacy import contract
+PASS: Candidate Python syntax
+PASS: Original function inventory preserved
+PASS: Unchanged function: require
+PASS: Unchanged function: valid_id
+PASS: Unchanged function: require_transaction
+PASS: Unchanged function: operation_context
+PASS: Unchanged function: register_fingerprint
+PASS: No technical authorization in delete_fingerprint
+PASS: Native queue connected: delete_fingerprint
+PASS: Exact native operation: delete
+PASS: Account activity callback preserved
+PASS: Delegated authorization connected
+PASS: No technical authorization in reregister_fingerprint
+PASS: Native queue connected: reregister_fingerprint
+PASS: Exact native operation: reregister
+PASS: Account activity callback preserved
+PASS: Delegated authorization connected
+============================================================================
+CANDIDATE: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_9_20261216_150001_820\candidate\terminal_admin_employee_operations_v1.py
+SHA256: 61699C098C68274DA530A9F5743C2B06E9A2B56987231FDE9B1738AD1D1BFB3B
+============================================================================
+000001: """Native terminal administration operations.
+000002: 
+000003: All operations require a verified signed terminal context
+000004: and a currently authorized administration session.
+000005: 
+000006: The outer signed request guard owns the transaction.
+000007: This module must not commit or perform physical scanner I/O.
+000008: """
+000009: 
+000010: import sqlite3
+000011: 
+000012: from services.erp_permission_registry import ERP_PERMISSION_INDEX
+000013: 
+000014: from services.terminal_permission_registry_v1 import (
+000015:     PERMISSION_CODES,
+000016: )
+000017: 
+000018: from services.terminal_erp_bridge_v1 import (
+000019:     TerminalErpBridge,
+000020: )
+000021: 
+000022: from services.terminal_enrollment_intent_v1 import (
+000023:     EnrollmentIntentService,
+000024: )
+000025: 
+000026: from services.terminal_enrollment_admin_v1 import (
+000027:     employee_fingerprint_slots,
+000028: )
+000029: 
+000030: from services.terminal_admin_session_binding_v1 import (
+000031:     bound_admin_sessions,
+000032: )
+000033: 
+000034: from services.terminal_admin_identity_v1 import (
+000035:     AdminIdentityRejected,
+000036: )
+000037: 
+000038: 
+000039: # WCCR_NATIVE_ADMIN_EMPLOYEE_OPERATIONS_V1
+000040: 
+000041: 
+000042: def require(condition):
+000043: 
+000044:     if condition is not True:
+000045: 
+000046:         raise AdminIdentityRejected(
+000047:             "Fingerprint operation denied"
+000048:         )
+000049: 
+000050: 
+000051: def valid_id(value):
+000052: 
+000053:     return type(value) is int and value > 0
+000054: 
+000055: 
+000056: def require_transaction(connection):
+000057: 
+000058:     require(isinstance(connection, sqlite3.Connection))
+000059:     require(connection.in_transaction)
+000060: 
+000061:     require(
+000062:         connection.execute(
+000063:             "PRAGMA foreign_keys"
+000064:         ).fetchone()[0] == 1
+000065:     )
+000066: 
+000067: 
+000068: def operation_context(
+000069:     connection,
+000070:     *,
+000071:     context,
+000072:     session_token,
+000073:     user_id,
+000074:     finger_slot,
+000075:     account_active,
+000076:     sessions,
+000077: ):
+000078: 
+000079:     require_transaction(connection)
+000080: 
+000081:     require(valid_id(user_id))
+000082: 
+000083:     require(
+000084:         type(finger_slot) is int
+000085:         and finger_slot in (1, 2)
+000086:     )
+000087: 
+000088:     require(callable(account_active))
+000089: 
+000090:     identity = sessions.authorize(
+000091:         connection,
+000092:         context=context,
+000093:         session_token=session_token,
+000094:         account_active=account_active,
+000095:         activity=False,
+000096:     )
+000097: 
+000098:     actor_id = identity["user_id"]
+000099:     terminal_id = identity["terminal_id"]
+000100: 
+000101:     require(valid_id(actor_id))
+000102:     require(valid_id(terminal_id))
+000103: 
+000104:     require(
+000105:         terminal_id == context["terminal_id"]
+000106:     )
+000107: 
+000108:     bridge = TerminalErpBridge(
+000109:         connection,
+000110:         authenticated_actor_id=actor_id,
+000111:         account_active=account_active,
+000112:         permission_registered=lambda code: (
+000113:             code in PERMISSION_CODES
+000114:             and code in ERP_PERMISSION_INDEX
+000115:         ),
+000116:         runtime_enabled=True,
+000117:     )
+000118: 
+000119:     require(
+000120:         bridge(
+000121:             actor_id,
+000122:             "terminal_admin_access",
+000123:             None,
+000124:             None,
+000125:         ) is True
+000126:     )
+000127: 
+000128:     terminal = connection.execute(
+000129:         """
+000130:         SELECT enabled
+000131:         FROM wccr_terminals_v1
+000132:         WHERE id=?
+000133:         """,
+000134:         (terminal_id,),
+000135:     ).fetchone()
+000136: 
+000137:     require(
+000138:         terminal is not None
+000139:         and terminal[0] == 1
+000140:     )
+000141: 
+000142:     require(account_active(user_id) is True)
+000143: 
+000144:     employee = connection.execute(
+000145:         """
+000146:         SELECT employee_time_tracking_enabled, role
+000147:         FROM "user"
+000148:         WHERE id=?
+000149:         """,
+000150:         (user_id,),
+000151:     ).fetchone()
+000152: 
+000153:     require(employee is not None)
+000154: 
+000155:     require(
+000156:         employee[0] == 1
+000157:         and str(employee[1]).strip().lower()
+000158:         != "technician"
+000159:     )
+000160: 
+000161:     return actor_id, terminal_id, bridge
+000162: 
+000163: 
+000164: def register_fingerprint(
+000165:     connection,
+000166:     *,
+000167:     context,
+000168:     session_token,
+000169:     user_id,
+000170:     finger_slot,
+000171:     account_active,
+000172:     sessions=bound_admin_sessions,
+000173: ):
+000174: 
+000175:     actor_id, terminal_id, bridge = operation_context(
+000176:         connection,
+000177:         context=context,
+000178:         session_token=session_token,
+000179:         user_id=user_id,
+000180:         finger_slot=finger_slot,
+000181:         account_active=account_active,
+000182:         sessions=sessions,
+000183:     )
+000184: 
+000185:     require(
+000186:         bridge(
+000187:             actor_id,
+000188:             "enroll",
+000189:             terminal_id,
+000190:             user_id,
+000191:         ) is True
+000192:     )
+000193: 
+000194:     policy = connection.execute(
+000195:         """
+000196:         SELECT enabled,
+000197:                enrollment_allowed,
+000198:                replacement_allowed
+000199:         FROM wccr_terminal_employee_policy_v1
+000200:         WHERE user_id=?
+000201:         """,
+000202:         (user_id,),
+000203:     ).fetchone()
+000204: 
+000205:     require(policy is not None)
+000206: 
+000207:     require(
+000208:         policy[0] == 1
+000209:         and policy[1] == 1
+000210:     )
+000211: 
+000212:     slots = employee_fingerprint_slots(
+000213:         connection,
+000214:         terminal_id,
+000215:         user_id,
+000216:     )
+000217: 
+000218:     require(
+000219:         [item["slot"] for item in slots] == [1, 2]
+000220:     )
+000221: 
+000222:     require(
+000223:         all(
+000224:             item["state"] in (
+000225:                 "active",
+000226:                 "not_registered",
+000227:             )
+000228:             for item in slots
+000229:         )
+000230:     )
+000231: 
+000232:     available = [
+000233:         item["slot"]
+000234:         for item in slots
+000235:         if item["state"] == "not_registered"
+000236:     ]
+000237: 
+000238:     require(bool(available))
+000239: 
+000240:     require(
+000241:         finger_slot == available[0]
+000242:     )
+000243: 
+000244:     # The existing runtime checks occupied slots globally.
+000245:     # Apply the same restriction before creating an intent.
+000246: 
+000247:     occupied = connection.execute(
+000248:         """
+000249:         SELECT 1
+000250:         FROM wccr_terminal_fingerprint_v1
+000251:         WHERE user_id=?
+000252:           AND finger_slot=?
+000253:           AND state != 'revoked'
+000254:         LIMIT 1
+000255:         """,
+000256:         (user_id, finger_slot),
+000257:     ).fetchone()
+000258: 
+000259:     require(occupied is None)
+000260: 
+000261:     historical = connection.execute(
+000262:         """
+000263:         SELECT 1
+000264:         FROM wccr_terminal_fingerprint_v1
+000265:         WHERE user_id=?
+000266:           AND finger_slot=?
+000267:           AND state='revoked'
+000268:           AND verified_at IS NOT NULL
+000269:         LIMIT 1
+000270:         """,
+000271:         (user_id, finger_slot),
+000272:     ).fetchone()
+000273: 
+000274:     if historical is not None:
+000275: 
+000276:         require(policy[2] == 1)
+000277: 
+000278:         require(
+000279:             bridge(
+000280:                 actor_id,
+000281:                 "replace",
+000282:                 terminal_id,
+000283:                 user_id,
+000284:             ) is True
+000285:         )
+000286: 
+000287:     busy = connection.execute(
+000288:         """
+000289:         SELECT 1
+000290:         FROM wccr_terminal_enrollment_intent_v1
+000291:         WHERE terminal_id=?
+000292:           AND state IN (
+000293:               'queued',
+000294:               'reserved',
+000295:               'recovery_required'
+000296:           )
+000297:         LIMIT 1
+000298:         """,
+000299:         (terminal_id,),
+000300:     ).fetchone()
+000301: 
+000302:     require(busy is None)
+000303: 
+000304:     unfinished = connection.execute(
+000305:         """
+000306:         SELECT 1
+000307:         FROM wccr_terminal_fingerprint_v1
+000308:         WHERE terminal_id=?
+000309:           AND state IN (
+000310:               'pending',
+000311:               'recovery_required'
+000312:           )
+000313:         LIMIT 1
+000314:         """,
+000315:         (terminal_id,),
+000316:     ).fetchone()
+000317: 
+000318:     require(unfinished is None)
+000319: 
+000320:     result = EnrollmentIntentService(
+000321:         connection,
+000322:         bridge,
+000323:     ).create(
+000324:         actor_id,
+000325:         terminal_id,
+000326:         user_id,
+000327:         finger_slot,
+000328:         "Fingerprint registration requested from terminal administration",
+000329:     )
+000330: 
+000331:     require(connection.in_transaction)
+000332: 
+000333:     require(type(result) is dict)
+000334: 
+000335:     require(
+000336:         result.get("state") == "queued"
+000337:         and result.get("actor_id") == actor_id
+000338:         and result.get("terminal_id") == terminal_id
+000339:         and result.get("user_id") == user_id
+000340:         and result.get("finger_slot") == finger_slot
+000341:         and valid_id(result.get("intent_id"))
+000342:     )
+000343: 
+000344:     return {
+000345:         "intent_id": result["intent_id"],
+000346:         "terminal_id": terminal_id,
+000347:         "user_id": user_id,
+000348:         "finger_slot": finger_slot,
+000349:         "state": "queued",
+000350:     }
+000351: 
+000352: 
+000353: # WCCR_NATIVE_ADMIN_DELETE_V1
+000354: 
+000355: from services.terminal_employee_delete_intent_v1 import queue_native_delete
+000356: from services.terminal_employee_maintenance_authorization_v1 import authorization as native_employee_authorization
+000357: 
+000358: 
+000359: def delete_fingerprint(
+000360:     connection,
+000361:     *,
+000362:     context,
+000363:     session_token,
+000364:     user_id,
+000365:     finger_slot,
+000366:     account_active,
+000367:     sessions=bound_admin_sessions,
+000368: ):
+000369: 
+000370:     actor_id, terminal_id, bridge = operation_context(
+000371:         connection,
+000372:         context=context,
+000373:         session_token=session_token,
+000374:         user_id=user_id,
+000375:         finger_slot=finger_slot,
+000376:         account_active=account_active,
+000377:         sessions=sessions,
+000378:     )
+000379: 
+000380:     require(
+000381:         bridge(
+000382:             actor_id,
+000383:             "revoke",
+000384:             terminal_id,
+000385:             user_id,
+000386:         ) is True
+000387:     )
+000388: 
+000389:     # Preserve the existing maintenance authorization.
+000390:     # Do not bypass the downstream delete_one policy.
+000391: 
+000392:     require(native_employee_authorization(connection, authenticated_actor_id=actor_id, terminal_id=terminal_id, user_id=user_id, account_active=account_active, replacement=False)(actor_id, terminal_id, 'delete_one') is True)
+000393: 
+000394:     require(
+000395:         connection.execute(
+000396:             "PRAGMA recursive_triggers"
+000397:         ).fetchone()[0] == 1
+000398:     )
+000399: 
+000400:     slots = employee_fingerprint_slots(
+000401:         connection,
+000402:         terminal_id,
+000403:         user_id,
+000404:     )
+000405: 
+000406:     require(
+000407:         [item["slot"] for item in slots] == [1, 2]
+000408:     )
+000409: 
+000410:     require(
+000411:         all(
+000412:             item["state"] in (
+000413:                 "active",
+000414:                 "not_registered",
+000415:             )
+000416:             for item in slots
+000417:         )
+000418:     )
+000419: 
+000420:     selected = slots[finger_slot - 1]
+000421: 
+000422:     require(selected["state"] == "active")
+000423: 
+000424:     target_id = selected["fingerprint_id"]
+000425: 
+000426:     require(
+000427:         type(target_id) is int
+000428:         and 1 <= target_id <= 65534
+000429:     )
+000430: 
+000431:     rows = connection.execute(
+000432:         """
+000433:         SELECT id, verified_at
+000434:         FROM wccr_terminal_fingerprint_v1
+000435:         WHERE terminal_id=?
+000436:           AND user_id=?
+000437:           AND finger_slot=?
+000438:           AND fingerprint_id=?
+000439:           AND state='active'
+000440:         """,
+000441:         (
+000442:             terminal_id,
+000443:             user_id,
+000444:             finger_slot,
+000445:             target_id,
+000446:         ),
+000447:     ).fetchall()
+000448: 
+000449:     require(len(rows) == 1)
+000450:     require(rows[0][1] is not None)
+000451: 
+000452:     binding_id = rows[0][0]
+000453: 
+000454:     require(valid_id(binding_id))
+000455: 
+000456:     connection.execute(
+000457:         "SAVEPOINT wccr_native_admin_delete_v1"
+000458:     )
+000459: 
+000460:     try:
+000461: 
+000462:         result = queue_native_delete(connection, actor_id=actor_id, terminal_id=terminal_id, user_id=user_id, finger_slot=finger_slot, target_id=target_id, binding_id=binding_id, operation='delete', account_active=account_active)
+000463: 
+000464:         require(connection.in_transaction)
+000465:         require(type(result) is dict)
+000466: 
+000467:         require(
+000468:             result.get("state") == "waiting_inventory"
+000469:             and result.get("actor_id") == actor_id
+000470:             and result.get("terminal_id") == terminal_id
+000471:             and result.get("user_id") == user_id
+000472:             and result.get("finger_slot") == finger_slot
+000473:             and result.get("target_id") == target_id
+000474:             and result.get("binding_id") == binding_id
+000475:         )
+000476: 
+000477:         require(
+000478:             type(result.get("intent_id")) is str
+000479:             and bool(result["intent_id"])
+000480:         )
+000481: 
+000482:         response = {
+000483:             "intent_id": result["intent_id"],
+000484:             "terminal_id": terminal_id,
+000485:             "user_id": user_id,
+000486:             "finger_slot": finger_slot,
+000487:             "state": "waiting_inventory",
+000488:         }
+000489: 
+000490:     except BaseException:
+000491: 
+000492:         connection.execute(
+000493:             "ROLLBACK TO wccr_native_admin_delete_v1"
+000494:         )
+000495: 
+000496:         connection.execute(
+000497:             "RELEASE wccr_native_admin_delete_v1"
+000498:         )
+000499: 
+000500:         raise
+000501: 
+000502:     connection.execute(
+000503:         "RELEASE wccr_native_admin_delete_v1"
+000504:     )
+000505: 
+000506:     return response
+000507: 
+000508: 
+000509: # WCCR_NATIVE_ADMIN_REPLACE_V1
+000510: 
+000511: from services.terminal_employee_delete_intent_v1 import (
+000512:     get_intent as get_delete_intent,
+000513: )
+000514: 
+000515: 
+000516: REPLACEMENT_REASON = (
+000517:     "Fingerprint replacement requested "
+000518:     "from terminal administration"
+000519: )
+000520: 
+000521: 
+000522: def reregister_fingerprint(
+000523:     connection,
+000524:     *,
+000525:     context,
+000526:     session_token,
+000527:     user_id,
+000528:     finger_slot,
+000529:     account_active,
+000530:     sessions=bound_admin_sessions,
+000531: ):
+000532: 
+000533:     actor_id, terminal_id, bridge = operation_context(
+000534:         connection,
+000535:         context=context,
+000536:         session_token=session_token,
+000537:         user_id=user_id,
+000538:         finger_slot=finger_slot,
+000539:         account_active=account_active,
+000540:         sessions=sessions,
+000541:     )
+000542: 
+000543:     for action in ("enroll", "replace", "revoke"):
+000544: 
+000545:         require(
+000546:             bridge(
+000547:                 actor_id,
+000548:                 action,
+000549:                 terminal_id,
+000550:                 user_id,
+000551:             ) is True
+000552:         )
+000553: 
+000554:     require(native_employee_authorization(connection, authenticated_actor_id=actor_id, terminal_id=terminal_id, user_id=user_id, account_active=account_active, replacement=True)(actor_id, terminal_id, 'delete_one') is True)
+000555: 
+000556:     require(
+000557:         connection.execute(
+000558:             "PRAGMA recursive_triggers"
+000559:         ).fetchone()[0] == 1
+000560:     )
+000561: 
+000562:     policy = connection.execute(
+000563:         """
+000564:         SELECT enabled,
+000565:                enrollment_allowed,
+000566:                replacement_allowed
+000567:         FROM wccr_terminal_employee_policy_v1
+000568:         WHERE user_id=?
+000569:         """,
+000570:         (user_id,),
+000571:     ).fetchone()
+000572: 
+000573:     require(policy is not None)
+000574:     require(tuple(policy) == (1, 1, 1))
+000575: 
+000576:     slots = employee_fingerprint_slots(
+000577:         connection,
+000578:         terminal_id,
+000579:         user_id,
+000580:     )
+000581: 
+000582:     require(
+000583:         [item["slot"] for item in slots] == [1, 2]
+000584:     )
+000585: 
+000586:     require(
+000587:         all(
+000588:             item["state"] in (
+000589:                 "active",
+000590:                 "not_registered",
+000591:             )
+000592:             for item in slots
+000593:         )
+000594:     )
+000595: 
+000596:     selected = slots[finger_slot - 1]
+000597: 
+000598:     require(selected["state"] == "active")
+000599: 
+000600:     target_id = selected["fingerprint_id"]
+000601: 
+000602:     require(
+000603:         type(target_id) is int
+000604:         and 1 <= target_id <= 65534
+000605:     )
+000606: 
+000607:     rows = connection.execute(
+000608:         """
+000609:         SELECT id, verified_at
+000610:         FROM wccr_terminal_fingerprint_v1
+000611:         WHERE terminal_id=?
+000612:           AND user_id=?
+000613:           AND finger_slot=?
+000614:           AND fingerprint_id=?
+000615:           AND state='active'
+000616:         """,
+000617:         (
+000618:             terminal_id,
+000619:             user_id,
+000620:             finger_slot,
+000621:             target_id,
+000622:         ),
+000623:     ).fetchall()
+000624: 
+000625:     require(len(rows) == 1)
+000626:     require(rows[0][1] is not None)
+000627: 
+000628:     binding_id = rows[0][0]
+000629: 
+000630:     require(valid_id(binding_id))
+000631: 
+000632:     foreign_slot = connection.execute(
+000633:         """
+000634:         SELECT 1
+000635:         FROM wccr_terminal_fingerprint_v1
+000636:         WHERE user_id=?
+000637:           AND finger_slot=?
+000638:           AND terminal_id!=?
+000639:           AND state!='revoked'
+000640:         LIMIT 1
+000641:         """,
+000642:         (user_id, finger_slot, terminal_id),
+000643:     ).fetchone()
+000644: 
+000645:     require(foreign_slot is None)
+000646: 
+000647:     unfinished = connection.execute(
+000648:         """
+000649:         SELECT 1
+000650:         FROM wccr_terminal_fingerprint_v1
+000651:         WHERE terminal_id=?
+000652:           AND state IN (
+000653:               'pending',
+000654:               'recovery_required'
+000655:           )
+000656:         LIMIT 1
+000657:         """,
+000658:         (terminal_id,),
+000659:     ).fetchone()
+000660: 
+000661:     require(unfinished is None)
+000662: 
+000663:     connection.execute(
+000664:         "SAVEPOINT wccr_native_replace_v1"
+000665:     )
+000666: 
+000667:     try:
+000668: 
+000669:         result = queue_native_delete(connection, actor_id=actor_id, terminal_id=terminal_id, user_id=user_id, finger_slot=finger_slot, target_id=target_id, binding_id=binding_id, operation='reregister', account_active=account_active)
+000670: 
+000671:         require(connection.in_transaction)
+000672:         require(type(result) is dict)
+000673: 
+000674:         intent_id = result.get("intent_id")
+000675: 
+000676:         require(
+000677:             type(intent_id) is str
+000678:             and bool(intent_id)
+000679:         )
+000680: 
+000681:         persisted = get_delete_intent(
+000682:             connection,
+000683:             intent_id,
+000684:         )
+000685: 
+000686:         require(type(persisted) is dict)
+000687: 
+000688:         expected = {
+000689:             "actor_id": actor_id,
+000690:             "terminal_id": terminal_id,
+000691:             "user_id": user_id,
+000692:             "finger_slot": finger_slot,
+000693:             "binding_id": binding_id,
+000694:             "target_id": target_id,
+000695:             "state": "waiting_inventory",
+000696:         }
+000697: 
+000698:         require(
+000699:             all(
+000700:                 result.get(key) == value
+000701:                 and persisted.get(key) == value
+000702:                 for key, value in expected.items()
+000703:             )
+000704:         )
+000705: 
+000706:         require(
+000707:             persisted.get("reason")
+000708:             == REPLACEMENT_REASON
+000709:         )
+000710: 
+000711:         response = {
+000712:             "intent_id": intent_id,
+000713:             "terminal_id": terminal_id,
+000714:             "user_id": user_id,
+000715:             "finger_slot": finger_slot,
+000716:             "operation": "reregister",
+000717:             "state": "waiting_inventory",
+000718:         }
+000719: 
+000720:     except BaseException:
+000721: 
+000722:         connection.execute(
+000723:             "ROLLBACK TO wccr_native_replace_v1"
+000724:         )
+000725: 
+000726:         connection.execute(
+000727:             "RELEASE wccr_native_replace_v1"
+000728:         )
+000729: 
+000730:         raise
+000731: 
+000732:     connection.execute(
+000733:         "RELEASE wccr_native_replace_v1"
+000734:     )
+000735: 
+000736:     return response
+PASS: Production unchanged: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged: terminal_admin_replacement_continuation_v1.py
+PASS: Production unchanged: terminal_employee_delete_router_v1.py
+PASS: Production unchanged: terminal_employee_delete_dispatch_v1.py
+PASS: Production unchanged: terminal_employee_delete_scope_v1.py
+PASS: Production unchanged: terminal_employee_maintenance_authorization_v1.py
+PASS: Production unchanged: terminal_admin_http_v1.py
+============================================================================
+NATIVE DELETE CANDIDATE: PASS
+NATIVE REREGISTER CANDIDATE: PASS
+OTHER FUNCTIONS PRESERVED: PASS
+CORE RUNTIME TEST: PENDING
+PRODUCTION INSTALLATION: PENDING
+RESULT: D9 CANDIDATE PREPARATION PASS

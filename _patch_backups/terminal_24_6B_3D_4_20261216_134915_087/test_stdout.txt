@@ -1,0 +1,57 @@
+PASS: Actual employee authorization adapter
+PASS: Actual delete intent reader
+PASS: Actual verified binding validator
+PASS: Actual schemas preserve caller transaction
+PASS: Registered action: terminal_admin_access
+PASS: Registered action: revoke
+PASS: Unbound intent cannot obtain native authorization
+PASS: Substituted identity rejected: authenticated_actor_id
+PASS: Substituted identity rejected: terminal_id
+PASS: Substituted identity rejected: user_id
+PASS: Substituted identity rejected: finger_slot
+PASS: Substituted identity rejected: binding_id
+PASS: Substituted identity rejected: target_id
+PASS: Substituted identity rejected: operation
+PASS: Substituted identity rejected: finger_slot
+PASS: Rejected requests created no scope
+PASS: Replacement requires additional permissions
+PASS: Exact employee fingerprint scope persisted
+PASS: Duplicate scope rejected
+PASS: Delegated deletion authorized by persisted scope
+PASS: Actor substitution denied
+PASS: Terminal substitution denied
+PASS: Clear all denied
+PASS: Immutable scope rejects update
+PASS: Immutable scope rejects deletion
+PASS: Registered action: revoke
+PASS: Permission revocation invalidates existing authorization
+PASS: Registered action: revoke
+PASS: Inactive actor invalidates authorization
+PASS: Changed intent target invalidates authorization
+PASS: Original intent identity restored
+PASS: Expired intent cannot authorize dispatch
+PASS: Replacement reason alone has no authority
+PASS: Registered action: enroll
+PASS: Registered action: replace
+PASS: Explicit replacement operation persisted
+PASS: Authorized replacement scope accepted
+PASS: Registered action: replace
+PASS: Replacement permission rechecked
+PASS: Registered action: replace
+PASS: Committed replacement scope remains durable
+PASS: Scope visible inside transaction
+PASS: Caller rollback removes uncommitted scope
+PASS: Caller rollback removes associated intent
+PASS: Rollback preserves earlier committed scope
+PASS: SQLite integrity
+PASS: SQLite foreign keys
+============================================================================
+ACTUAL DELETE INTENT SCHEMA: VERIFIED
+ACTUAL DELETE INTENT READER: VERIFIED
+ACTUAL BINDING VALIDATOR: VERIFIED
+ACTUAL EMPLOYEE AUTHORIZATION: VERIFIED
+DELETE INTENT CREATION: CONTROLLED FIXTURE
+ACCOUNT ACTIVITY: CONTROLLED FIXTURE
+DATABASE: ISOLATED MEMORY ONLY
+EMPLOYEE DELETE SCOPE CORE TESTS: PASS
+============================================================================

@@ -81,6 +81,7 @@ def prepare_employee_delete(
     target_id,
     snapshot_request_id,
     reason,
+    native_intent_id=None,
 ):
     transaction(db)
 
@@ -104,7 +105,104 @@ def prepare_employee_delete(
 
     token(snapshot_request_id)
 
-    authorize = authorization(db, actor_id)
+    # WCCR_NATIVE_APPROVAL_SCOPE_V1
+
+    native_scope = None
+
+    if native_intent_id is None:
+
+        authorize = authorization(db, actor_id)
+
+    else:
+
+        from services.terminal_employee_delete_scope_v1 import (
+            load_scope,
+            require_matching_intent,
+            authorize_intent,
+        )
+
+        native_scope = load_scope(
+            db, native_intent_id
+        )
+
+        require(
+            native_scope is not None,
+            "Native employee delete scope required"
+        )
+
+        native_intent = require_matching_intent(
+            db, native_scope
+        )
+
+        expected = {
+            "actor_id": actor_id,
+            "terminal_id": terminal_id,
+            "user_id": user_id,
+            "finger_slot": finger_slot,
+            "target_id": target_id,
+        }
+
+        for field, value in expected.items():
+
+            require(
+                type(native_scope[field]) is type(value)
+                and native_scope[field] == value,
+                "Native approval identity mismatch: " + field
+            )
+
+        current_time = int(time.time())
+
+        require(
+            native_intent["state"] == "waiting_inventory"
+            and native_intent["approval_id"] is None
+            and native_intent["created_at"]
+                <= current_time < native_intent["expires_at"],
+            "Native approval intent expired or consumed"
+        )
+
+        require(
+            native_intent["reason"] == reason,
+            "Native approval reason mismatch"
+        )
+
+        inventory_request = db.execute(
+            '''
+            SELECT completed_at,
+                   snapshot_request_id,
+                   actor_id,
+                   terminal_id,
+                   created_at
+            FROM wccr_terminal_inventory_request_v1
+            WHERE request_id=?
+            ''',
+            (native_scope["inventory_request_id"],)
+        ).fetchone()
+
+        require(
+            inventory_request is not None
+            and inventory_request[0] is not None
+            and inventory_request[1] == snapshot_request_id
+            and inventory_request[2] == actor_id
+            and inventory_request[3] == terminal_id
+            and inventory_request[4]
+                == native_intent["created_at"]
+            and native_intent["created_at"]
+                <= inventory_request[0]
+                < native_intent["expires_at"],
+            "Native inventory request mismatch"
+        )
+
+        def account_active(uid):
+            return db.execute(
+                'SELECT 1 FROM "user" WHERE id=?',
+                (uid,)
+            ).fetchone() is not None
+
+        authorize = authorize_intent(
+            db,
+            intent_id=native_intent_id,
+            account_active=account_active,
+        )
 
     authorize_actor(
         authorize,
@@ -192,6 +290,27 @@ def prepare_employee_delete(
         verified_at is not None,
         "Verified binding required"
     )
+
+    if native_scope is not None:
+
+        require(
+            binding_id == native_scope["binding_id"]
+            and verified_at
+                == native_scope["binding_verified_at"],
+            "Native approval binding changed"
+        )
+
+        require(
+            int(time.time()) < native_intent["expires_at"],
+            "Native approval intent expired"
+        )
+
+        authorize_actor(
+            authorize,
+            actor_id,
+            terminal_id,
+            "delete_one"
+        )
 
     return {
         "approval_id": secrets.token_hex(32),

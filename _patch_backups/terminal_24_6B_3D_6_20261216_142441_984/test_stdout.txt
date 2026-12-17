@@ -1,0 +1,35 @@
+PASS: Approval patch not previously installed
+PASS: Unique anchor: snapshot_request_id,
+    reason,
+):
+    transaction(db)
+PASS: Unique anchor: authorize = authorization(db, actor_id)
+
+    authorize_actor(
+PASS: Unique anchor: return {
+        "approval_id": secrets.token_hex(32),
+PASS: Candidate syntax: terminal_employee_delete_approval_v1.py
+PASS: Unique anchor: snapshot_request_id,
+    reason,
+):
+    transaction(db)
+PASS: Unique anchor: snapshot_request_id=snapshot_request_id,
+            reason=reason,
+  
+PASS: Candidate syntax: terminal_employee_delete_persistence_v1.py
+PASS: Unique anchor: require_authorized(
+            db,intent["actor_id"],terminal_id
+    
+PASS: Unique anchor: snapshot_request_id=snapshot_request_id,
+            reason=intent["re
+PASS: Unique anchor: and approval["target_id"]
+                == intent["target_id"],
+    
+PASS: Candidate syntax: terminal_employee_delete_intent_v1.py
+PASS: Actual candidate approval preparation connected
+PASS: Actual candidate approval persistence connected
+PASS: Actual candidate intent reader connected
+PASS: Permission: terminal_admin_access
+PASS: Permission: revoke
+PASS: Permission: enroll
+PASS: Permission: replace

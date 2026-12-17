@@ -1,0 +1,37 @@
+PASS: Candidate Python syntax
+PASS: Employee scope enforced
+PASS: Employee display name
+PASS: Foreign terminal fingerprint excluded
+PASS: One registered fingerprint
+PASS: Two registered fingerprints
+PASS: Exactly two slots per employee
+PASS: First available slot selected
+PASS: Second fingerprint registration available
+PASS: Replacement available for active slot
+PASS: Deletion available for active slot
+PASS: Third fingerprint prohibited
+PASS: Internal fingerprint identifiers not exposed
+PASS: Catalog performs no database writes
+PASS: Invalid administration token rejected
+PASS: Expired administration session rejected
+PASS: Administration permission required
+PASS: Replacement permission enforced
+PASS: Revocation permission enforced
+PASS: Enrollment permission enforced
+PASS: Employee replacement policy enforced
+PASS: Employee enrollment policy enforced
+PASS: Busy terminal blocks operations
+PASS: Recovery state preserved
+PASS: Recovery state blocks unsafe operations
+PASS: Unverified fingerprint preserved
+PASS: Unverified state blocks enrollment operations
+PASS: Disabled terminal rejected
+PASS: SQLite integrity
+============================================================================
+FINGERPRINT SLOT PROJECTION: ACTUAL
+EMPLOYEE CATALOG: ACTUAL
+AUTHORIZATION BRIDGE: CONTROLLED FIXTURE
+ADMIN SESSION: CONTROLLED FIXTURE
+DATABASE: ISOLATED MEMORY ONLY
+CORE EMPLOYEE CATALOG TESTS: PASS
+============================================================================

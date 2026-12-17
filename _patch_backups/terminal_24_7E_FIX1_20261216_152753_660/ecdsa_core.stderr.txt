@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_FIX1_20261216_152753_660\test_transaction_safe_real_ecdsa_fix1.py", line 429, in <module>
+    exec(
+    ~~~~^
+        compile(
+        ^^^^^^^^
+    ...<8 lines>...
+        },
+        ^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7E_FIX1_20261216_152753_660\ecdsa\native_ecdsa_fixture.py", line 524, in <module>
+TypeError: 'bool' object is not subscriptable

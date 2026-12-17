@@ -1,0 +1,93 @@
+PASS: Exact staged HTTP candidate
+PASS: Actual staged HTTP module loaded
+PASS: Seven signed actions available
+PASS: Complete protocol registry
+PASS: Native service preserves legacy service
+PASS: Previous candidate injection contract
+PASS: Previous HTTP service test contract
+PASS: Regression targets final native service
+PASS: Previous isolated SQLite fixture
+============================================================================
+CORE 1: PREVIOUS REAL ECDSA REGRESSION
+============================================================================
+PASS: Actual authorization execute implementation
+PASS: Actual HTTP envelope parser
+PASS: Real signed ADMIN_BEGIN
+PASS: Accepted request recorded
+PASS: Real signed request replay rejected
+PASS: Replay creates no additional request
+PASS: Wrong ECDSA private key rejected
+PASS: Modified fingerprint payload rejected
+PASS: Expired signed request rejected
+PASS: Rejected signatures do not commit requests
+PASS: Real signed ADMIN_COMPLETE
+PASS: Admin session timeout preserved
+PASS: Consumed challenge rejected
+PASS: Real signed ADMIN_CLOSE
+PASS: Closed admin session cannot be reused
+PASS: Delegated employee signed authentication
+PASS: Unauthorized employee rejected
+PASS: Revoked terminal session rejected
+PASS: No leaked SQLite transaction
+PASS: SQLite integrity
+PASS: SQLite foreign key integrity
+============================================================================
+ECDSA SIGNATURE VERIFICATION: ACTUAL
+AUTHORIZATION EXECUTE: ACTUAL
+HTTP ENVELOPE PARSER: ACTUAL
+ADMIN SESSION SERVICE: ACTUAL
+RUNTIME POLICY AND KEY LOOKUP: FIXTURES
+TRANSACTION WRAPPER: ISOLATED FIXTURE
+BIOMETRIC IDENTITY RESOLVER: MOCKED
+DATABASE: MEMORY ONLY
+CORE REAL SIGNATURE TESTS: PASS
+============================================================================
+PASS: Previous ECDSA regression completed
+============================================================================
+CORE 2: NATIVE PROTOCOL COMPATIBILITY
+============================================================================
+PASS: HTTP wrapper: admin.begin
+PASS: HTTP wrapper: admin.complete
+PASS: HTTP wrapper: admin.close
+PASS: HTTP wrapper: admin.catalog
+PASS: HTTP wrapper: admin.register
+PASS: HTTP wrapper: admin.delete
+PASS: HTTP wrapper: admin.reregister
+PASS: Native canonical payload: admin.catalog
+PASS: Cross-action rejection: admin.catalog -> admin.register
+PASS: Cross-action rejection: admin.catalog -> admin.delete
+PASS: Cross-action rejection: admin.catalog -> admin.reregister
+PASS: Native canonical payload: admin.register
+PASS: Cross-action rejection: admin.register -> admin.catalog
+PASS: Cross-action rejection: admin.register -> admin.delete
+PASS: Cross-action rejection: admin.register -> admin.reregister
+PASS: Native canonical payload: admin.delete
+PASS: Cross-action rejection: admin.delete -> admin.catalog
+PASS: Cross-action rejection: admin.delete -> admin.register
+PASS: Cross-action rejection: admin.delete -> admin.reregister
+PASS: Native canonical payload: admin.reregister
+PASS: Cross-action rejection: admin.reregister -> admin.catalog
+PASS: Cross-action rejection: admin.reregister -> admin.register
+PASS: Cross-action rejection: admin.reregister -> admin.delete
+============================================================================
+CORE 3: PRODUCTION INTEGRITY
+============================================================================
+PASS: Production unchanged: terminal_admin_http_v1.py
+PASS: Production unchanged: terminal_admin_session_binding_v1.py
+PASS: Production unchanged: terminal_admin_employee_catalog_v1.py
+PASS: Production unchanged: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged: terminal_admin_scanner_safety_v1.py
+PASS: Production unchanged: terminal_session_runtime_guard_v1.py
+PASS: Production unchanged: terminal_session_authorization_v1.py
+PASS: Production unchanged: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged: terminal_employee_delete_router_v1.py
+PASS: Production unchanged: terminal_admin_replacement_continuation_v1.py
+PASS: Staged candidate unchanged
+============================================================================
+LEGACY REAL ECDSA REGRESSION: PASS
+NATIVE CANONICAL PROTOCOL: PASS
+PRODUCTION INTEGRITY: PASS
+NATIVE REAL ECDSA ACTIONS: PENDING
+SESSION TRANSACTION SAFETY: PENDING
+RESULT: STEP 24.7B PASS
+============================================================================

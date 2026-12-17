@@ -1,0 +1,25 @@
+PASS: Actual ERP permission bridge
+PASS: Employee without permissions denied
+PASS: Registered permission action: terminal_admin_access
+PASS: Administration permission alone insufficient
+PASS: Registered permission action: revoke
+PASS: Delegated employee deletion authorized
+PASS: Unprivileged employee denied
+PASS: Replacement without enroll and replace denied
+PASS: Registered permission action: enroll
+PASS: Enrollment permission alone insufficient for replacement
+PASS: Registered permission action: replace
+PASS: Delegated employee replacement authorized
+PASS: Actor substitution rejected
+PASS: Terminal substitution rejected
+PASS: Boolean terminal identity rejected
+PASS: Boolean actor identity rejected
+PASS: Unsupported action rejected: delete_all
+PASS: Unsupported action rejected: clear_all
+PASS: Unsupported action rejected: technical_delete
+PASS: Unsupported action rejected: maintenance_delete_one
+PASS: Unsupported action rejected: 
+PASS: Unsupported action rejected: None
+PASS: Disabled terminal rejected
+PASS: Self-targeting denied
+PASS: Protected Superadmin target denied

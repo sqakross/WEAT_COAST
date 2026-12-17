@@ -1,0 +1,233 @@
+PASS: Exact production transaction guard
+PASS: Unique existing signed fixture boundary
+PASS: Actual authorization execute implementation
+PASS: Existing isolated session database
+PASS: Fixture database is memory only
+PASS: Fixture initialization committed
+PASS: Fresh concurrency database
+PASS: Actual bound administrative sessions
+PASS: Production transaction implementation inherited
+PASS: Production signed authorization inherited
+
+CORE 1: SIGNED ADMIN AUTHENTICATION
+PASS: Actual signed HTTP envelope parsed
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Signed request transaction committed
+PASS: Actual signed HTTP envelope parsed
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Identity resolved inside actual transaction
+PASS: Signed request transaction committed
+PASS: Actual signed admin session established
+PASS: Actual signed HTTP envelope parsed
+PASS: Actual signed HTTP envelope parsed
+
+CORE 2: CONCURRENT SIGNED REQUESTS
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Identity resolved inside actual transaction
+PASS: Isolated database connection
+PASS: Mutation inside actual signed transaction
+PASS: Exact signed employee and finger slot
+PASS: First signed mutation entered transaction
+PASS: Second signed request started
+PASS: Isolated database connection
+PASS: Concurrent catalog waits for active mutation
+PASS: Isolated database connection
+PASS: Identity resolved inside actual transaction
+PASS: Signed request transaction committed
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Identity resolved inside actual transaction
+PASS: Isolated database connection
+PASS: Catalog handler inside actual transaction
+PASS: Isolated database connection
+PASS: Identity resolved inside actual transaction
+PASS: Exact authenticated administrator
+PASS: Signed request transaction committed
+PASS: Both signed workers completed
+PASS: No signed concurrency errors: []
+PASS: Signed mutation committed successfully
+PASS: Concurrent signed catalog completed
+PASS: Both signed requests recorded exactly once
+PASS: Mutation persisted exactly once
+
+CORE 3: SIGNED REPLAY ISOLATION
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Concurrent mutation replay rejected
+PASS: Replay creates no additional request
+PASS: Actual signed HTTP envelope parsed
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Identity resolved inside actual transaction
+PASS: Isolated database connection
+PASS: Catalog handler inside actual transaction
+PASS: Isolated database connection
+PASS: Identity resolved inside actual transaction
+PASS: Exact authenticated administrator
+PASS: Signed request transaction committed
+PASS: Replay preserves valid admin session
+
+CORE 4: SIGNED COMMIT FAILURE
+PASS: Actual signed HTTP envelope parsed
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Identity resolved inside actual transaction
+PASS: Isolated database connection
+PASS: Mutation inside actual signed transaction
+PASS: Exact signed employee and finger slot
+PASS: Isolated database connection
+PASS: Identity resolved inside actual transaction
+PASS: Signed mutation commit failure rejected
+PASS: Failed signed transaction closed
+PASS: Failed signed request record rolled back
+PASS: Failed signed mutation rolled back
+PASS: Deferred foreign key mutation rolled back
+PASS: Actual signed HTTP envelope parsed
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Failed commit invalidates admin token
+
+CORE 5: REAUTHENTICATION
+PASS: Actual signed HTTP envelope parsed
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Signed request transaction committed
+PASS: Actual signed HTTP envelope parsed
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Identity resolved inside actual transaction
+PASS: Signed request transaction committed
+PASS: Fresh administrative session created
+PASS: Actual signed HTTP envelope parsed
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Isolated database connection
+PASS: Identity resolved inside actual transaction
+PASS: Signed request transaction committed
+PASS: Signed close contract preserved
+
+CORE 6: FINAL INTEGRITY
+PASS: Production transaction guard unchanged
+PASS: SQLite integrity
+PASS: SQLite foreign key integrity
+PASS: Production unchanged: terminal_activation_authorization_v1.py
+PASS: Production unchanged: terminal_activation_challenge_v1.py
+PASS: Production unchanged: terminal_activation_coordinator_v1.py
+PASS: Production unchanged: terminal_activation_erp_v1.py
+PASS: Production unchanged: terminal_activation_gateway_v1.py
+PASS: Production unchanged: terminal_activation_http_v1.py
+PASS: Production unchanged: terminal_activation_persistent_guard_v1.py
+PASS: Production unchanged: terminal_activation_recovery_v1.py
+PASS: Production unchanged: terminal_activation_trust_bridge_v1.py
+PASS: Production unchanged: terminal_activation_v1.py
+PASS: Production unchanged: terminal_admin_employee_catalog_v1.py
+PASS: Production unchanged: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged: terminal_admin_http_v1.py
+PASS: Production unchanged: terminal_admin_identity_v1.py
+PASS: Production unchanged: terminal_admin_replacement_continuation_v1.py
+PASS: Production unchanged: terminal_admin_scanner_safety_v1.py
+PASS: Production unchanged: terminal_admin_session_binding_v1.py
+PASS: Production unchanged: terminal_admin_session_v1.py
+PASS: Production unchanged: terminal_admin_v1.py
+PASS: Production unchanged: terminal_attendance_http_v1.py
+PASS: Production unchanged: terminal_attendance_payload_v1.py
+PASS: Production unchanged: terminal_attendance_v1.py
+PASS: Production unchanged: terminal_attestation_v1.py
+PASS: Production unchanged: terminal_authorization_v1.py
+PASS: Production unchanged: terminal_catalog_http_v1.py
+PASS: Production unchanged: terminal_catalog_v1.py
+PASS: Production unchanged: terminal_device_trust_v1.py
+PASS: Production unchanged: terminal_employee_delete_approval_v1.py
+PASS: Production unchanged: terminal_employee_delete_attendance_v1.py
+PASS: Production unchanged: terminal_employee_delete_confirmation_v1.py
+PASS: Production unchanged: terminal_employee_delete_dispatch_v1.py
+PASS: Production unchanged: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged: terminal_employee_delete_persistence_v1.py
+PASS: Production unchanged: terminal_employee_delete_policy_v1.py
+PASS: Production unchanged: terminal_employee_delete_recovery_v1.py
+PASS: Production unchanged: terminal_employee_delete_router_v1.py
+PASS: Production unchanged: terminal_employee_delete_scope_v1.py
+PASS: Production unchanged: terminal_employee_delete_storage_v1.py
+PASS: Production unchanged: terminal_employee_maintenance_authorization_v1.py
+PASS: Production unchanged: terminal_employee_photo_audit_v1.py
+PASS: Production unchanged: terminal_employee_photo_operations_v1.py
+PASS: Production unchanged: terminal_employee_photo_v1.py
+PASS: Production unchanged: terminal_employee_policy_http_v1.py
+PASS: Production unchanged: terminal_employee_policy_write_v1.py
+PASS: Production unchanged: terminal_employee_read_bridge_v1.py
+PASS: Production unchanged: terminal_employee_runtime_v1.py
+PASS: Production unchanged: terminal_employee_status_v1.py
+PASS: Production unchanged: terminal_enrollment_admin_v1.py
+PASS: Production unchanged: terminal_enrollment_allocator_v1.py
+PASS: Production unchanged: terminal_enrollment_binding_v1.py
+PASS: Production unchanged: terminal_enrollment_completion_v1.py
+PASS: Production unchanged: terminal_enrollment_http_v1.py
+PASS: Production unchanged: terminal_enrollment_http_v2.py
+PASS: Production unchanged: terminal_enrollment_intent_v1.py
+PASS: Production unchanged: terminal_enrollment_jobs_v1.py
+PASS: Production unchanged: terminal_enrollment_operations_v1.py
+PASS: Production unchanged: terminal_enrollment_payload_v1.py
+PASS: Production unchanged: terminal_enrollment_payload_v2.py
+PASS: Production unchanged: terminal_enrollment_resolution_v1.py
+PASS: Production unchanged: terminal_enrollment_runtime_v1.py
+PASS: Production unchanged: terminal_enrollment_transaction_v1.py
+PASS: Production unchanged: terminal_enrollment_unified_v1.py
+PASS: Production unchanged: terminal_erp_bridge_v1.py
+PASS: Production unchanged: terminal_inventory_request_v1.py
+PASS: Production unchanged: terminal_maintenance_admin_v1.py
+PASS: Production unchanged: terminal_maintenance_approval_v1.py
+PASS: Production unchanged: terminal_maintenance_http_v1.py
+PASS: Production unchanged: terminal_maintenance_payload_v1.py
+PASS: Production unchanged: terminal_maintenance_policy_v1.py
+PASS: Production unchanged: terminal_maintenance_recovery_v1.py
+PASS: Production unchanged: terminal_maintenance_schema_v1.py
+PASS: Production unchanged: terminal_permission_registry_v1.py
+PASS: Production unchanged: terminal_recovery_admin_v1.py
+PASS: Production unchanged: terminal_recovery_admission_v1.py
+PASS: Production unchanged: terminal_recovery_approval_v1.py
+PASS: Production unchanged: terminal_recovery_completion_v1.py
+PASS: Production unchanged: terminal_recovery_get_v1.py
+PASS: Production unchanged: terminal_recovery_http_v1.py
+PASS: Production unchanged: terminal_recovery_http_v2.py
+PASS: Production unchanged: terminal_recovery_proof_v1.py
+PASS: Production unchanged: terminal_registration_http_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_http_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_payload_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_runtime_v1.py
+PASS: Production unchanged: terminal_scanner_management_http_v1.py
+PASS: Production unchanged: terminal_scanner_management_v1.py
+PASS: Production unchanged: terminal_session_authorization_v1.py
+PASS: Production unchanged: terminal_session_crypto_v1.py
+PASS: Production unchanged: terminal_session_http_v1.py
+PASS: Production unchanged: terminal_session_policy_v1.py
+PASS: Production unchanged: terminal_session_runtime_guard_v1.py
+PASS: Production unchanged: terminal_session_schema_v1.py
+PASS: Production unchanged: terminal_session_service_v1.py
+PASS: Production unchanged: terminal_shift_summary_erp_v1.py
+PASS: Production unchanged: terminal_shift_summary_v1.py
+PASS: Production unchanged: terminal_slot_allocator_v2.py
+PASS: Production unchanged: terminal_storage_v1.py
+PASS: Production unchanged: terminal_transaction_v1.py
+PASS: Production unchanged: terminal_trust_administration_v1.py
+PASS: Final HTTP candidate unchanged
+PASS: Previous signed fixture unchanged
+============================================================================
+REAL ECDSA AUTHORIZATION: PASS
+ACTUAL TRANSACTION GUARD: PASS
+CONCURRENT SIGNED REQUESTS: PASS
+SIGNED REPLAY ISOLATION: PASS
+SIGNED COMMIT FAILURE: PASS
+ADMIN TOKEN INVALIDATION: PASS
+REAUTHENTICATION: PASS
+PRODUCTION INTEGRITY: PASS
+KEY, POLICY, IDENTITY AND HANDLERS: CONTROLLED FIXTURES
+RESULT: STEP 24.7G.1 PASS
+============================================================================

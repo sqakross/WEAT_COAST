@@ -1,0 +1,95 @@
+PASS: Original authorization candidate verified
+PASS: FIX not previously applied
+PASS: Unique source anchor: if account_active(user_id) is not True:
+                return False
+PASS: Candidate Python syntax
+PASS: Unique source anchor: check(
+    not allowed(employee=204),
+    "Employee without time track
+PASS: Previous CORE regression preserved
+PASS: Actual ERP permission bridge
+PASS: Employee without permissions denied
+PASS: Registered permission action: terminal_admin_access
+PASS: Administration permission alone insufficient
+PASS: Registered permission action: revoke
+PASS: Delegated employee deletion authorized
+PASS: Unprivileged employee denied
+PASS: Replacement without enroll and replace denied
+PASS: Registered permission action: enroll
+PASS: Enrollment permission alone insufficient for replacement
+PASS: Registered permission action: replace
+PASS: Delegated employee replacement authorized
+PASS: Actor substitution rejected
+PASS: Terminal substitution rejected
+PASS: Boolean terminal identity rejected
+PASS: Boolean actor identity rejected
+PASS: Unsupported action rejected: delete_all
+PASS: Unsupported action rejected: clear_all
+PASS: Unsupported action rejected: technical_delete
+PASS: Unsupported action rejected: maintenance_delete_one
+PASS: Unsupported action rejected: 
+PASS: Unsupported action rejected: None
+PASS: Disabled terminal rejected
+PASS: Self-targeting denied
+PASS: Protected Superadmin target denied
+PASS: Ineligible technician target denied
+PASS: Employee without time tracking denied
+PASS: Technician replacement denied
+PASS: Replacement without time tracking denied
+PASS: Unknown employee denied
+PASS: Missing database employee rejected
+PASS: Disabled time tracking invalidates existing adapter
+PASS: Restored time tracking permits authorized deletion
+PASS: Role change invalidates existing adapter
+PASS: Eligible employee scope restored
+PASS: Inactive actor rejected on existing adapter
+PASS: Inactive target rejected on existing adapter
+PASS: Registered permission action: revoke
+PASS: Explicit revoke DENY enforced
+PASS: Registered permission action: revoke
+PASS: Registered permission action: terminal_admin_access
+PASS: Explicit administration DENY enforced
+PASS: Registered permission action: terminal_admin_access
+PASS: Removed replacement permission enforced
+PASS: Ordinary deletion remains authorized
+PASS: Registered permission action: replace
+PASS: Employee replacement policy enforced
+PASS: Valid replacement policy restored
+PASS: Registered permission action: maintenance_delete_one
+PASS: Registered permission action: maintenance_delete_all
+PASS: Delegated actor cannot perform technical deletion
+PASS: Delegated actor cannot clear scanner
+PASS: Employee adapter cannot clear scanner
+PASS: Repeated authorization remains valid
+PASS: Repeated authorization remains valid
+PASS: Repeated authorization remains valid
+PASS: Repeated authorization remains valid
+PASS: Repeated authorization remains valid
+PASS: Authorization performs no database writes
+PASS: Caller transaction preserved
+PASS: Caller rollback completed
+PASS: SQLite integrity
+PASS: SQLite foreign keys
+============================================================================
+ERP PERMISSION BRIDGE: ACTUAL
+PERMISSION REGISTRY: ACTUAL
+TECHNICAL AUTHORIZATION: ACTUAL
+ACCOUNT ACTIVITY PROVIDER: CONTROLLED FIXTURE
+DATABASE: ISOLATED MEMORY ONLY
+EMPLOYEE MAINTENANCE AUTHORIZATION CORE TESTS: PASS
+============================================================================
+
+REGRESSION EXIT CODE: 0
+PASS: Regression marker: EMPLOYEE MAINTENANCE AUTHORIZATION CORE TESTS: PASS
+PASS: Regression marker: Ineligible technician target denied
+PASS: Regression marker: Employee without time tracking denied
+PASS: Regression marker: Technician replacement denied
+PASS: Regression marker: Replacement without time tracking denied
+PASS: Regression marker: Disabled time tracking invalidates existing adapter
+PASS: Regression marker: Role change invalidates existing adapter
+PASS: Regression marker: Delegated actor cannot perform technical deletion
+PASS: Regression marker: Delegated actor cannot clear scanner
+PASS: Regression marker: Authorization performs no database writes
+============================================================================
+EMPLOYEE TARGET ELIGIBILITY FIX CORE TESTS: PASS
+============================================================================

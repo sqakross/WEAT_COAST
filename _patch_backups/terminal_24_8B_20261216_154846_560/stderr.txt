@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_8B_20261216_154846_560\apply_native_admin_migration.py", line 271, in <module>
+    check(
+    ~~~~~^
+        len(matches) == 1,
+        ^^^^^^^^^^^^^^^^^^
+        "Exactly one matching production database candidate",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_8B_20261216_154846_560\apply_native_admin_migration.py", line 44, in check
+    raise RuntimeError(label)
+RuntimeError: Exactly one matching production database candidate

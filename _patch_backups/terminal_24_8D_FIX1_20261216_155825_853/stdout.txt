@@ -1,0 +1,261 @@
+============================================================================
+WCCR TERMINAL - STEP 24.8D FIX1
+MODE: LOCAL TRANSPORT AND HTTP VERIFICATION
+============================================================================
+
+CORE 1: SOURCE CHECKPOINTS
+PASS: Installed HTTP checkpoint
+PASS: Installed blueprint checkpoint
+
+CORE 2: TRANSPORT DISCOVERY
+TRANSPORT: HTTPS STATUS: 302
+TRANSPORT: HTTP ERROR: ConnectionResetError(10054, 'An existing connection was forcibly closed by the remote host', None, 10054, None)
+PASS: At least one local transport responds
+SELECTED PROTOCOL: HTTPS
+BASE URL: https://127.0.0.1:5000
+
+CORE 3: SEVEN LIVE ADMIN ENDPOINTS
+
+ENDPOINT: /api/mobile/v2/terminal/admin/begin
+GET STATUS: 405
+PASS: GET rejected: begin
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: begin
+PASS: JSON rejection: begin
+PASS: Valid protocol response: begin
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: begin
+PASS: JSON rejection: begin
+PASS: Valid protocol response: begin
+
+ENDPOINT: /api/mobile/v2/terminal/admin/complete
+GET STATUS: 405
+PASS: GET rejected: complete
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: complete
+PASS: JSON rejection: complete
+PASS: Valid protocol response: complete
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: complete
+PASS: JSON rejection: complete
+PASS: Valid protocol response: complete
+
+ENDPOINT: /api/mobile/v2/terminal/admin/catalog
+GET STATUS: 405
+PASS: GET rejected: catalog
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: catalog
+PASS: JSON rejection: catalog
+PASS: Valid protocol response: catalog
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: catalog
+PASS: JSON rejection: catalog
+PASS: Valid protocol response: catalog
+
+ENDPOINT: /api/mobile/v2/terminal/admin/register
+GET STATUS: 405
+PASS: GET rejected: register
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: register
+PASS: JSON rejection: register
+PASS: Valid protocol response: register
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: register
+PASS: JSON rejection: register
+PASS: Valid protocol response: register
+
+ENDPOINT: /api/mobile/v2/terminal/admin/delete
+GET STATUS: 405
+PASS: GET rejected: delete
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: delete
+PASS: JSON rejection: delete
+PASS: Valid protocol response: delete
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: delete
+PASS: JSON rejection: delete
+PASS: Valid protocol response: delete
+
+ENDPOINT: /api/mobile/v2/terminal/admin/reregister
+GET STATUS: 405
+PASS: GET rejected: reregister
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: reregister
+PASS: JSON rejection: reregister
+PASS: Valid protocol response: reregister
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: reregister
+PASS: JSON rejection: reregister
+PASS: Valid protocol response: reregister
+
+ENDPOINT: /api/mobile/v2/terminal/admin/close
+GET STATUS: 405
+PASS: GET rejected: close
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: close
+PASS: JSON rejection: close
+PASS: Valid protocol response: close
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: close
+PASS: JSON rejection: close
+PASS: Valid protocol response: close
+
+CORE 4: EXISTING TERMINAL ROUTES
+DISCOVERED EXISTING PATHS: 17
+EXISTING PATH: /api/mobile/v2/terminal/activation/challenge
+EXISTING PATH: /api/mobile/v2/terminal/activation/complete
+EXISTING PATH: /api/mobile/v2/terminal/attendance/clock-in
+EXISTING PATH: /api/mobile/v2/terminal/attendance/clock-out
+EXISTING PATH: /api/mobile/v2/terminal/attendance/identify
+EXISTING PATH: /api/mobile/v2/terminal/enrollment/confirm
+EXISTING PATH: /api/mobile/v2/terminal/enrollment/get
+EXISTING PATH: /api/mobile/v2/terminal/enrollment/recovery
+EXISTING PATH: /api/mobile/v2/terminal/inventory/snapshot
+EXISTING PATH: /api/mobile/v2/terminal/maintenance/confirm
+EXISTING PATH: /api/mobile/v2/terminal/maintenance/dispatch
+EXISTING PATH: /api/mobile/v2/terminal/maintenance/reconcile
+EXISTING PATH: /api/mobile/v2/terminal/recovery/challenge
+EXISTING PATH: /api/mobile/v2/terminal/recovery/complete
+EXISTING PATH: /api/mobile/v2/terminal/session/challenge
+EXISTING PATH: /api/mobile/v2/terminal/session/complete
+EXISTING PATH: /api/mobile/v2/terminal/session/status
+SELECTED LEGACY ENDPOINTS: 11
+
+LEGACY ENDPOINT: /api/mobile/v2/terminal/attendance/clock-in
+STATUS: 403
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Existing endpoint rejects unsigned request
+
+LEGACY ENDPOINT: /api/mobile/v2/terminal/attendance/clock-out
+STATUS: 403
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Existing endpoint rejects unsigned request
+
+LEGACY ENDPOINT: /api/mobile/v2/terminal/attendance/identify
+STATUS: 403
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Existing endpoint rejects unsigned request
+
+LEGACY ENDPOINT: /api/mobile/v2/terminal/enrollment/confirm
+STATUS: 403
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Existing endpoint rejects unsigned request
+
+LEGACY ENDPOINT: /api/mobile/v2/terminal/enrollment/get
+STATUS: 403
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Existing endpoint rejects unsigned request
+
+LEGACY ENDPOINT: /api/mobile/v2/terminal/enrollment/recovery
+STATUS: 403
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Existing endpoint rejects unsigned request
+
+LEGACY ENDPOINT: /api/mobile/v2/terminal/inventory/snapshot
+STATUS: 403
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Existing endpoint rejects unsigned request
+
+LEGACY ENDPOINT: /api/mobile/v2/terminal/maintenance/confirm
+STATUS: 403
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Existing endpoint rejects unsigned request
+
+LEGACY ENDPOINT: /api/mobile/v2/terminal/maintenance/dispatch
+STATUS: 403
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Existing endpoint rejects unsigned request
+
+LEGACY ENDPOINT: /api/mobile/v2/terminal/maintenance/reconcile
+STATUS: 403
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Existing endpoint rejects unsigned request
+
+LEGACY ENDPOINT: /api/mobile/v2/terminal/session/status
+STATUS: 403
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Existing endpoint rejects unsigned request
+
+CORE 5: FINAL CHECKPOINTS
+PASS: HTTP source unchanged
+PASS: Blueprint source unchanged
+
+FAILURE COUNT: 0
+PASS: All executed live HTTP checks passed
+PASS: Existing signed terminal endpoints discovered
+============================================================================
+LOCAL TRANSPORT: PASS
+SELECTED PROTOCOL: HTTPS
+SEVEN LIVE ADMIN ROUTES: PASS
+UNSIGNED REQUEST REJECTION: PASS
+SELECTED LEGACY ROUTES: PASS
+LIVE SIGNED ADMIN SESSION: PENDING
+RESULT: STEP 24.8D FIX1 PASS
+============================================================================

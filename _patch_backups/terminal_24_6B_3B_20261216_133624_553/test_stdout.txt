@@ -1,0 +1,44 @@
+PASS: Candidate syntax and imports
+MAINTENANCE CONTEXT SIGNATURE: (row, context, action)
+MAINTENANCE LOAD SIGNATURE: (db, approval_id)
+PASS: Ordinary deletion never creates enrollment
+PASS: Incomplete deletion blocked: approved
+PASS: Incomplete deletion blocked: dispatched
+PASS: Incomplete deletion blocked: recovery_required
+PASS: Foreign terminal rejected
+PASS: Stale continuation rejected
+PASS: Permission rechecked: terminal_admin_access
+PASS: Permission rechecked: enroll
+PASS: Permission rechecked: replace
+PASS: Permission rechecked: revoke
+PASS: Inactive original administrator rejected
+PASS: Changed employee policy rejected
+PASS: Rejected continuations create no enrollment
+PASS: Completed approval without revoked binding rejected
+PASS: Conflicting fingerprint slot rejected
+PASS: Actual enrollment intent created
+PASS: Original actor and exact replacement slot preserved
+PASS: Durable continuation record created
+PASS: Repeated confirmation returns original enrollment
+PASS: Duplicate enrollment prevented
+PASS: Outer rollback removes enrollment and continuation
+PASS: Unexpected enrollment slot rejected
+PASS: Savepoint removes invalid enrollment writes
+PASS: Idempotency persists after commit
+PASS: Only one committed replacement enrollment
+PASS: Other registered fingerprint preserved
+PASS: Old binding remains revoked
+PASS: SQLite integrity
+PASS: SQLite foreign keys
+============================================================================
+ENROLLMENT INTENT SERVICE: ACTUAL
+REVOKED BINDING VALIDATION: ACTUAL
+SLOT PROJECTION: ACTUAL
+CONTINUATION PERSISTENCE: ACTUAL
+SQLITE COMMIT AND ROLLBACK: ACTUAL
+MAINTENANCE APPROVAL INPUT: FIXTURE
+SIGNED CONTEXT VALIDATION: FIXTURE
+AUTHORIZATION: CONTROLLED FIXTURE
+PRODUCTION DATABASE: NOT OPENED
+CORE REPLACEMENT CONTINUATION TESTS: PASS
+============================================================================

@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_5D_2_20261216_131515_571\test_real_admin_signature.py", line 360, in <module>
+    data = signed_request(
+        "admin.begin",
+        {},
+    )
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_5D_2_20261216_131515_571\test_real_admin_signature.py", line 296, in signed_request
+    action_message(**data),
+    ~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_session_authorization_v1.py", line 53, in action_message
+    crypto.scanner_identity(scanner_uid)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_session_crypto_v1.py", line 44, in scanner_identity
+    require(
+    ~~~~~~~^
+        type(value) is str
+        ^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        ) is not None
+        ^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_session_crypto_v1.py", line 31, in require
+    raise SessionRejected("Terminal session unavailable")
+services.terminal_session_crypto_v1.SessionRejected: Terminal session unavailable

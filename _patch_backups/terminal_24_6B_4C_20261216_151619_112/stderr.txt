@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_4C_20261216_151619_112\install_housekeeping.py", line 408, in <module>
+    maintenance.install_schema(db)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'services.terminal_maintenance_approval_v1' has no attribute 'install_schema'

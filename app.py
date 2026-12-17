@@ -325,8 +325,30 @@ def _wccr_sqlite_connect(dbapi_connection, connection_record):
 
 @_wccr_sqlite_event.listens_for(_WCCR_SQLAlchemyEngine, "begin")
 def _wccr_sqlite_begin(connection):
-    if connection.dialect.name == "sqlite":
-        connection.exec_driver_sql("BEGIN")
+    # WCCR_WO_SQLITE_WRITE_TRANSACTION_V1
+    if connection.dialect.name != "sqlite":
+        return
+
+    from flask import has_request_context, request
+
+    # WCCR_JOB_RESERVE_WRITE_TRANSACTION_V2
+    write_first = (
+        has_request_context()
+        and (request.method, request.endpoint) in (
+            ("POST", "inventory.wo_save"),
+            ("GET", "inventory.api_job_reserve"),
+            # WCCR_RECEIVING_ATOMIC_V2
+            ("POST", "inventory.import_parts_upload"),
+            ("POST", "inventory.receiving_save"),
+            ("POST", "inventory.receiving_import_apply"),
+            ("POST", "inventory.receiving_post"),
+            ("POST", "inventory.receiving_unpost"),
+        )
+    )
+
+    connection.exec_driver_sql(
+        "BEGIN IMMEDIATE" if write_first else "BEGIN"
+    )
 
 # END WCCR SQLITE TRANSACTION SAFETY V1G4
 

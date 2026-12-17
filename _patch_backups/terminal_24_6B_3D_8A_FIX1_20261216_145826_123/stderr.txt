@@ -1,0 +1,135 @@
+ERROR:services.terminal_employee_delete_router_v1:Native replacement continuation failed; verified deletion preserved
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_FIX1_20261216_145826_123\candidate\terminal_employee_delete_router_v1.py", line 134, in continue_verified_replacement
+    continue_replacement(
+    ~~~~~~~~~~~~~~~~~~~~^
+        db,
+        ^^^
+    ...<2 lines>...
+        account_active=account_active,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_FIX1_20261216_145826_123\candidate\terminal_admin_replacement_continuation_v1.py", line 344, in continue_replacement
+    require(
+    ~~~~~~~^
+        bridge(
+        ^^^^^^^
+    ...<4 lines>...
+        ) is True
+        ^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_admin_employee_operations_v1.py", line 46, in require
+    raise AdminIdentityRejected(
+        "Fingerprint operation denied"
+    )
+services.terminal_admin_identity_v1.AdminIdentityRejected: Fingerprint operation denied
+ERROR:services.terminal_employee_delete_router_v1:Native replacement continuation failed; verified deletion preserved
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_FIX1_20261216_145826_123\candidate\terminal_employee_delete_router_v1.py", line 134, in continue_verified_replacement
+    continue_replacement(
+    ~~~~~~~~~~~~~~~~~~~~^
+        db,
+        ^^^
+    ...<2 lines>...
+        account_active=account_active,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_FIX1_20261216_145826_123\candidate\terminal_admin_replacement_continuation_v1.py", line 355, in continue_replacement
+    require(
+    ~~~~~~~^
+        bridge(
+        ^^^^^^^
+    ...<4 lines>...
+        ) is True
+        ^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_admin_employee_operations_v1.py", line 46, in require
+    raise AdminIdentityRejected(
+        "Fingerprint operation denied"
+    )
+services.terminal_admin_identity_v1.AdminIdentityRejected: Fingerprint operation denied
+ERROR:services.terminal_employee_delete_router_v1:Native replacement continuation failed; verified deletion preserved
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_FIX1_20261216_145826_123\candidate\terminal_employee_delete_router_v1.py", line 134, in continue_verified_replacement
+    continue_replacement(
+    ~~~~~~~~~~~~~~~~~~~~^
+        db,
+        ^^^
+    ...<2 lines>...
+        account_active=account_active,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_FIX1_20261216_145826_123\candidate\terminal_admin_replacement_continuation_v1.py", line 355, in continue_replacement
+    require(
+    ~~~~~~~^
+        bridge(
+        ^^^^^^^
+    ...<4 lines>...
+        ) is True
+        ^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_admin_employee_operations_v1.py", line 46, in require
+    raise AdminIdentityRejected(
+        "Fingerprint operation denied"
+    )
+services.terminal_admin_identity_v1.AdminIdentityRejected: Fingerprint operation denied
+ERROR:services.terminal_employee_delete_router_v1:Native replacement continuation failed; verified deletion preserved
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_FIX1_20261216_145826_123\candidate\terminal_employee_delete_router_v1.py", line 134, in continue_verified_replacement
+    continue_replacement(
+    ~~~~~~~~~~~~~~~~~~~~^
+        db,
+        ^^^
+    ...<2 lines>...
+        account_active=account_active,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_FIX1_20261216_145826_123\candidate\terminal_admin_replacement_continuation_v1.py", line 355, in continue_replacement
+    require(
+    ~~~~~~~^
+        bridge(
+        ^^^^^^^
+    ...<4 lines>...
+        ) is True
+        ^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_admin_employee_operations_v1.py", line 46, in require
+    raise AdminIdentityRejected(
+        "Fingerprint operation denied"
+    )
+services.terminal_admin_identity_v1.AdminIdentityRejected: Fingerprint operation denied
+ERROR:services.terminal_employee_delete_router_v1:Native replacement continuation failed; verified deletion preserved
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_FIX1_20261216_145826_123\candidate\terminal_employee_delete_router_v1.py", line 134, in continue_verified_replacement
+    continue_replacement(
+    ~~~~~~~~~~~~~~~~~~~~^
+        db,
+        ^^^
+    ...<2 lines>...
+        account_active=account_active,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_FIX1_20261216_145826_123\candidate\terminal_admin_replacement_continuation_v1.py", line 516, in continue_replacement
+    ).create(
+      ~~~~~~^
+        actor_id,
+        ^^^^^^^^^
+    ...<3 lines>...
+        "Fingerprint replacement after verified deletion",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_8A_FIX1_20261216_145826_123\test_completion_runtime_fix1.py", line 694, in failing_create
+    raise RuntimeError(
+        "WCCR_TEST_INJECTED_CONTINUATION_FAILURE"
+    )
+RuntimeError: WCCR_TEST_INJECTED_CONTINUATION_FAILURE

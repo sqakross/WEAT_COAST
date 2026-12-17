@@ -1,0 +1,61 @@
+PASS: Candidate Python syntax
+PASS: Challenge rejects changed Terminal ID
+PASS: Challenge rejects changed Terminal UID
+PASS: Challenge rejects changed Scanner
+PASS: Challenge rejects changed Signing key
+PASS: Challenge rejects changed Signed session
+PASS: Bound administrator authentication
+PASS: 30 second inactivity timeout
+PASS: Verified terminal ID returned
+PASS: Consumed challenge rejected
+PASS: Admin token rejects changed Terminal ID
+PASS: Close rejects changed Terminal ID
+PASS: Original authorization preserved after foreign close
+PASS: Admin token rejects changed Terminal UID
+PASS: Foreign terminal cannot close original session
+PASS: Original authorization preserved after foreign close
+PASS: Admin token rejects changed Scanner
+PASS: Close rejects changed Scanner
+PASS: Original authorization preserved after foreign close
+PASS: Admin token rejects changed Signing key
+PASS: Close rejects changed Signing key
+PASS: Original authorization preserved after foreign close
+PASS: Admin token rejects changed Signed session
+PASS: Close rejects changed Signed session
+PASS: Original authorization preserved after foreign close
+PASS: Original session remains valid
+PASS: Forged admin token rejected
+PASS: Background authorization before expiry
+PASS: Background polling does not refresh timeout
+PASS: Genuine activity extends session
+PASS: Extended session expires after inactivity
+PASS: Second finger resolves same employee
+PASS: Delegated employee allowed
+PASS: Unauthorized employee rejected
+PASS: Permission revocation invalidates session
+PASS: Revoked session cannot be restored
+PASS: Fingerprint owner change invalidates session
+PASS: Deleted fingerprint invalidates session
+PASS: Bound session closed
+PASS: Repeated close is harmless
+PASS: Closed session rejected
+PASS: Expired challenge rejected
+PASS: Absolute timeout remains enforced
+PASS: New signed session invalidates old admin token
+PASS: New signed session authorized independently
+PASS: Independent terminal authorized
+PASS: Independent terminal does not invalidate session
+PASS: Foreign token cannot close active independent terminal
+PASS: Independent terminal token cannot close original terminal
+PASS: Independent terminal session preserved
+PASS: Original terminal session preserved
+PASS: Restart fails closed
+PASS: Missing signed session rejected
+PASS: Malformed scanner identity rejected
+PASS: Boolean terminal identity rejected
+============================================================================
+DATABASE: ISOLATED MEMORY ONLY
+IDENTITY RESOLVER: MOCKED
+SESSION BINDING: ACTUAL
+CORE ADMIN BINDING TESTS: PASS
+============================================================================

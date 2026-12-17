@@ -1,0 +1,84 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_admin_session_binding_v1.py", line 67, in binding
+    terminal_uid = crypto.terminal_identity(
+        context["terminal_uid"]
+    )
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_session_crypto_v1.py", line 34, in terminal_identity
+    require(
+    ~~~~~~~^
+        type(value) is str
+        ^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        ) is not None
+        ^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_session_crypto_v1.py", line 31, in require
+    raise SessionRejected("Terminal session unavailable")
+services.terminal_session_crypto_v1.SessionRejected: Terminal session unavailable
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7D_20261216_152436_122\candidate\terminal_admin_http_v1.py", line 666, in operation
+    return sessions.begin(
+           ~~~~~~~~~~~~~~^
+        context=context,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_admin_session_binding_v1.py", line 130, in begin
+    scope = binding(context)
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_admin_session_binding_v1.py", line 85, in binding
+    raise AdminIdentityRejected(
+        "Invalid terminal context"
+    ) from exc
+services.terminal_admin_identity_v1.AdminIdentityRejected: Invalid terminal context
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7D_20261216_152436_122\build_transaction_safety.py", line 559, in <module>
+    token = open_session()
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7D_20261216_152436_122\build_transaction_safety.py", line 482, in open_session
+    challenge = invoke(
+                ~~~~~~^
+        "admin.begin",
+        ^^^^^^^^^^^^^^
+        {},
+        ^^^
+    )["challenge"]
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7D_20261216_152436_122\build_transaction_safety.py", line 427, in invoke
+    return service.execute(
+           ~~~~~~~~~~~~~~~^
+        db,
+        ^^^
+        request,
+        ^^^^^^^^
+        action,
+        ^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7D_20261216_152436_122\candidate\terminal_admin_http_v1.py", line 753, in execute
+    return original_guard(conn).execute(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        **request,
+        ^^^^^^^^^^
+        expected_action=expected_action,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        operation=operation,
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7D_20261216_152436_122\build_transaction_safety.py", line 393, in execute
+    result = operation(
+        self.connection,
+        signed_context,
+        request["payload"],
+    )
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7D_20261216_152436_122\candidate\terminal_admin_http_v1.py", line 747, in operation
+    raise crypto.SessionRejected(
+        "Administration rejected"
+    ) from exc
+services.terminal_session_crypto_v1.SessionRejected: Administration rejected

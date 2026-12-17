@@ -6226,8 +6226,25 @@ def wo_detail(wo_id):
                 )
             )
 
+        # WCCR_RETURN_WO_OWNERSHIP_V2
+        # Preserve legacy positive issues only.
+        # Unlinked returns must never be assigned by job text.
         legacy_query = legacy_query.filter(
+            IssuedPartRecord.quantity > 0,
             or_(*token_ors)
+        )
+
+        legacy_query = legacy_query.filter(
+            ~func.upper(
+                func.coalesce(
+                    IssuedPartRecord.reference_job, ""
+                )
+            ).contains("RETURN"),
+            ~func.upper(
+                func.coalesce(
+                    IssuedBatch.reference_job, ""
+                )
+            ).contains("RETURN"),
         )
 
         legacy_query = _apply_technician_safety(
@@ -18306,6 +18323,17 @@ def update_invoice():
 
     # ---------- flags / scope ----------
     do_return        = (request.form.get('do_return') or '') == '1'
+
+    # WCCR_RETURN_SINGLE_WRITER_V3
+    # New returns must use the ownership-aware writer.
+    if do_return:
+        flash(
+            "Please use Return Selected to create a return.",
+            "warning"
+        )
+        return redirect(
+            url_for("inventory.reports_grouped")
+        )
     do_delete_ret    = (request.form.get('delete_return') or '') == '1'
     delete_invoice_s = (request.form.get('delete_invoice') or '').strip()
     delete_invoice_no = int(delete_invoice_s) if delete_invoice_s.isdigit() else None
@@ -23563,11 +23591,11 @@ def import_parts_upload():
                     except IntegrityError as e:
                         session.rollback()
                         logging.exception("DB error while creating ReceivingItem: %s", e)
-                        flash('Database error creating receiving item. Check the server log.', "danger")
+                        raise
                     except Exception as e:
                         session.rollback()
                         logging.exception("Failed to create ReceivingItem: %s", e)
-                        flash('Unable to create receiving item. Check the server log.', "warning")
+                        raise
 
                 # ---------------- dedup key ----------------
                 meta = {
@@ -23660,6 +23688,54 @@ def import_parts_upload():
                             "Original PDF already exists for batch"
                         )
 
+                # WCCR_RECEIVING_ATOMIC_V2
+                if errors:
+                    raise RuntimeError('Receiving movement errors: ' + '; '.join(map(str, errors)))
+                if batch is None or not batch_id_field:
+                    raise RuntimeError('Receiving batch missing')
+                bid = None
+                bid = getattr(batch, batch_id_field or "id", None)
+                fresh_batch = BatchModel.query.get(bid)
+                if fresh_batch is not None:
+                    B_STAT = _pick_field(BatchModel, ["status", "state"])
+                    B_P_AT = _pick_field(BatchModel, ["posted_at"])
+                    B_P_BY = _pick_field(BatchModel, ["posted_by"])
+                    B_EXTRA = _pick_field(BatchModel, ["extra_expenses", "shipping_fee", "freight", "expenses"])
+
+                    # âœ… NEW: optional "stock applied" flags (different projects use different names)
+                    B_SA_BOOL = _pick_field(BatchModel, ["stock_applied", "is_stock_applied", "applied_to_stock"])
+                    B_SA_AT = _pick_field(BatchModel, ["stock_applied_at", "applied_at", "applied_to_stock_at"])
+                    B_SA_BY = _pick_field(BatchModel, ["stock_applied_by", "applied_by"])
+
+                    if B_STAT:
+                        setattr(fresh_batch, B_STAT, "posted")
+                    if B_P_AT:
+                        setattr(fresh_batch, B_P_AT, datetime.utcnow())
+                    if B_P_BY:
+                        try:
+                            uid = getattr(current_user, "id", 0)
+                        except Exception:
+                            uid = 0
+                        setattr(fresh_batch, B_P_BY, uid)
+                    # âœ… NEW: mark stock applied (import already updated Part quantities)
+                    if B_SA_BOOL:
+                        setattr(fresh_batch, B_SA_BOOL, True)
+                    if B_SA_AT:
+                        setattr(fresh_batch, B_SA_AT, datetime.utcnow())
+                    if B_SA_BY:
+                        try:
+                            uid = getattr(current_user, "id", 0)
+                        except Exception:
+                            uid = 0
+                        setattr(fresh_batch, B_SA_BY, uid)
+
+                    # if B_EXTRA and getattr(fresh_batch, B_EXTRA, 0) not in (0, 0.0, None):
+                    #     setattr(fresh_batch, B_EXTRA, 0.0)
+
+                    session.add(fresh_batch)
+
+                if bid is None or fresh_batch is None:
+                    raise RuntimeError('Receiving batch finalization failed')
                 session.commit()
             except Exception as e:
                 session.rollback()
@@ -23712,53 +23788,6 @@ def import_parts_upload():
                     "success"
                 )
 
-            bid = None
-            if batch is not None and batch_id_field:
-                try:
-                    bid = getattr(batch, batch_id_field or "id", None)
-                    fresh_batch = BatchModel.query.get(bid)
-                    if fresh_batch is not None:
-                        B_STAT = _pick_field(BatchModel, ["status", "state"])
-                        B_P_AT = _pick_field(BatchModel, ["posted_at"])
-                        B_P_BY = _pick_field(BatchModel, ["posted_by"])
-                        B_EXTRA = _pick_field(BatchModel, ["extra_expenses", "shipping_fee", "freight", "expenses"])
-
-                        # âœ… NEW: optional "stock applied" flags (different projects use different names)
-                        B_SA_BOOL = _pick_field(BatchModel, ["stock_applied", "is_stock_applied", "applied_to_stock"])
-                        B_SA_AT = _pick_field(BatchModel, ["stock_applied_at", "applied_at", "applied_to_stock_at"])
-                        B_SA_BY = _pick_field(BatchModel, ["stock_applied_by", "applied_by"])
-
-                        if B_STAT:
-                            setattr(fresh_batch, B_STAT, "posted")
-                        if B_P_AT:
-                            setattr(fresh_batch, B_P_AT, datetime.utcnow())
-                        if B_P_BY:
-                            try:
-                                uid = getattr(current_user, "id", 0)
-                            except Exception:
-                                uid = 0
-                            setattr(fresh_batch, B_P_BY, uid)
-                        # âœ… NEW: mark stock applied (import already updated Part quantities)
-                        if B_SA_BOOL:
-                            setattr(fresh_batch, B_SA_BOOL, True)
-                        if B_SA_AT:
-                            setattr(fresh_batch, B_SA_AT, datetime.utcnow())
-                        if B_SA_BY:
-                            try:
-                                uid = getattr(current_user, "id", 0)
-                            except Exception:
-                                uid = 0
-                            setattr(fresh_batch, B_SA_BY, uid)
-
-                        # if B_EXTRA and getattr(fresh_batch, B_EXTRA, 0) not in (0, 0.0, None):
-                        #     setattr(fresh_batch, B_EXTRA, 0.0)
-
-                        session.add(fresh_batch)
-                        session.commit()
-                except Exception as e:
-                    session.rollback()
-                    logging.exception("Failed to finalize batch status: %s", e)
-                    flash('Receiving saved, but the batch status could not be finalized as posted.', "warning")
 
             for e in errors:
                 flash(e, "danger")
@@ -24348,71 +24377,17 @@ def import_settings():
 @inventory_bp.route('/reports/create_return_invoice', methods=['POST'])
 @login_required
 def create_return_invoice():
-    if current_user.role not in ['superadmin', 'admin']:
-        flash("Access denied", "danger")
-        return redirect(url_for('inventory.reports'))
+    # WCCR_RETURN_WO_OWNERSHIP_V2
+    from flask import flash, redirect, url_for
 
-    # Ð¸Ð´ÐµÐ½Ñ‚Ð¸Ñ„Ð¸ÐºÐ°Ñ‚Ð¾Ñ€Ñ‹ Ð¸ÑÑ…Ð¾Ð´Ð½Ð¾Ð¹ Ð³Ñ€ÑƒÐ¿Ð¿Ñ‹ (Ð½Ð° Ð²ÑÑÐºÐ¸Ð¹ ÑÐ»ÑƒÑ‡Ð°Ð¹)
-    issued_to_old     = (request.form.get('issued_to_old') or request.form.get('issued_to') or '').strip()
-    reference_job_old = (request.form.get('reference_job_old') or request.form.get('reference_job') or '').strip() or None
-    s                 = (request.form.get('issue_date_old') or request.form.get('issue_date') or '').strip()
-    issued_by         = (request.form.get('issued_by') or '').strip()
-    issue_date_old    = _parse_dt_flex(s)
+    flash(
+        "Please use Reports Grouped to return parts.",
+        "warning"
+    )
 
-    # Ð²Ñ‹Ð±Ñ€Ð°Ð½Ð½Ñ‹Ðµ ÑÑ‚Ñ€Ð¾ÐºÐ¸ Ð´Ð»Ñ Ð²Ð¾Ð·Ð²Ñ€Ð°Ñ‚Ð°
-    line_ids = request.form.getlist('line_ids') or request.form.getlist('line_ids[]')
-    if not line_ids:
-        flash("No lines selected.", "warning")
-        return redirect(url_for('inventory.reports'))
-
-    try:
-        line_ids = [int(x) for x in line_ids]
-    except ValueError:
-        flash("Invalid selection.", "danger")
-        return redirect(url_for('inventory.reports'))
-
-    # Ð¿Ð¾Ð´ ÐºÐ°Ð¶Ð´ÑƒÑŽ ÑÑ‚Ñ€Ð¾ÐºÑƒ Ð²Ð¾Ð·ÑŒÐ¼Ñ‘Ð¼ qty_X
-    rows = IssuedPartRecord.query.filter(IssuedPartRecord.id.in_(line_ids)).all()
-    if not rows:
-        flash("Selected lines not found.", "warning")
-        return redirect(url_for('inventory.reports'))
-
-    created = 0
-    for r in rows:
-        qty_raw = request.form.get(f"qty_{r.id}")
-        try:
-            qty = int(qty_raw or 0)
-        except Exception:
-            qty = 0
-        qty = max(0, min(qty, int(r.quantity or 0)))  # Ð½ÐµÐ»ÑŒÐ·Ñ Ð²ÐµÑ€Ð½ÑƒÑ‚ÑŒ Ð±Ð¾Ð»ÑŒÑˆÐµ, Ñ‡ÐµÐ¼ Ð²Ñ‹Ð´Ð°Ð»Ð¸
-        if qty <= 0:
-            continue
-
-        # ÑÐ¾Ð·Ð´Ð°Ñ‘Ð¼ Ð²Ð¾Ð·Ð²Ñ€Ð°Ñ‚Ð½ÑƒÑŽ Ð·Ð°Ð¿Ð¸ÑÑŒ (Ð¾Ñ‚Ñ€Ð¸Ñ†Ð°Ñ‚ÐµÐ»ÑŒÐ½Ð¾Ðµ ÐºÐ¾Ð»Ð¸Ñ‡ÐµÑÑ‚Ð²Ð¾)
-        ret = IssuedPartRecord(
-            part_id=r.part_id,
-            quantity=-qty,
-            issued_to=r.issued_to,
-            reference_job=f"RETURN {r.reference_job or ''}".strip(),
-            issued_by=current_user.username,
-            issue_date=datetime.utcnow(),
-            unit_cost_at_issue=r.unit_cost_at_issue,
-        )
-        # Ð¿Ñ€Ð¸ Ð²Ð¾Ð·Ð²Ñ€Ð°Ñ‚Ðµ Ð½Ð° ÑÐºÐ»Ð°Ð´ Ð´Ð¾Ð±Ð°Ð²Ð¸Ð¼ ÐºÐ¾Ð»-Ð²Ð¾ Ð¾Ð±Ñ€Ð°Ñ‚Ð½Ð¾
-        part = Part.query.get(r.part_id)
-        if part:
-            part.quantity = int(part.quantity or 0) + qty
-
-        db.session.add(ret)
-        created += 1
-
-    if created == 0:
-        flash("Nothing to return.", "warning")
-        return redirect(url_for('inventory.reports'))
-
-    db.session.commit()
-    flash(f"Return invoice created ({created} lines).", "success")
-    return redirect(url_for('inventory.reports'))
+    return redirect(
+        url_for("inventory.reports_grouped")
+    )
 
 @inventory_bp.route('/reports/delete_return_invoice', methods=['POST'])
 @login_required
@@ -24498,7 +24473,9 @@ def return_selected():
     return_reference = f"RETURN {batch_reference.upper()}"
     batch_location = first.location
 
+    # WCCR_RETURN_WO_OWNERSHIP_V1
     created: list[IssuedPartRecord] = []
+    return_owner_groups = {}
     vendor_groups: dict[str, list[dict]] = {}
 
     for src in rows:
@@ -24607,7 +24584,10 @@ def return_selected():
             quantity=-qty,
             issued_to=src.issued_to,
             issued_by=issued_by,
-            reference_job=return_reference,
+            reference_job=(
+                "RETURN " +
+                ((src.reference_job or "").strip() or "STOCK").upper()
+            ),
             issue_date=now_dt,
             unit_cost_at_issue=base_cost,
             location=src.location,
@@ -24621,6 +24601,24 @@ def return_selected():
         db.session.add(ret)
         db.session.flush()  # Ð²Ð°Ð¶Ð½Ð¾: Ð½ÑƒÐ¶ÐµÐ½ ret.id Ð´Ð»Ñ ÑÐ²ÑÐ·Ð¸ Ñ supplier return
         created.append(ret)
+
+        source_batch = src.batch
+        source_wo_id = (
+            source_batch.work_order_id
+            if source_batch is not None
+            else None
+        )
+
+        owner_key = (
+            source_wo_id,
+            src.issued_to,
+            ret.reference_job,
+            src.location,
+        )
+
+        return_owner_groups.setdefault(
+            owner_key, []
+        ).append(ret)
 
         p_obj = getattr(src, "part", None) or Part.query.get(src.part_id)
         if p_obj:
@@ -24712,21 +24710,41 @@ def return_selected():
             return _back_to_same_invoice(inv_no_first)
 
     try:
-        batch = _create_batch_for_records(
-            created,
-            issued_to=batch_issued_to,
-            issued_by=issued_by,
-            reference_job=return_reference,
-            issue_date=now_dt,
-            location=batch_location,
-        )
+        return_batches = []
+
+        for owner_key, group_records in return_owner_groups.items():
+            owner_id, recipient, ref_job, group_location = owner_key
+
+            batch = _create_batch_for_records(
+                group_records,
+                issued_to=recipient,
+                issued_by=issued_by,
+                reference_job=ref_job,
+                issue_date=now_dt,
+                location=group_location,
+                work_order_id=owner_id,
+            )
+
+            return_batches.append(batch)
+
+        if not return_batches:
+            raise RuntimeError("No return batches created")
+
+        batch = return_batches[0]
         db.session.commit()
     except Exception as e:
         db.session.rollback()
         flash(f"Failed to create return invoice: {e}", "danger")
         return _back_to_same_invoice(inv_no_first)
 
-    flash(f"Return invoice #{batch.invoice_number} created ({len(created)} lines).", "success")
+    invoice_list = ", ".join(
+        str(b.invoice_number) for b in return_batches
+    )
+    flash(
+        f"Return invoice(s) #{invoice_list} created "
+        f"({len(created)} lines).",
+        "success"
+    )
     return redirect(url_for('inventory.reports_grouped', invoice_number=batch.invoice_number))
 
 def _already_returned_qty_for_source(src) -> int:

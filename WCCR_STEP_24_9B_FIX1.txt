@@ -1,0 +1,597 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261216160524
+Username: WEST\administrator
+RunAs User: WEST\administrator
+Machine: TERMSERVER (Microsoft Windows NT 10.0.14393.0)
+Host Application: powershell.exe -NoExit -ExecutionPolicy Bypass -File C:\Program Files\JetBrains\PyCharm 2025.2\plugins\terminal\shell-integrations\powershell\powershell-integration.ps1
+Process ID: 1916
+PSVersion: 5.1.14393.9782
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.14393.9782
+BuildVersion: 10.0.14393.9782
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\WCCR_STEP_24_9B_FIX1.txt
+(.venv) PS C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST>
+(.venv) PS C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST>
+PS>try {
+
+    New-Item -ItemType Directory -Path $Stage -Force |
+        Out-Null
+
+    $Runner = Join-Path $Stage "verify_live_https.py"
+
+    $Code = @'
+import hashlib
+import http.client
+import json
+import ssl
+import sys
+
+from pathlib import Path
+
+root = Path(sys.argv[1]).resolve()
+
+package = {
+    "services/terminal_admin_http_v1.py":
+        "D60D878035DAC2A8DB4AEB714424831F81"
+        "D4E8FEC9F8F171B5B353439988FF85",
+
+    "mobile_api/enrollment_http_v27.py":
+        "DF7675D9396CAE77C33B914E8031AC434"
+        "9091CB5F02957B9051D879A8A6692C1",
+}
+
+
+def check(condition, label):
+
+    if not condition:
+        raise RuntimeError(label)
+
+    print("PASS:", label, flush=True)
+
+
+def sha(path):
+
+    return hashlib.sha256(
+        path.read_bytes()
+    ).hexdigest().upper()
+
+
+def request(method, path, body=None):
+
+    # Local diagnostic client only.
+    # No production TLS configuration changes.
+
+    context = ssl._create_unverified_context()
+
+    conn = http.client.HTTPSConnection(
+        "127.0.0.1",
+        5000,
+        timeout=15,
+        context=context,
+    )
+
+    try:
+
+        headers = {
+            "Connection": "close",
+            "Accept": "application/json",
+        }
+
+        if body is not None:
+
+            headers["Content-Type"] = "application/json"
+
+        conn.request(
+            method,
+            path,
+            body=body,
+            headers=headers,
+        )
+
+        response = conn.getresponse()
+
+        return (
+            response.status,
+            response.getheader("Content-Type", ""),
+            response.read(65536).decode(
+                "utf-8",
+                errors="replace",
+            ),
+        )
+
+    finally:
+
+        conn.close()
+
+
+print("=" * 76)
+print("WCCR TERMINAL - STEP 24.9B FIX1")
+print("MODE: LIVE HTTPS ACTIVATION VERIFICATION")
+print("=" * 76)
+
+print("\nCORE 1: INSTALLED SOURCE CHECKPOINTS")
+
+for relative, expected in package.items():
+
+    check(
+        sha(root / relative) == expected,
+        relative,
+    )
+
+print("\nCORE 2: HTTPS TRANSPORT")
+
+status, content_type, body = request(
+    "GET",
+    "/",
+)
+
+print("BASE URL: https://127.0.0.1:5000")
+print("HTTP STATUS:", status)
+
+check(
+    200 <= status < 500,
+    "Production HTTPS responds",
+)
+
+print("\nCORE 3: EIGHT NATIVE ADMIN ENDPOINTS")
+
+actions = (
+    "begin",
+    "complete",
+    "catalog",
+    "register",
+    "delete",
+    "reregister",
+    "activity",
+    "close",
+)
+
+passed = 0
+failures = []
+
+for action in actions:
+
+    path = "/api/mobile/v2/terminal/admin/" + action
+
+    print("\nENDPOINT:", path)
+
+    try:
+
+        status, content_type, body = request(
+            "GET",
+            path,
+        )
+
+        print("GET STATUS:", status)
+
+        check(
+            status == 405,
+            "POST-only endpoint: " + action,
+        )
+
+        for payload in (
+            "{}",
+            '{"payload":{}}',
+        ):
+
+            status, content_type, body = request(
+                "POST",
+                path,
+                payload,
+            )
+
+            print("POST PAYLOAD:", payload)
+            print("POST STATUS:", status)
+            print("CONTENT TYPE:", content_type)
+            print("RESPONSE:", body[:1000])
+
+            check(
+                status in (400, 401, 403),
+                "Unsigned request rejected: " + action,
+            )
+
+            check(
+                "application/json" in content_type.lower(),
+                "JSON rejection: " + action,
+            )
+
+            check(
+                isinstance(json.loads(body), dict),
+                "Valid rejection response: " + action,
+            )
+
+        passed += 1
+
+    except Exception as exc:
+
+        failures.append((action, repr(exc)))
+
+        print("FAIL:", action, repr(exc))
+
+
+print("\nCORE 4: FINAL SOURCE PROTECTION")
+
+for relative, expected in package.items():
+
+    check(
+        sha(root / relative) == expected,
+        "Source unchanged: " + relative,
+    )
+
+print("\nENDPOINTS PASSED:", passed)
+print("FAILURE COUNT:", len(failures))
+
+for action, error in failures:
+
+    print("FAILED:", action, error)
+
+check(
+    passed == 8 and not failures,
+    "All eight live admin endpoints verified",
+)
+
+print("=" * 76)
+print("HTTPS TRANSPORT: PASS")
+print("NATIVE ADMIN ROUTES: 8/8 PASS")
+print("UNSIGNED REQUEST REJECTION: 16/16 PASS")
+print("SOURCE CHECKPOINTS: PASS")
+print("LIVE SIGNED TABLET TEST: PENDING")
+print("RESULT: STEP 24.9B FIX1 PASS")
+print("=" * 76)
+'@
+
+    [IO.File]::WriteAllText(
+        $Runner,
+        $Code,
+        $Utf8
+    )
+
+    Write-Host "`nERP PROCESS BEFORE TEST"
+
+    $Listener = Get-NetTCPConnection `
+        -LocalPort 5000 `
+        -State Listen `
+        -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+
+    if ($null -eq $Listener) {
+        throw "ERP is not listening"
+    }
+
+    $ERPId = $Listener.OwningProcess
+
+    $ERPProcess = Get-Process -Id $ERPId
+
+    $ERPProcess |
+        Select-Object Id, ProcessName, StartTime, Path |
+        Format-List |
+        Out-Host
+
+    $InstalledAt = (
+        Get-Item (
+            Join-Path $Root "mobile_api\enrollment_http_v27.py"
+        )
+    ).LastWriteTime
+
+    if ($ERPProcess.StartTime -le $InstalledAt) {
+        throw "ERP process predates installed patch"
+    }
+
+    Write-Host "PASS: ERP restarted after installation"
+
+    $Stdout = Join-Path $Stage "stdout.txt"
+    $Stderr = Join-Path $Stage "stderr.txt"
+
+    $Arguments = '-B -u "{0}" "{1}"' -f `
+        $Runner, $Root
+
+    $Process = Start-Process `
+        -FilePath $Python `
+        -ArgumentList $Arguments `
+        -WorkingDirectory $Root `
+        -RedirectStandardOutput $Stdout `
+        -RedirectStandardError $Stderr `
+        -NoNewWindow `
+        -PassThru
+
+    $Handle = $Process.Handle
+
+    if (-not $Process.WaitForExit(180000)) {
+
+        Stop-Process -Id $Process.Id -Force
+
+        throw "HTTPS verification timeout"
+    }
+
+    $Process.WaitForExit()
+
+    $Output = [IO.File]::ReadAllText($Stdout)
+    $Errors = [IO.File]::ReadAllText($Stderr)
+
+    Write-Host $Output
+
+    if ($Errors.Length -gt 0) {
+
+        Write-Host "PYTHON STDERR:"
+        Write-Host $Errors
+    }
+
+    Write-Host "PYTHON EXIT CODE: $($Process.ExitCode)"
+
+    $CurrentListener = Get-NetTCPConnection `
+        -LocalPort 5000 `
+        -State Listen `
+        -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+
+    if ($null -eq $CurrentListener) {
+        throw "ERP stopped listening"
+    }
+
+    if ($CurrentListener.OwningProcess -ne $ERPId) {
+        throw "ERP process changed during verification"
+    }
+
+    Write-Host "PASS: ERP process remained stable"
+
+    if ($Process.ExitCode -ne 0) {
+        throw "Live HTTPS verification failed"
+    }
+
+    foreach ($Marker in @(
+        "HTTPS TRANSPORT: PASS",
+        "NATIVE ADMIN ROUTES: 8/8 PASS",
+        "UNSIGNED REQUEST REJECTION: 16/16 PASS",
+        "SOURCE CHECKPOINTS: PASS",
+        "RESULT: STEP 24.9B FIX1 PASS"
+    )) {
+
+        if (-not $Output.Contains($Marker)) {
+            throw "Missing verification: $Marker"
+        }
+    }
+
+    Write-Host "RESULT: STEP 24.9B FIX1 PASS"
+
+} catch {
+
+    Write-Host "RESULT: STEP 24.9B FIX1 FAILED"
+    Write-Host $_.Exception.ToString()
+
+} finally {
+
+    Write-Host ("=" * 76)
+    Write-Host "PRODUCTION SOURCE MODIFIED: NO"
+    Write-Host "DIRECT DATABASE MODIFICATION: NO"
+    Write-Host "ERP RESTARTED BY SCRIPT: NO"
+    Write-Host "VALID SIGNED MUTATIONS SENT: NO"
+    Write-Host "PHYSICAL SCANNER ACCESSED: NO"
+    Write-Host "ANDROID MODIFIED: NO"
+    Write-Host ("=" * 76)
+
+    Stop-Transcript
+}
+
+ERP PROCESS BEFORE TEST
+
+
+Id          : 9652
+ProcessName : python
+StartTime   : 12/16/2026 4:04:19 PM
+Path        : C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\.venv\Scripts\python.exe
+
+
+
+PASS: ERP restarted after installation
+============================================================================
+WCCR TERMINAL - STEP 24.9B FIX1
+MODE: LIVE HTTPS ACTIVATION VERIFICATION
+============================================================================
+
+CORE 1: INSTALLED SOURCE CHECKPOINTS
+PASS: services/terminal_admin_http_v1.py
+PASS: mobile_api/enrollment_http_v27.py
+
+CORE 2: HTTPS TRANSPORT
+BASE URL: https://127.0.0.1:5000
+HTTP STATUS: 302
+PASS: Production HTTPS responds
+
+CORE 3: EIGHT NATIVE ADMIN ENDPOINTS
+
+ENDPOINT: /api/mobile/v2/terminal/admin/begin
+GET STATUS: 405
+PASS: POST-only endpoint: begin
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: begin
+PASS: JSON rejection: begin
+PASS: Valid rejection response: begin
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: begin
+PASS: JSON rejection: begin
+PASS: Valid rejection response: begin
+
+ENDPOINT: /api/mobile/v2/terminal/admin/complete
+GET STATUS: 405
+PASS: POST-only endpoint: complete
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: complete
+PASS: JSON rejection: complete
+PASS: Valid rejection response: complete
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: complete
+PASS: JSON rejection: complete
+PASS: Valid rejection response: complete
+
+ENDPOINT: /api/mobile/v2/terminal/admin/catalog
+GET STATUS: 405
+PASS: POST-only endpoint: catalog
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: catalog
+PASS: JSON rejection: catalog
+PASS: Valid rejection response: catalog
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: catalog
+PASS: JSON rejection: catalog
+PASS: Valid rejection response: catalog
+
+ENDPOINT: /api/mobile/v2/terminal/admin/register
+GET STATUS: 405
+PASS: POST-only endpoint: register
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: register
+PASS: JSON rejection: register
+PASS: Valid rejection response: register
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: register
+PASS: JSON rejection: register
+PASS: Valid rejection response: register
+
+ENDPOINT: /api/mobile/v2/terminal/admin/delete
+GET STATUS: 405
+PASS: POST-only endpoint: delete
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: delete
+PASS: JSON rejection: delete
+PASS: Valid rejection response: delete
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: delete
+PASS: JSON rejection: delete
+PASS: Valid rejection response: delete
+
+ENDPOINT: /api/mobile/v2/terminal/admin/reregister
+GET STATUS: 405
+PASS: POST-only endpoint: reregister
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: reregister
+PASS: JSON rejection: reregister
+PASS: Valid rejection response: reregister
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: reregister
+PASS: JSON rejection: reregister
+PASS: Valid rejection response: reregister
+
+ENDPOINT: /api/mobile/v2/terminal/admin/activity
+GET STATUS: 405
+PASS: POST-only endpoint: activity
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: activity
+PASS: JSON rejection: activity
+PASS: Valid rejection response: activity
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: activity
+PASS: JSON rejection: activity
+PASS: Valid rejection response: activity
+
+ENDPOINT: /api/mobile/v2/terminal/admin/close
+GET STATUS: 405
+PASS: POST-only endpoint: close
+POST PAYLOAD: {}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: close
+PASS: JSON rejection: close
+PASS: Valid rejection response: close
+POST PAYLOAD: {"payload":{}}
+POST STATUS: 403
+CONTENT TYPE: application/json
+RESPONSE: {"error":"request_rejected"}
+
+PASS: Unsigned request rejected: close
+PASS: JSON rejection: close
+PASS: Valid rejection response: close
+
+CORE 4: FINAL SOURCE PROTECTION
+PASS: Source unchanged: services/terminal_admin_http_v1.py
+PASS: Source unchanged: mobile_api/enrollment_http_v27.py
+
+ENDPOINTS PASSED: 8
+FAILURE COUNT: 0
+PASS: All eight live admin endpoints verified
+============================================================================
+HTTPS TRANSPORT: PASS
+NATIVE ADMIN ROUTES: 8/8 PASS
+UNSIGNED REQUEST REJECTION: 16/16 PASS
+SOURCE CHECKPOINTS: PASS
+LIVE SIGNED TABLET TEST: PENDING
+RESULT: STEP 24.9B FIX1 PASS
+============================================================================
+PYTHON EXIT CODE: 0
+PASS: ERP process remained stable
+RESULT: STEP 24.9B FIX1 PASS
+============================================================================
+PRODUCTION SOURCE MODIFIED: NO
+DIRECT DATABASE MODIFICATION: NO
+ERP RESTARTED BY SCRIPT: NO
+VALID SIGNED MUTATIONS SENT: NO
+PHYSICAL SCANNER ACCESSED: NO
+ANDROID MODIFIED: NO
+============================================================================
+**********************
+Windows PowerShell transcript end
+End time: 20261216160529
+**********************

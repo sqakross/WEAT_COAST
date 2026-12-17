@@ -2286,3 +2286,120 @@ def wccr_terminal_attendance_clock_in_v1():
 )
 def wccr_terminal_attendance_clock_out_v1():
     return _wccr_attendance_http_v1('attendance.clock_out')
+
+
+
+# WCCR_NATIVE_ADMIN_ROUTES_V1
+
+def _wccr_native_admin_account_active_v1(connection, user_id):
+
+    if type(user_id) is not int or user_id <= 0:
+        return False
+
+    if not connection.in_transaction:
+        return False
+
+    return connection.execute(
+        'SELECT COUNT(*) FROM "user" WHERE id=?',
+        (user_id,),
+    ).fetchone()[0] == 1
+
+
+def _wccr_native_admin_service_v1():
+
+    from services.terminal_admin_http_v1 import (
+        TransactionSafeAdminHttpService,
+    )
+
+    return TransactionSafeAdminHttpService(
+        account_active=_wccr_native_admin_account_active_v1,
+    )
+
+
+
+@mobile_enrollment_v27_bp.route(
+    '/api/mobile/v2/terminal/admin/begin',
+    methods=["POST"],
+    provide_automatic_options=False,
+)
+def wccr_native_admin_begin_v1():
+
+    return _wccr_native_admin_service_v1().begin_http()
+
+
+@mobile_enrollment_v27_bp.route(
+    '/api/mobile/v2/terminal/admin/complete',
+    methods=["POST"],
+    provide_automatic_options=False,
+)
+def wccr_native_admin_complete_v1():
+
+    return _wccr_native_admin_service_v1().complete_http()
+
+
+@mobile_enrollment_v27_bp.route(
+    '/api/mobile/v2/terminal/admin/catalog',
+    methods=["POST"],
+    provide_automatic_options=False,
+)
+def wccr_native_admin_catalog_v1():
+
+    return _wccr_native_admin_service_v1().catalog_http()
+
+
+@mobile_enrollment_v27_bp.route(
+    '/api/mobile/v2/terminal/admin/register',
+    methods=["POST"],
+    provide_automatic_options=False,
+)
+def wccr_native_admin_register_v1():
+
+    return _wccr_native_admin_service_v1().register_http()
+
+
+@mobile_enrollment_v27_bp.route(
+    '/api/mobile/v2/terminal/admin/delete',
+    methods=["POST"],
+    provide_automatic_options=False,
+)
+def wccr_native_admin_delete_v1():
+
+    return _wccr_native_admin_service_v1().delete_http()
+
+
+@mobile_enrollment_v27_bp.route(
+    '/api/mobile/v2/terminal/admin/reregister',
+    methods=["POST"],
+    provide_automatic_options=False,
+)
+def wccr_native_admin_reregister_v1():
+
+    return _wccr_native_admin_service_v1().reregister_http()
+
+
+@mobile_enrollment_v27_bp.route(
+    '/api/mobile/v2/terminal/admin/close',
+    methods=["POST"],
+    provide_automatic_options=False,
+)
+def wccr_native_admin_close_v1():
+
+    return _wccr_native_admin_service_v1().close_http()
+
+# END WCCR_NATIVE_ADMIN_ROUTES_V1
+
+
+# WCCR_NATIVE_ADMIN_ACTIVITY_ROUTE_V1
+
+@mobile_enrollment_v27_bp.route(
+    "/api/mobile/v2/terminal/admin/activity",
+    methods=["POST"],
+    provide_automatic_options=False,
+)
+def wccr_native_admin_activity_v1():
+
+    return _wccr_native_admin_service_v1().dispatch(
+        "admin.activity"
+    )
+
+# END WCCR_NATIVE_ADMIN_ACTIVITY_ROUTE_V1

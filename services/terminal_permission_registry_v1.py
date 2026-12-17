@@ -153,3 +153,38 @@ ACTION_REQUIREMENTS.update({
         PREFIX + "clear_scanner",
     ),
 })
+
+
+# WCCR_TERMINAL_ADMIN_PERMISSION_V1
+
+TERMINAL_ADMIN_ACCESS = PREFIX + "admin_access"
+
+PERMISSION_GROUP["permissions"].append({
+    "code": TERMINAL_ADMIN_ACCESS,
+    "name": "Access Terminal Administration",
+    "description": (
+        "Allow authenticated employee access to the "
+        "fingerprint terminal administration menu. "
+        "Individual fingerprint operations require "
+        "their existing ERP permissions."
+    ),
+})
+
+PERMISSION_CODES = frozenset(
+    item["code"]
+    for item in PERMISSION_GROUP["permissions"]
+)
+
+# Menu access does not grant enrollment,
+# replacement, deletion or scanner maintenance.
+
+# END WCCR_TERMINAL_ADMIN_PERMISSION_V1
+
+
+# WCCR_TERMINAL_ADMIN_ACTION_V1
+
+ACTION_REQUIREMENTS["terminal_admin_access"] = (
+    TERMINAL_ADMIN_ACCESS,
+)
+
+# END WCCR_TERMINAL_ADMIN_ACTION_V1

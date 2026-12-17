@@ -27,6 +27,7 @@ def store_employee_delete(
     target_id,
     snapshot_request_id,
     reason,
+    native_intent_id=None,
 ):
     transaction(db)
 
@@ -47,6 +48,7 @@ def store_employee_delete(
             target_id=target_id,
             snapshot_request_id=snapshot_request_id,
             reason=reason,
+            native_intent_id=native_intent_id,
         )
 
         if (

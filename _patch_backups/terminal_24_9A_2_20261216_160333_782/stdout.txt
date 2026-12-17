@@ -1,0 +1,557 @@
+============================================================================
+WCCR TERMINAL - STEP 24.9A.2
+MODE: GUARDED PRODUCTION SOURCE INSTALLATION
+============================================================================
+
+CORE 1: VERIFIED SIGNED TEST REPORT
+PASS: Previous signed test report exists
+PASS: REAL ECDSA ACTIVITY: PASS
+PASS: SIGNED REPLAY PROTECTION: PASS
+PASS: EXACT 30 SECOND TIMEOUT: PASS
+PASS: PERMISSION REVOCATION: PASS
+PASS: ACTUAL TRANSACTION ROLLBACK: PASS
+PASS: PRODUCTION SOURCE PROTECTION: PASS
+PASS: PYTHON EXIT CODE: 0
+PASS: RESULT: STEP 24.9A.1 PASS
+PASS: No failed signed verification
+
+CORE 2: EXACT SOURCE CHECKPOINTS
+PASS: Production target: terminal_admin_http_v1.py
+PASS: Verified candidate: terminal_admin_http_v1.py
+PASS: Original SHA256: terminal_admin_http_v1.py
+PASS: Candidate SHA256: terminal_admin_http_v1.py
+PASS: Candidate syntax: terminal_admin_http_v1.py
+PASS: Production target: enrollment_http_v27.py
+PASS: Verified candidate: enrollment_http_v27.py
+PASS: Original SHA256: enrollment_http_v27.py
+PASS: Candidate SHA256: enrollment_http_v27.py
+PASS: Candidate syntax: enrollment_http_v27.py
+PROTECTED SOURCE COUNT: 241
+
+CORE 3: ACTUAL BLUEPRINT INTEGRATION
+PASS: Actual native admin service factory exists
+PASS: Unique activity route handler
+PASS: Exact activity endpoint
+PASS: Exact signed activity dispatch
+
+CORE 4: VERIFIED BACKUPS
+PASS: Verified backup: terminal_admin_http_v1.py
+PASS: Original bytes preserved: terminal_admin_http_v1.py
+BACKUP: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_9A_2_20261216_160333_782\original\terminal_admin_http_v1.py
+PASS: Verified backup: enrollment_http_v27.py
+PASS: Original bytes preserved: enrollment_http_v27.py
+BACKUP: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_9A_2_20261216_160333_782\original\enrollment_http_v27.py
+
+CORE 5: GUARDED INSTALLATION
+PASS: Source unchanged before installation: terminal_admin_http_v1.py
+PASS: Candidate unchanged before installation: terminal_admin_http_v1.py
+PASS: Source unchanged before installation: enrollment_http_v27.py
+PASS: Candidate unchanged before installation: enrollment_http_v27.py
+PASS: Protected checkpoint: services\terminal_session_policy_v1.py
+PASS: Protected checkpoint: services\terminal_enrollment_completion_v1.py
+PASS: Protected checkpoint: services\terminal_maintenance_policy_v1.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal05_session_storage_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_auth_proof_v37.py
+PASS: Protected checkpoint: migrations\versions\20260414_link_supplier_return_to_reports.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal02_activation_security.py
+PASS: Protected checkpoint: services\terminal_inventory_request_v1.py
+PASS: Protected checkpoint: services\terminal_permission_registry_v1.py
+PASS: Protected checkpoint: migrations\versions\20251010_add_ordered_date_to_wop.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal08_global_session_policy_v1.py
+PASS: Protected checkpoint: mobile_api\geofence_policy_v37.py
+PASS: Protected checkpoint: services\terminal_employee_delete_persistence_v1.py
+PASS: Protected checkpoint: services\terminal_employee_delete_recovery_v1.py
+PASS: Protected checkpoint: services\terminal_shift_summary_v1.py
+PASS: Protected checkpoint: services\terminal_catalog_v1.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal04_recovery_admission_v1.py
+PASS: Protected checkpoint: migrations\versions\8e50ed0a9440_add_work_order_edit_session.py
+PASS: Protected checkpoint: migrations\versions\b7c4e2a91f30_add_rereceive_existing_appliance_link.py
+PASS: Protected checkpoint: mobile_api\device_crypto_v2.py
+PASS: Protected checkpoint: services\terminal_employee_photo_operations_v1.py
+PASS: Protected checkpoint: services\terminal_enrollment_jobs_v1.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal14_employee_delete_storage.py
+PASS: Protected checkpoint: services\terminal_enrollment_payload_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_quick_enrollment_v433.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_attendance_adapter_v37.py
+PASS: Protected checkpoint: migrations\versions\102720251_applied_qty.py
+PASS: Protected checkpoint: services\terminal_recovery_http_v2.py
+PASS: Protected checkpoint: migrations\versions\4893e0c10a2a_add_appliance_model_specs_catalog.py
+PASS: Protected checkpoint: migrations\versions\fa00164a1011_add_asset_assignments_and_assignment_.py
+PASS: Protected checkpoint: mobile_api\enrollment_policy.py
+PASS: Protected checkpoint: migrations\versions\20251108_supplier_returns.py
+PASS: Protected checkpoint: services\terminal_recovery_http_v1.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal10_recovery_resolution_v1.py
+PASS: Protected checkpoint: services\terminal_employee_delete_scope_v1.py
+PASS: Protected checkpoint: services\terminal_attendance_v1.py
+PASS: Protected checkpoint: migrations\versions\43b93daf2f26_add_appliance_color.py
+PASS: Protected checkpoint: services\terminal_enrollment_transaction_v1.py
+PASS: Protected checkpoint: services\terminal_employee_photo_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_attestation_challenge_v37.py
+PASS: Protected checkpoint: services\terminal_employee_delete_policy_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_rate_limit_v26.py
+PASS: Protected checkpoint: services\terminal_scanner_inventory_http_v1.py
+PASS: Protected checkpoint: migrations\versions\20260411_add_retry_fields_to_email_outbox.py
+PASS: Protected checkpoint: migrations\versions\b2c04705d903_add_issued_batch_table_and_batch_id_fk.py
+PASS: Protected checkpoint: services\terminal_storage_v1.py
+PASS: Protected checkpoint: services\terminal_recovery_proof_v1.py
+PASS: Protected checkpoint: services\terminal_activation_challenge_v1.py
+PASS: Protected checkpoint: services\terminal_attestation_v1.py
+PASS: Protected checkpoint: services\terminal_employee_delete_confirmation_v1.py
+PASS: Protected checkpoint: services\terminal_admin_session_binding_v1.py
+PASS: Protected checkpoint: migrations\versions\10132025_add_attachment_path_to_goods_receipts.py
+PASS: Protected checkpoint: services\terminal_admin_v1.py
+PASS: Protected checkpoint: mobile_api\device_registry.py
+PASS: Protected checkpoint: migrations\versions\87dc3aa9b0c4_add_appliance_issue_and_movement.py
+PASS: Protected checkpoint: services\terminal_employee_delete_approval_v1.py
+PASS: Protected checkpoint: migrations\versions\28245b15c982_add_warehouse_and_permission_foundation.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal06_session_revocation_v1.py
+PASS: Protected checkpoint: services\terminal_admin_scanner_safety_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_idempotency_v37.py
+PASS: Protected checkpoint: services\terminal_attendance_http_v1.py
+PASS: Protected checkpoint: services\terminal_activation_http_v1.py
+PASS: Protected checkpoint: migrations\versions\673e135df7d2_add_warehouse_to_work_order_parts.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal01_fingerprint_terminal_v1.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal07_session_replay_ledger_v1.py
+PASS: Protected checkpoint: mobile_api\device_signatures.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_unified_attestation_v37.py
+PASS: Protected checkpoint: migrations\versions\43d42458ba81_add_supplier_return_reconciliation_.py
+PASS: Protected checkpoint: migrations\versions\20251214_add_po_and_invoice_fields.py
+PASS: Protected checkpoint: services\terminal_registration_http_v1.py
+PASS: Protected checkpoint: services\terminal_enrollment_operations_v1.py
+PASS: Protected checkpoint: services\terminal_maintenance_recovery_v1.py
+PASS: Protected checkpoint: migrations\versions\c26a1024pay8_payroll_cancellation_audit.py
+PASS: Protected checkpoint: mobile_api\pending_enrollment_v2.py
+PASS: Protected checkpoint: services\terminal_scanner_inventory_runtime_v1.py
+PASS: Protected checkpoint: migrations\versions\20251030_extra_expenses.py
+PASS: Protected checkpoint: app.py
+PASS: Protected checkpoint: services\terminal_employee_policy_http_v1.py
+PASS: Protected checkpoint: migrations\versions\bce4b147ac5a_add_quantity_to_tool_movements.py
+PASS: Protected checkpoint: services\terminal_employee_photo_audit_v1.py
+PASS: Protected checkpoint: services\terminal_recovery_admission_v1.py
+PASS: Protected checkpoint: services\terminal_recovery_approval_v1.py
+PASS: Protected checkpoint: migrations\versions\739b7f1d176a_link_supplier_return_item_to_issued_part_record.py
+PASS: Protected checkpoint: services\terminal_employee_read_bridge_v1.py
+PASS: Protected checkpoint: migrations\versions\20251208_add_insurance_supplied_flags.py
+PASS: Protected checkpoint: services\terminal_shift_summary_erp_v1.py
+PASS: Protected checkpoint: services\terminal_activation_persistent_guard_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_security_v37.py
+PASS: Protected checkpoint: services\terminal_enrollment_http_v2.py
+PASS: Protected checkpoint: migrations\versions\d26b1104mob1_mobile_device_registry.py
+PASS: Protected checkpoint: migrations\versions\e26b1104mob2_mobile_device_crypto_v3.py
+PASS: Protected checkpoint: migrations\versions\20251221_add_indexes_for_wo_and_issued.py
+PASS: Protected checkpoint: mobile_api\mobile_attestation_v433.py
+PASS: Protected checkpoint: mobile_api\geofence.py
+PASS: Protected checkpoint: migrations\versions\50ce3abeb7be_add_tools_system.py
+PASS: Protected checkpoint: migrations\versions\20260103_add_wo_audit_created_updated_by.py
+PASS: Protected checkpoint: migrations\versions\20251124_add_tech_note_to_supplier_return_item.py
+PASS: Protected checkpoint: services\terminal_scanner_management_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_key_rotation_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_geofence_v37.py
+PASS: Protected checkpoint: migrations\versions\ab9ee67cc6c1_add_appliance_inventory_core.py
+PASS: Protected checkpoint: migrations\versions\6e8ac2df9352_add_appliance_repair_order.py
+PASS: Protected checkpoint: services\terminal_transaction_v1.py
+PASS: Protected checkpoint: services\terminal_session_crypto_v1.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal11_recovery_approval_v1.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal15_inventory_request.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_attestation_verify_v37.py
+PASS: Protected checkpoint: services\terminal_maintenance_admin_v1.py
+PASS: Protected checkpoint: services\terminal_employee_delete_attendance_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_api_v37.py
+PASS: Protected checkpoint: mobile_api\atomic_enrollment_v1.py
+PASS: Protected checkpoint: migrations\versions\f26b1104mob3_mobile_enrollment_audit.py
+PASS: Protected checkpoint: services\terminal_catalog_http_v1.py
+PASS: Protected checkpoint: migrations\versions\20260201_add_job_reservation.py
+PASS: Protected checkpoint: migrations\versions\11072025_add_stock.py
+PASS: Protected checkpoint: migrations\versions\cb7e71206e30_add_appliance_receiving_void_audit_.py
+PASS: Protected checkpoint: migrations\versions\fb55c44e6b4e_merge_heads.py
+PASS: Protected checkpoint: services\terminal_scanner_inventory_payload_v1.py
+PASS: Protected checkpoint: mobile_api\__init__.py
+PASS: Protected checkpoint: mobile_api\mobile_attestation_trust_v433.py
+PASS: Protected checkpoint: mobile_api\enrollment_service_v1.py
+PASS: Protected checkpoint: migrations\versions\20260219_add_cost_link_to_issued_part_record.py
+PASS: Protected checkpoint: mobile_api\mobile_offline_request_v435.py
+PASS: Protected checkpoint: migrations\versions\20260410_add_email_outbox_first_confirm.py
+PASS: Protected checkpoint: services\terminal_admin_employee_operations_v1.py
+PASS: Protected checkpoint: migrations\versions\da0dc262ace1_add_technician_id_to_work_orders_and_.py
+PASS: Protected checkpoint: services\terminal_admin_session_v1.py
+PASS: Protected checkpoint: services\terminal_employee_maintenance_authorization_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_attestation_diagnostic_v3753.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_bridge_v384.py
+PASS: Protected checkpoint: services\terminal_enrollment_runtime_v1.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal03_recovery_storage_v1.py
+PASS: Protected checkpoint: migrations\versions\c07f2122b00f_merge_heads.py
+PASS: Protected checkpoint: mobile_api\activation_v22.py
+PASS: Protected checkpoint: services\terminal_employee_runtime_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_attestation_http_v37.py
+PASS: Protected checkpoint: migrations\versions\20251126_add_consumed_job_ref.py
+PASS: Protected checkpoint: migrations\versions\c26a1024pay2_payroll_status_history.py
+PASS: Protected checkpoint: services\terminal_trust_administration_v1.py
+PASS: Protected checkpoint: services\erp_permission_registry.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_offline_signature_v37.py
+PASS: Protected checkpoint: migrations\versions\13278e3c9f46_add_appliance_stock_class.py
+PASS: Protected checkpoint: services\terminal_activation_authorization_v1.py
+PASS: Protected checkpoint: services\terminal_authorization_v1.py
+PASS: Protected checkpoint: services\terminal_enrollment_unified_v1.py
+PASS: Protected checkpoint: services\terminal_admin_employee_catalog_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_shift_adapter_v37.py
+PASS: Protected checkpoint: migrations\versions\854efa97974c_add_warehouse_to_work_order_parts.py
+PASS: Protected checkpoint: migrations\versions\a2b60dbcddfd_add_tech_confirmation_fields_to_issued_.py
+PASS: Protected checkpoint: services\terminal_admin_replacement_continuation_v1.py
+PASS: Protected checkpoint: mobile_api\enrollment_token_v28.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_key_activation_v404.py
+PASS: Protected checkpoint: mobile_api\pending_enrollment_v21.py
+PASS: Protected checkpoint: services\terminal_session_runtime_guard_v1.py
+PASS: Protected checkpoint: services\terminal_activation_coordinator_v1.py
+PASS: Protected checkpoint: services\terminal_employee_delete_storage_v1.py
+PASS: Protected checkpoint: migrations\versions\9f2c1a7b4d10_add_supplier_statement_line_components.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal_nativeadmin01.py
+PASS: Protected checkpoint: services\terminal_session_schema_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_quick_routes_v433.py
+PASS: Protected checkpoint: services\terminal_erp_bridge_v1.py
+PASS: Protected checkpoint: mobile_api\replacement_policy_v4379.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_biometric_gate_v37.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_offline_v37.py
+PASS: Protected checkpoint: mobile_api\mobile_session_v369.py
+PASS: Protected checkpoint: services\terminal_enrollment_http_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_atomic_v37.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_attestation_asn1_v37.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_guard_v37.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal13_scanner_inventory.py
+PASS: Protected checkpoint: migrations\versions\c26a1024pay9_payroll_corrections.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_recovery_authorization_v1.py
+PASS: Protected checkpoint: services\terminal_maintenance_http_v1.py
+PASS: Protected checkpoint: services\terminal_employee_delete_intent_v1.py
+PASS: Protected checkpoint: migrations\versions\c31f4a2e9d70_appliance_manual_work_order_reference.py
+PASS: Protected checkpoint: mobile_api\replacement_transaction_v4379.py
+PASS: Protected checkpoint: services\terminal_maintenance_payload_v1.py
+PASS: Protected checkpoint: migrations\versions\c26a1024pay1_payroll_rate_history.py
+PASS: Protected checkpoint: services\terminal_session_http_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_auth_registry_v37.py
+PASS: Protected checkpoint: services\terminal_employee_delete_dispatch_v1.py
+PASS: Protected checkpoint: services\terminal_scanner_management_http_v1.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal09_enrollment_storage_v1.py
+PASS: Protected checkpoint: services\terminal_enrollment_admin_v1.py
+PASS: Protected checkpoint: services\terminal_maintenance_approval_v1.py
+PASS: Protected checkpoint: services\terminal_session_service_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_cert_chain_v37.py
+PASS: Protected checkpoint: services\terminal_maintenance_schema_v1.py
+PASS: Protected checkpoint: services\terminal_activation_erp_v1.py
+PASS: Protected checkpoint: migrations\versions\20260214_add_work_order_audit.py
+PASS: Protected checkpoint: services\terminal_enrollment_intent_v1.py
+PASS: Protected checkpoint: services\terminal_device_trust_v1.py
+PASS: Protected checkpoint: mobile_api\geofence_admin_v37.py
+PASS: Protected checkpoint: migrations\versions\20251126_add_issued_consumption_log.py
+PASS: Protected checkpoint: services\terminal_recovery_completion_v1.py
+PASS: Protected checkpoint: mobile_api\employee_auth_v2.py
+PASS: Protected checkpoint: migrations\versions\20260307_add_goods_receipts_updated_audit.py
+PASS: Protected checkpoint: services\terminal_enrollment_resolution_v1.py
+PASS: Protected checkpoint: services\terminal_recovery_admin_v1.py
+PASS: Protected checkpoint: services\terminal_attendance_payload_v1.py
+PASS: Protected checkpoint: migrations\versions\10122025_add_receiving_table.py
+PASS: Protected checkpoint: migrations\versions\2449cf189f88_add_supplier_statement_invoice_.py
+PASS: Protected checkpoint: mobile_api\contracts.py
+PASS: Protected checkpoint: mobile_api\mobile_attestation_policy_v433.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_offline_guard_v37.py
+PASS: Protected checkpoint: migrations\versions\20260131_add_return_destination_meta.py
+PASS: Protected checkpoint: services\terminal_activation_v1.py
+PASS: Protected checkpoint: services\terminal_enrollment_payload_v2.py
+PASS: Protected checkpoint: services\terminal_recovery_get_v1.py
+PASS: Protected checkpoint: mobile_api\enrollment_api_v1.py
+PASS: Protected checkpoint: migrations\versions\20251215_add_inv_ref_to_issued_part_record.py
+PASS: Protected checkpoint: migrations\versions\a91f36d4c7b2_add_statement_component_type.py
+PASS: Protected checkpoint: migrations\versions\wccrterminal12_scanner_maintenance.py
+PASS: Protected checkpoint: migrations\versions\48e9f313dce8_add_goods_receipts_and_goods_receipt_.py
+PASS: Protected checkpoint: migrations\versions\c26a1027ca12_employee_california_rules.py
+PASS: Protected checkpoint: services\terminal_activation_trust_bridge_v1.py
+PASS: Protected checkpoint: migrations\versions\dccaf46c9bac_pre_drop_v_parts_search.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_registration_v373.py
+PASS: Protected checkpoint: services\terminal_employee_status_v1.py
+PASS: Protected checkpoint: migrations\versions\1c799d3a6825_technician_receipts_receipts_table.py
+PASS: Protected checkpoint: services\terminal_employee_delete_router_v1.py
+PASS: Protected checkpoint: mobile_api\employee_http_v25.py
+PASS: Protected checkpoint: services\terminal_slot_allocator_v2.py
+PASS: Protected checkpoint: services\terminal_session_authorization_v1.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_google_trust_v37.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_verified_activation_v405.py
+PASS: Protected checkpoint: migrations\versions\20260403_add_note_to_work_orders.py
+PASS: Protected checkpoint: mobile_api\mobile_quick_login_v433.py
+PASS: Protected checkpoint: services\terminal_admin_identity_v1.py
+PASS: Protected checkpoint: services\terminal_enrollment_binding_v1.py
+PASS: Protected checkpoint: services\terminal_activation_recovery_v1.py
+PASS: Protected checkpoint: services\terminal_activation_gateway_v1.py
+PASS: Protected checkpoint: migrations\versions\c26a1024pay10_payroll_active_dates.py
+PASS: Protected checkpoint: migrations\versions\097c8034d48e_add_quantity_to_tool_assets.py
+PASS: Protected checkpoint: migrations\versions\20260219_add_receiving_lot_costs.py
+PASS: Protected checkpoint: services\terminal_enrollment_allocator_v1.py
+PASS: Protected checkpoint: mobile_api\geofence_mobile_api_v37.py
+PASS: Protected checkpoint: services\terminal_employee_policy_write_v1.py
+PASS: Protected checkpoint: migrations\versions\ffea2646ab9d_add_invoice_number_and_location_to_.py
+PASS: Protected checkpoint: migrations\versions\20251124_supplier_return_tech_note.py
+PASS: Protected checkpoint: mobile_api\mobile_clock_integrated_v37.py
+PASS: Installed SHA256: terminal_admin_http_v1.py
+PASS: Installed syntax: terminal_admin_http_v1.py
+PASS: Installed SHA256: enrollment_http_v27.py
+PASS: Installed syntax: enrollment_http_v27.py
+
+CORE 6: FINAL SOURCE PROTECTION
+PASS: Protected source unchanged: services\terminal_session_policy_v1.py
+PASS: Protected source unchanged: services\terminal_enrollment_completion_v1.py
+PASS: Protected source unchanged: services\terminal_maintenance_policy_v1.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal05_session_storage_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_auth_proof_v37.py
+PASS: Protected source unchanged: migrations\versions\20260414_link_supplier_return_to_reports.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal02_activation_security.py
+PASS: Protected source unchanged: services\terminal_inventory_request_v1.py
+PASS: Protected source unchanged: services\terminal_permission_registry_v1.py
+PASS: Protected source unchanged: migrations\versions\20251010_add_ordered_date_to_wop.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal08_global_session_policy_v1.py
+PASS: Protected source unchanged: mobile_api\geofence_policy_v37.py
+PASS: Protected source unchanged: services\terminal_employee_delete_persistence_v1.py
+PASS: Protected source unchanged: services\terminal_employee_delete_recovery_v1.py
+PASS: Protected source unchanged: services\terminal_shift_summary_v1.py
+PASS: Protected source unchanged: services\terminal_catalog_v1.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal04_recovery_admission_v1.py
+PASS: Protected source unchanged: migrations\versions\8e50ed0a9440_add_work_order_edit_session.py
+PASS: Protected source unchanged: migrations\versions\b7c4e2a91f30_add_rereceive_existing_appliance_link.py
+PASS: Protected source unchanged: mobile_api\device_crypto_v2.py
+PASS: Protected source unchanged: services\terminal_employee_photo_operations_v1.py
+PASS: Protected source unchanged: services\terminal_enrollment_jobs_v1.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal14_employee_delete_storage.py
+PASS: Protected source unchanged: services\terminal_enrollment_payload_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_quick_enrollment_v433.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_attendance_adapter_v37.py
+PASS: Protected source unchanged: migrations\versions\102720251_applied_qty.py
+PASS: Protected source unchanged: services\terminal_recovery_http_v2.py
+PASS: Protected source unchanged: migrations\versions\4893e0c10a2a_add_appliance_model_specs_catalog.py
+PASS: Protected source unchanged: migrations\versions\fa00164a1011_add_asset_assignments_and_assignment_.py
+PASS: Protected source unchanged: mobile_api\enrollment_policy.py
+PASS: Protected source unchanged: migrations\versions\20251108_supplier_returns.py
+PASS: Protected source unchanged: services\terminal_recovery_http_v1.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal10_recovery_resolution_v1.py
+PASS: Protected source unchanged: services\terminal_employee_delete_scope_v1.py
+PASS: Protected source unchanged: services\terminal_attendance_v1.py
+PASS: Protected source unchanged: migrations\versions\43b93daf2f26_add_appliance_color.py
+PASS: Protected source unchanged: services\terminal_enrollment_transaction_v1.py
+PASS: Protected source unchanged: services\terminal_employee_photo_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_attestation_challenge_v37.py
+PASS: Protected source unchanged: services\terminal_employee_delete_policy_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_rate_limit_v26.py
+PASS: Protected source unchanged: services\terminal_scanner_inventory_http_v1.py
+PASS: Protected source unchanged: migrations\versions\20260411_add_retry_fields_to_email_outbox.py
+PASS: Protected source unchanged: migrations\versions\b2c04705d903_add_issued_batch_table_and_batch_id_fk.py
+PASS: Protected source unchanged: services\terminal_storage_v1.py
+PASS: Protected source unchanged: services\terminal_recovery_proof_v1.py
+PASS: Protected source unchanged: services\terminal_activation_challenge_v1.py
+PASS: Protected source unchanged: services\terminal_attestation_v1.py
+PASS: Protected source unchanged: services\terminal_employee_delete_confirmation_v1.py
+PASS: Protected source unchanged: services\terminal_admin_session_binding_v1.py
+PASS: Protected source unchanged: migrations\versions\10132025_add_attachment_path_to_goods_receipts.py
+PASS: Protected source unchanged: services\terminal_admin_v1.py
+PASS: Protected source unchanged: mobile_api\device_registry.py
+PASS: Protected source unchanged: migrations\versions\87dc3aa9b0c4_add_appliance_issue_and_movement.py
+PASS: Protected source unchanged: services\terminal_employee_delete_approval_v1.py
+PASS: Protected source unchanged: migrations\versions\28245b15c982_add_warehouse_and_permission_foundation.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal06_session_revocation_v1.py
+PASS: Protected source unchanged: services\terminal_admin_scanner_safety_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_idempotency_v37.py
+PASS: Protected source unchanged: services\terminal_attendance_http_v1.py
+PASS: Protected source unchanged: services\terminal_activation_http_v1.py
+PASS: Protected source unchanged: migrations\versions\673e135df7d2_add_warehouse_to_work_order_parts.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal01_fingerprint_terminal_v1.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal07_session_replay_ledger_v1.py
+PASS: Protected source unchanged: mobile_api\device_signatures.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_unified_attestation_v37.py
+PASS: Protected source unchanged: migrations\versions\43d42458ba81_add_supplier_return_reconciliation_.py
+PASS: Protected source unchanged: migrations\versions\20251214_add_po_and_invoice_fields.py
+PASS: Protected source unchanged: services\terminal_registration_http_v1.py
+PASS: Protected source unchanged: services\terminal_enrollment_operations_v1.py
+PASS: Protected source unchanged: services\terminal_maintenance_recovery_v1.py
+PASS: Protected source unchanged: migrations\versions\c26a1024pay8_payroll_cancellation_audit.py
+PASS: Protected source unchanged: mobile_api\pending_enrollment_v2.py
+PASS: Protected source unchanged: services\terminal_scanner_inventory_runtime_v1.py
+PASS: Protected source unchanged: migrations\versions\20251030_extra_expenses.py
+PASS: Protected source unchanged: app.py
+PASS: Protected source unchanged: services\terminal_employee_policy_http_v1.py
+PASS: Protected source unchanged: migrations\versions\bce4b147ac5a_add_quantity_to_tool_movements.py
+PASS: Protected source unchanged: services\terminal_employee_photo_audit_v1.py
+PASS: Protected source unchanged: services\terminal_recovery_admission_v1.py
+PASS: Protected source unchanged: services\terminal_recovery_approval_v1.py
+PASS: Protected source unchanged: migrations\versions\739b7f1d176a_link_supplier_return_item_to_issued_part_record.py
+PASS: Protected source unchanged: services\terminal_employee_read_bridge_v1.py
+PASS: Protected source unchanged: migrations\versions\20251208_add_insurance_supplied_flags.py
+PASS: Protected source unchanged: services\terminal_shift_summary_erp_v1.py
+PASS: Protected source unchanged: services\terminal_activation_persistent_guard_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_security_v37.py
+PASS: Protected source unchanged: services\terminal_enrollment_http_v2.py
+PASS: Protected source unchanged: migrations\versions\d26b1104mob1_mobile_device_registry.py
+PASS: Protected source unchanged: migrations\versions\e26b1104mob2_mobile_device_crypto_v3.py
+PASS: Protected source unchanged: migrations\versions\20251221_add_indexes_for_wo_and_issued.py
+PASS: Protected source unchanged: mobile_api\mobile_attestation_v433.py
+PASS: Protected source unchanged: mobile_api\geofence.py
+PASS: Protected source unchanged: migrations\versions\50ce3abeb7be_add_tools_system.py
+PASS: Protected source unchanged: migrations\versions\20260103_add_wo_audit_created_updated_by.py
+PASS: Protected source unchanged: migrations\versions\20251124_add_tech_note_to_supplier_return_item.py
+PASS: Protected source unchanged: services\terminal_scanner_management_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_key_rotation_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_geofence_v37.py
+PASS: Protected source unchanged: migrations\versions\ab9ee67cc6c1_add_appliance_inventory_core.py
+PASS: Protected source unchanged: migrations\versions\6e8ac2df9352_add_appliance_repair_order.py
+PASS: Protected source unchanged: services\terminal_transaction_v1.py
+PASS: Protected source unchanged: services\terminal_session_crypto_v1.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal11_recovery_approval_v1.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal15_inventory_request.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_attestation_verify_v37.py
+PASS: Protected source unchanged: services\terminal_maintenance_admin_v1.py
+PASS: Protected source unchanged: services\terminal_employee_delete_attendance_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_api_v37.py
+PASS: Protected source unchanged: mobile_api\atomic_enrollment_v1.py
+PASS: Protected source unchanged: migrations\versions\f26b1104mob3_mobile_enrollment_audit.py
+PASS: Protected source unchanged: services\terminal_catalog_http_v1.py
+PASS: Protected source unchanged: migrations\versions\20260201_add_job_reservation.py
+PASS: Protected source unchanged: migrations\versions\11072025_add_stock.py
+PASS: Protected source unchanged: migrations\versions\cb7e71206e30_add_appliance_receiving_void_audit_.py
+PASS: Protected source unchanged: migrations\versions\fb55c44e6b4e_merge_heads.py
+PASS: Protected source unchanged: services\terminal_scanner_inventory_payload_v1.py
+PASS: Protected source unchanged: mobile_api\__init__.py
+PASS: Protected source unchanged: mobile_api\mobile_attestation_trust_v433.py
+PASS: Protected source unchanged: mobile_api\enrollment_service_v1.py
+PASS: Protected source unchanged: migrations\versions\20260219_add_cost_link_to_issued_part_record.py
+PASS: Protected source unchanged: mobile_api\mobile_offline_request_v435.py
+PASS: Protected source unchanged: migrations\versions\20260410_add_email_outbox_first_confirm.py
+PASS: Protected source unchanged: services\terminal_admin_employee_operations_v1.py
+PASS: Protected source unchanged: migrations\versions\da0dc262ace1_add_technician_id_to_work_orders_and_.py
+PASS: Protected source unchanged: services\terminal_admin_session_v1.py
+PASS: Protected source unchanged: services\terminal_employee_maintenance_authorization_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_attestation_diagnostic_v3753.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_bridge_v384.py
+PASS: Protected source unchanged: services\terminal_enrollment_runtime_v1.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal03_recovery_storage_v1.py
+PASS: Protected source unchanged: migrations\versions\c07f2122b00f_merge_heads.py
+PASS: Protected source unchanged: mobile_api\activation_v22.py
+PASS: Protected source unchanged: services\terminal_employee_runtime_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_attestation_http_v37.py
+PASS: Protected source unchanged: migrations\versions\20251126_add_consumed_job_ref.py
+PASS: Protected source unchanged: migrations\versions\c26a1024pay2_payroll_status_history.py
+PASS: Protected source unchanged: services\terminal_trust_administration_v1.py
+PASS: Protected source unchanged: services\erp_permission_registry.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_offline_signature_v37.py
+PASS: Protected source unchanged: migrations\versions\13278e3c9f46_add_appliance_stock_class.py
+PASS: Protected source unchanged: services\terminal_activation_authorization_v1.py
+PASS: Protected source unchanged: services\terminal_authorization_v1.py
+PASS: Protected source unchanged: services\terminal_enrollment_unified_v1.py
+PASS: Protected source unchanged: services\terminal_admin_employee_catalog_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_shift_adapter_v37.py
+PASS: Protected source unchanged: migrations\versions\854efa97974c_add_warehouse_to_work_order_parts.py
+PASS: Protected source unchanged: migrations\versions\a2b60dbcddfd_add_tech_confirmation_fields_to_issued_.py
+PASS: Protected source unchanged: services\terminal_admin_replacement_continuation_v1.py
+PASS: Protected source unchanged: mobile_api\enrollment_token_v28.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_key_activation_v404.py
+PASS: Protected source unchanged: mobile_api\pending_enrollment_v21.py
+PASS: Protected source unchanged: services\terminal_session_runtime_guard_v1.py
+PASS: Protected source unchanged: services\terminal_activation_coordinator_v1.py
+PASS: Protected source unchanged: services\terminal_employee_delete_storage_v1.py
+PASS: Protected source unchanged: migrations\versions\9f2c1a7b4d10_add_supplier_statement_line_components.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal_nativeadmin01.py
+PASS: Protected source unchanged: services\terminal_session_schema_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_quick_routes_v433.py
+PASS: Protected source unchanged: services\terminal_erp_bridge_v1.py
+PASS: Protected source unchanged: mobile_api\replacement_policy_v4379.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_biometric_gate_v37.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_offline_v37.py
+PASS: Protected source unchanged: mobile_api\mobile_session_v369.py
+PASS: Protected source unchanged: services\terminal_enrollment_http_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_atomic_v37.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_attestation_asn1_v37.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_guard_v37.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal13_scanner_inventory.py
+PASS: Protected source unchanged: migrations\versions\c26a1024pay9_payroll_corrections.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_recovery_authorization_v1.py
+PASS: Protected source unchanged: services\terminal_maintenance_http_v1.py
+PASS: Protected source unchanged: services\terminal_employee_delete_intent_v1.py
+PASS: Protected source unchanged: migrations\versions\c31f4a2e9d70_appliance_manual_work_order_reference.py
+PASS: Protected source unchanged: mobile_api\replacement_transaction_v4379.py
+PASS: Protected source unchanged: services\terminal_maintenance_payload_v1.py
+PASS: Protected source unchanged: migrations\versions\c26a1024pay1_payroll_rate_history.py
+PASS: Protected source unchanged: services\terminal_session_http_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_auth_registry_v37.py
+PASS: Protected source unchanged: services\terminal_employee_delete_dispatch_v1.py
+PASS: Protected source unchanged: services\terminal_scanner_management_http_v1.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal09_enrollment_storage_v1.py
+PASS: Protected source unchanged: services\terminal_enrollment_admin_v1.py
+PASS: Protected source unchanged: services\terminal_maintenance_approval_v1.py
+PASS: Protected source unchanged: services\terminal_session_service_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_cert_chain_v37.py
+PASS: Protected source unchanged: services\terminal_maintenance_schema_v1.py
+PASS: Protected source unchanged: services\terminal_activation_erp_v1.py
+PASS: Protected source unchanged: migrations\versions\20260214_add_work_order_audit.py
+PASS: Protected source unchanged: services\terminal_enrollment_intent_v1.py
+PASS: Protected source unchanged: services\terminal_device_trust_v1.py
+PASS: Protected source unchanged: mobile_api\geofence_admin_v37.py
+PASS: Protected source unchanged: migrations\versions\20251126_add_issued_consumption_log.py
+PASS: Protected source unchanged: services\terminal_recovery_completion_v1.py
+PASS: Protected source unchanged: mobile_api\employee_auth_v2.py
+PASS: Protected source unchanged: migrations\versions\20260307_add_goods_receipts_updated_audit.py
+PASS: Protected source unchanged: services\terminal_enrollment_resolution_v1.py
+PASS: Protected source unchanged: services\terminal_recovery_admin_v1.py
+PASS: Protected source unchanged: services\terminal_attendance_payload_v1.py
+PASS: Protected source unchanged: migrations\versions\10122025_add_receiving_table.py
+PASS: Protected source unchanged: migrations\versions\2449cf189f88_add_supplier_statement_invoice_.py
+PASS: Protected source unchanged: mobile_api\contracts.py
+PASS: Protected source unchanged: mobile_api\mobile_attestation_policy_v433.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_offline_guard_v37.py
+PASS: Protected source unchanged: migrations\versions\20260131_add_return_destination_meta.py
+PASS: Protected source unchanged: services\terminal_activation_v1.py
+PASS: Protected source unchanged: services\terminal_enrollment_payload_v2.py
+PASS: Protected source unchanged: services\terminal_recovery_get_v1.py
+PASS: Protected source unchanged: mobile_api\enrollment_api_v1.py
+PASS: Protected source unchanged: migrations\versions\20251215_add_inv_ref_to_issued_part_record.py
+PASS: Protected source unchanged: migrations\versions\a91f36d4c7b2_add_statement_component_type.py
+PASS: Protected source unchanged: migrations\versions\wccrterminal12_scanner_maintenance.py
+PASS: Protected source unchanged: migrations\versions\48e9f313dce8_add_goods_receipts_and_goods_receipt_.py
+PASS: Protected source unchanged: migrations\versions\c26a1027ca12_employee_california_rules.py
+PASS: Protected source unchanged: services\terminal_activation_trust_bridge_v1.py
+PASS: Protected source unchanged: migrations\versions\dccaf46c9bac_pre_drop_v_parts_search.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_registration_v373.py
+PASS: Protected source unchanged: services\terminal_employee_status_v1.py
+PASS: Protected source unchanged: migrations\versions\1c799d3a6825_technician_receipts_receipts_table.py
+PASS: Protected source unchanged: services\terminal_employee_delete_router_v1.py
+PASS: Protected source unchanged: mobile_api\employee_http_v25.py
+PASS: Protected source unchanged: services\terminal_slot_allocator_v2.py
+PASS: Protected source unchanged: services\terminal_session_authorization_v1.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_google_trust_v37.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_verified_activation_v405.py
+PASS: Protected source unchanged: migrations\versions\20260403_add_note_to_work_orders.py
+PASS: Protected source unchanged: mobile_api\mobile_quick_login_v433.py
+PASS: Protected source unchanged: services\terminal_admin_identity_v1.py
+PASS: Protected source unchanged: services\terminal_enrollment_binding_v1.py
+PASS: Protected source unchanged: services\terminal_activation_recovery_v1.py
+PASS: Protected source unchanged: services\terminal_activation_gateway_v1.py
+PASS: Protected source unchanged: migrations\versions\c26a1024pay10_payroll_active_dates.py
+PASS: Protected source unchanged: migrations\versions\097c8034d48e_add_quantity_to_tool_assets.py
+PASS: Protected source unchanged: migrations\versions\20260219_add_receiving_lot_costs.py
+PASS: Protected source unchanged: services\terminal_enrollment_allocator_v1.py
+PASS: Protected source unchanged: mobile_api\geofence_mobile_api_v37.py
+PASS: Protected source unchanged: services\terminal_employee_policy_write_v1.py
+PASS: Protected source unchanged: migrations\versions\ffea2646ab9d_add_invoice_number_and_location_to_.py
+PASS: Protected source unchanged: migrations\versions\20251124_supplier_return_tech_note.py
+PASS: Protected source unchanged: mobile_api\mobile_clock_integrated_v37.py
+PASS: Final installed checkpoint: terminal_admin_http_v1.py
+INSTALLED FILE: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\services\terminal_admin_http_v1.py
+SHA256 BEFORE: A1D64CA90EE797EB5303A4517006BF4A27E615763BA4719EA38A385F8D70508F
+SHA256 AFTER: D60D878035DAC2A8DB4AEB714424831F81D4E8FEC9F8F171B5B353439988FF85
+PASS: Final installed checkpoint: enrollment_http_v27.py
+INSTALLED FILE: C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\mobile_api\enrollment_http_v27.py
+SHA256 BEFORE: 95D0FEF36C6B5EA0406F1C24DAE0B67684ABBE2AAC558BCC55ED0AE656C05205
+SHA256 AFTER: DF7675D9396CAE77C33B914E8031AC4349091CB5F02957B9051D879A8A6692C1
+============================================================================
+SIGNED TEST CHECKPOINT: PASS
+EXACT TWO-FILE PACKAGE: PASS
+VERIFIED BACKUPS: PASS
+PRODUCTION SOURCE INSTALLATION: PASS
+PROTECTED SOURCE VERIFICATION: PASS
+PRODUCTION DATABASE ACCESSED: NO
+ERP RESTART REQUIRED: YES
+LIVE ACTIVITY VERIFICATION: PENDING
+ANDROID MODIFIED: NO
+RESULT: STEP 24.9A.2 PASS
+============================================================================

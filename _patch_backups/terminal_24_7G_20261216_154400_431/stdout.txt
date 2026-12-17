@@ -1,0 +1,360 @@
+PASS: Exact final HTTP candidate
+PASS: Actual transaction guard selected
+PASS: Unique existing ECDSA request helper
+
+SIGNED REQUEST HELPER:
+def send(action, payload, **kwargs):
+    return execute(action, signed_request(action, payload, **kwargs))
+
+FIXTURE TRANSACTION DEFINITIONS:
+def _transaction(self, operation):
+        assert not self.conn.in_transaction
+        self.conn.execute('BEGIN IMMEDIATE')
+        try:
+            result = operation()
+            assert self.conn.in_transaction
+            self.conn.commit()
+            return result
+        except BaseException:
+            self.conn.rollback()
+            raise
+PASS: Fresh isolated concurrency database
+
+CORE 1: CONCURRENT ACTUAL TRANSACTIONS
+PASS: First actual SQLite transaction active
+PASS: Second independent connection ready
+PASS: Second operation waits for first commit
+PASS: First transaction committed
+PASS: Second actual SQLite transaction active
+PASS: Second transaction sees committed first operation
+PASS: Second transaction committed
+PASS: Concurrent workers completed
+PASS: No concurrency exceptions: []
+PASS: Transaction execution and commit order preserved
+PASS: Both transaction results returned
+
+CORE 2: CONCURRENT DATABASE INTEGRITY
+PASS: Both committed operations persisted exactly once
+PASS: SQLite integrity
+PASS: SQLite foreign key integrity
+
+CORE 3: HTTP LOCK SCOPE
+    def execute(self, conn, data, action):
+
+        sessions = self.sessions
+
+        # The session lock serializes administrative
+        # state changes through the signed transaction.
+
+        with sessions._lock:
+
+            entered = False
+            verified_uid = None
+            activity_completed = False
+
+            original_guard = (
+                GuardedTerminalSessionAuthorization
+            )
+
+            # No global monkey patch is used.
+            # Both legacy and native actions use the
+            # same transaction boundary.
+
+            crypto.require(action in ACTIONS)
+            crypto.require(type(data) is dict)
+
+            request = dict(data)
+            expected_action = ACTIONS[action]
+
+            crypto.require(
+                request.get("action") == expected_action
+            )
+
+            def operation(
+                connection,
+                context,
+                signed_payload,
+            ):
+
+                nonlocal entered
+                nonlocal verified_uid
+                nonlocal activity_completed
+
+                crypto.require(
+                    connection is conn
+                    and connection.in_transaction
+                    and isinstance(context, dict)
+                )
+
+                for field in (
+                    "terminal_uid",
+                    "scanner_uid",
+                    "key_id",
+                    "session_id",
+                ):
+
+                    crypto.require(
+                        context.get(field)
+                        == request.get(field)
+                    )
+
+                crypto.require(
+                    context.get("action")
+                    == expected_action
+                )
+
+                payload = decode_signed(
+                    action,
+                    signed_payload,
+                )
+
+                active = lambda uid: (
+                    self.account_active(connection, uid)
+                )
+
+                try:
+
+                    if action == "admin.begin":
+
+                        verified_uid = context[
+                            "terminal_uid"
+                        ]
+
+                        entered = True
+
+                        return sessions.begin(
+                            context=context,
+                        )
+
+                    if action == "admin.complete":
+
+                        # A rejected or consumed challenge
+                        # must not invalidate an existing
+                        # successfully authenticated session.
+
+                        result = sessions.complete(
+                            connection,
+                            context=context,
+                            challenge=payload["challenge"],
+                            fingerprint_id=payload[
+                                "fingerprint_id"
+                            ],
+                            account_active=active,
+                        )
+
+                        # Only successful creation of a new
+                        # session permits rollback invalidation.
+
+                        verified_uid = context[
+                            "terminal_uid"
+                        ]
+
+                        entered = True
+
+                        return result
+
+                    # Authenticate the exact bound admin
+                    # token before any mutation or
+                    # rollback invalidation is permitted.
+
+                    sessions.authorize(
+                        connection,
+                        context=context,
+                        session_token=payload[
+                            "session_token"
+                        ],
+                        account_active=active,
+                        activity=False,
+                    )
+
+                    verified_uid = context[
+                        "terminal_uid"
+                    ]
+
+                    entered = True
+
+                    if action == "admin.close":
+
+                        return {
+                            "closed": sessions.close(
+                                context=context,
+                                session_token=payload[
+                                    "session_token"
+                                ],
+                            )
+                        }
+
+                    result = execute_native_operation(
+                        self,
+                        connection,
+                        context=context,
+                        action=action,
+                        payload=payload,
+                    )
+
+                    if action in NATIVE_OPERATIONS:
+
+                        sessions.authorize(
+                            connection,
+                            context=context,
+                            session_token=payload[
+                                "session_token"
+                            ],
+                            account_active=active,
+                            activity=True,
+                        )
+
+                        activity_completed = True
+
+                    return result
+
+                except (
+                    PermissionError,
+                    ValueError,
+                    TypeError,
+                ) as exc:
+
+                    raise crypto.SessionRejected(
+                        "Administration rejected"
+                    ) from exc
+
+            try:
+
+                return original_guard(conn).execute(
+                    **request,
+                    expected_action=expected_action,
+                    operation=operation,
+                )
+
+            except BaseException:
+
+                # Fail closed only after a verified
+                # operation entered the transaction.
+                # Unverified signatures and foreign
+                # tokens cannot invalidate sessions.
+
+                if entered and verified_uid is not None:
+
+                    sessions._sessions.pop(
+                        verified_uid,
+                        None,
+                    )
+
+                    sessions._challenges.pop(
+                        verified_uid,
+                        None,
+                    )
+
+                raise
+
+PASS: Actual transaction guard was not replaced
+PASS: Production unchanged: terminal_activation_authorization_v1.py
+PASS: Production unchanged: terminal_activation_challenge_v1.py
+PASS: Production unchanged: terminal_activation_coordinator_v1.py
+PASS: Production unchanged: terminal_activation_erp_v1.py
+PASS: Production unchanged: terminal_activation_gateway_v1.py
+PASS: Production unchanged: terminal_activation_http_v1.py
+PASS: Production unchanged: terminal_activation_persistent_guard_v1.py
+PASS: Production unchanged: terminal_activation_recovery_v1.py
+PASS: Production unchanged: terminal_activation_trust_bridge_v1.py
+PASS: Production unchanged: terminal_activation_v1.py
+PASS: Production unchanged: terminal_admin_employee_catalog_v1.py
+PASS: Production unchanged: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged: terminal_admin_http_v1.py
+PASS: Production unchanged: terminal_admin_identity_v1.py
+PASS: Production unchanged: terminal_admin_replacement_continuation_v1.py
+PASS: Production unchanged: terminal_admin_scanner_safety_v1.py
+PASS: Production unchanged: terminal_admin_session_binding_v1.py
+PASS: Production unchanged: terminal_admin_session_v1.py
+PASS: Production unchanged: terminal_admin_v1.py
+PASS: Production unchanged: terminal_attendance_http_v1.py
+PASS: Production unchanged: terminal_attendance_payload_v1.py
+PASS: Production unchanged: terminal_attendance_v1.py
+PASS: Production unchanged: terminal_attestation_v1.py
+PASS: Production unchanged: terminal_authorization_v1.py
+PASS: Production unchanged: terminal_catalog_http_v1.py
+PASS: Production unchanged: terminal_catalog_v1.py
+PASS: Production unchanged: terminal_device_trust_v1.py
+PASS: Production unchanged: terminal_employee_delete_approval_v1.py
+PASS: Production unchanged: terminal_employee_delete_attendance_v1.py
+PASS: Production unchanged: terminal_employee_delete_confirmation_v1.py
+PASS: Production unchanged: terminal_employee_delete_dispatch_v1.py
+PASS: Production unchanged: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged: terminal_employee_delete_persistence_v1.py
+PASS: Production unchanged: terminal_employee_delete_policy_v1.py
+PASS: Production unchanged: terminal_employee_delete_recovery_v1.py
+PASS: Production unchanged: terminal_employee_delete_router_v1.py
+PASS: Production unchanged: terminal_employee_delete_scope_v1.py
+PASS: Production unchanged: terminal_employee_delete_storage_v1.py
+PASS: Production unchanged: terminal_employee_maintenance_authorization_v1.py
+PASS: Production unchanged: terminal_employee_photo_audit_v1.py
+PASS: Production unchanged: terminal_employee_photo_operations_v1.py
+PASS: Production unchanged: terminal_employee_photo_v1.py
+PASS: Production unchanged: terminal_employee_policy_http_v1.py
+PASS: Production unchanged: terminal_employee_policy_write_v1.py
+PASS: Production unchanged: terminal_employee_read_bridge_v1.py
+PASS: Production unchanged: terminal_employee_runtime_v1.py
+PASS: Production unchanged: terminal_employee_status_v1.py
+PASS: Production unchanged: terminal_enrollment_admin_v1.py
+PASS: Production unchanged: terminal_enrollment_allocator_v1.py
+PASS: Production unchanged: terminal_enrollment_binding_v1.py
+PASS: Production unchanged: terminal_enrollment_completion_v1.py
+PASS: Production unchanged: terminal_enrollment_http_v1.py
+PASS: Production unchanged: terminal_enrollment_http_v2.py
+PASS: Production unchanged: terminal_enrollment_intent_v1.py
+PASS: Production unchanged: terminal_enrollment_jobs_v1.py
+PASS: Production unchanged: terminal_enrollment_operations_v1.py
+PASS: Production unchanged: terminal_enrollment_payload_v1.py
+PASS: Production unchanged: terminal_enrollment_payload_v2.py
+PASS: Production unchanged: terminal_enrollment_resolution_v1.py
+PASS: Production unchanged: terminal_enrollment_runtime_v1.py
+PASS: Production unchanged: terminal_enrollment_transaction_v1.py
+PASS: Production unchanged: terminal_enrollment_unified_v1.py
+PASS: Production unchanged: terminal_erp_bridge_v1.py
+PASS: Production unchanged: terminal_inventory_request_v1.py
+PASS: Production unchanged: terminal_maintenance_admin_v1.py
+PASS: Production unchanged: terminal_maintenance_approval_v1.py
+PASS: Production unchanged: terminal_maintenance_http_v1.py
+PASS: Production unchanged: terminal_maintenance_payload_v1.py
+PASS: Production unchanged: terminal_maintenance_policy_v1.py
+PASS: Production unchanged: terminal_maintenance_recovery_v1.py
+PASS: Production unchanged: terminal_maintenance_schema_v1.py
+PASS: Production unchanged: terminal_permission_registry_v1.py
+PASS: Production unchanged: terminal_recovery_admin_v1.py
+PASS: Production unchanged: terminal_recovery_admission_v1.py
+PASS: Production unchanged: terminal_recovery_approval_v1.py
+PASS: Production unchanged: terminal_recovery_completion_v1.py
+PASS: Production unchanged: terminal_recovery_get_v1.py
+PASS: Production unchanged: terminal_recovery_http_v1.py
+PASS: Production unchanged: terminal_recovery_http_v2.py
+PASS: Production unchanged: terminal_recovery_proof_v1.py
+PASS: Production unchanged: terminal_registration_http_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_http_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_payload_v1.py
+PASS: Production unchanged: terminal_scanner_inventory_runtime_v1.py
+PASS: Production unchanged: terminal_scanner_management_http_v1.py
+PASS: Production unchanged: terminal_scanner_management_v1.py
+PASS: Production unchanged: terminal_session_authorization_v1.py
+PASS: Production unchanged: terminal_session_crypto_v1.py
+PASS: Production unchanged: terminal_session_http_v1.py
+PASS: Production unchanged: terminal_session_policy_v1.py
+PASS: Production unchanged: terminal_session_runtime_guard_v1.py
+PASS: Production unchanged: terminal_session_schema_v1.py
+PASS: Production unchanged: terminal_session_service_v1.py
+PASS: Production unchanged: terminal_shift_summary_erp_v1.py
+PASS: Production unchanged: terminal_shift_summary_v1.py
+PASS: Production unchanged: terminal_slot_allocator_v2.py
+PASS: Production unchanged: terminal_storage_v1.py
+PASS: Production unchanged: terminal_transaction_v1.py
+PASS: Production unchanged: terminal_trust_administration_v1.py
+PASS: Final HTTP candidate preserved
+PASS: Original ECDSA fixture preserved
+============================================================================
+CONCURRENT SQLITE TRANSACTIONS: PASS
+ACTUAL TRANSACTION GUARD: PASS
+SESSION LOCK SERIALIZATION: PASS
+ECDSA HELPER: INSPECTED
+RUNTIME POLICY: CONTROLLED FIXTURE
+CONCURRENT SIGNED HTTP EXECUTION: PENDING
+RESULT: STEP 24.7G TRANSACTION CORE PASS
+============================================================================

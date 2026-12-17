@@ -1,0 +1,129 @@
+PASS: Patch not previously installed
+PASS: Unique source anchor: def queue_delete(
+    db, *,
+    actor_id,
+    terminal_id,
+    u
+PASS: Unique source anchor: require_authorized(db, actor_id, terminal_id)
+
+    now = int(time
+PASS: Unique source anchor: result = get_intent(db, intent_id)
+
+    except BaseException:
+PASS: Unique source anchor: def promote_verified_inventory(
+PASS: Complete candidate syntax
+PASS: Original function preserved: require
+PASS: Original function preserved: transaction
+PASS: Original function preserved: install_schema
+PASS: Original function preserved: positive
+PASS: Original function preserved: expire_waiting
+PASS: Original function preserved: get_intent
+PASS: Original function preserved: require_authorized
+PASS: Original function preserved: active_binding
+PASS: Original function preserved: require_idle
+PASS: Original function preserved: promote_verified_inventory
+PASS: Original ERP queue signature preserved
+PASS: Scope uses actual candidate intent reader
+PASS: Permission: terminal_admin_access
+PASS: Permission: revoke
+PASS: Delegated actor cannot use legacy technical authorization - no partial writes
+PASS: Unauthorized actor denied - no partial writes
+PASS: Clear all denied - no partial writes
+PASS: Missing operation cannot fall back to legacy - no partial writes
+PASS: Replacement without permissions denied - no partial writes
+PASS: Foreign employee binding denied - no partial writes
+PASS: Wrong binding denied - no partial writes
+PASS: Wrong fingerprint target denied - no partial writes
+PASS: Intent, scope and inventory created atomically
+PASS: Exact native fingerprint scope persisted
+PASS: Duplicate native queue denied - no partial writes
+PASS: Caller rollback removes all three records
+PASS: Failure injected after intent and inventory creation
+PASS: Scope failure rolls back entire queue - no partial writes
+PASS: No orphan inventory request after scope failure
+PASS: Failure injected after scope persistence
+PASS: Post-scope failure rolls back all records - no partial writes
+PASS: Permission: enroll
+PASS: Permission: replace
+PASS: Replacement operation stored explicitly
+PASS: Persisted replacement authorization valid
+PASS: Permission: replace
+PASS: Replacement permission revocation enforced
+PASS: Permission: replace
+PASS: Original ERP queue remains functional
+PASS: Legacy ERP queue does not create native scope
+PASS: Legacy replacement reason grants no native scope
+PASS: Caller transaction preserved
+PASS: Committed native scope remains durable
+PASS: SQLite integrity
+PASS: SQLite foreign keys
+PASS: Actual employee authorization adapter
+PASS: Actual delete intent reader
+PASS: Actual verified binding validator
+PASS: Actual schemas preserve caller transaction
+PASS: Registered action: terminal_admin_access
+PASS: Registered action: revoke
+PASS: Unbound intent cannot obtain native authorization
+PASS: Substituted identity rejected: authenticated_actor_id
+PASS: Substituted identity rejected: terminal_id
+PASS: Substituted identity rejected: user_id
+PASS: Substituted identity rejected: finger_slot
+PASS: Substituted identity rejected: binding_id
+PASS: Substituted identity rejected: target_id
+PASS: Substituted identity rejected: operation
+PASS: Substituted identity rejected: finger_slot
+PASS: Rejected requests created no scope
+PASS: Replacement requires additional permissions
+PASS: Exact employee fingerprint scope persisted
+PASS: Duplicate scope rejected
+PASS: Delegated deletion authorized by persisted scope
+PASS: Actor substitution denied
+PASS: Terminal substitution denied
+PASS: Clear all denied
+PASS: Immutable scope rejects update
+PASS: Immutable scope rejects deletion
+PASS: Registered action: revoke
+PASS: Permission revocation invalidates existing authorization
+PASS: Registered action: revoke
+PASS: Inactive actor invalidates authorization
+PASS: Changed intent target invalidates authorization
+PASS: Original intent identity restored
+PASS: Expired intent cannot authorize dispatch
+PASS: Replacement reason alone has no authority
+PASS: Registered action: enroll
+PASS: Registered action: replace
+PASS: Explicit replacement operation persisted
+PASS: Authorized replacement scope accepted
+PASS: Registered action: replace
+PASS: Replacement permission rechecked
+PASS: Registered action: replace
+PASS: Committed replacement scope remains durable
+PASS: Scope visible inside transaction
+PASS: Caller rollback removes uncommitted scope
+PASS: Caller rollback removes associated intent
+PASS: Rollback preserves earlier committed scope
+PASS: SQLite integrity
+PASS: SQLite foreign keys
+============================================================================
+ACTUAL DELETE INTENT SCHEMA: VERIFIED
+ACTUAL DELETE INTENT READER: VERIFIED
+ACTUAL BINDING VALIDATOR: VERIFIED
+ACTUAL EMPLOYEE AUTHORIZATION: VERIFIED
+DELETE INTENT CREATION: CONTROLLED FIXTURE
+ACCOUNT ACTIVITY: CONTROLLED FIXTURE
+DATABASE: ISOLATED MEMORY ONLY
+EMPLOYEE DELETE SCOPE CORE TESTS: PASS
+============================================================================
+
+PASS: Previous scope regression process
+PASS: Previous scope regression preserved
+============================================================================
+DELETE QUEUE IMPLEMENTATION: ACTUAL CANDIDATE
+EMPLOYEE AUTHORIZATION: ACTUAL
+SCOPE PERSISTENCE: ACTUAL
+INVENTORY PROVIDER: CONTROLLED FIXTURE
+ACCOUNT ACTIVITY: CONTROLLED FIXTURE
+LEGACY SUCCESS AUTHORIZATION: CONTROLLED FIXTURE
+DATABASE: ISOLATED MEMORY ONLY
+ATOMIC NATIVE DELETE QUEUE CORE TESTS: PASS
+============================================================================

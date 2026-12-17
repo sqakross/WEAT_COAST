@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_2_20261216_134300_350\test_employee_maintenance_authorization.py", line 276, in <module>
+    check(
+    ~~~~~^
+        not allowed(employee=203),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "Ineligible technician target denied",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_2_20261216_134300_350\test_employee_maintenance_authorization.py", line 39, in check
+    raise AssertionError(label)
+AssertionError: Ineligible technician target denied

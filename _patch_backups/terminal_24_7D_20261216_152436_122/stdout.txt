@@ -1,0 +1,7 @@
+PASS: Verified signed HTTP candidate
+PASS: Exact bound session checkpoint
+PASS: Previous signed HTTP implementation preserved
+PASS: Actual transaction-safe candidate loaded
+
+CORE 1: BACKGROUND POLLING
+PASS: Exact isolated connection

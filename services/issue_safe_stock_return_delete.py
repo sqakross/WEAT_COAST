@@ -13,6 +13,76 @@ from models import (
 )
 
 
+
+# WCCR_LINKED_RETURN_DELETE_V1
+def _wccr_verified_return_sources(record, batch):
+    raw_invoice = str(record.inv_ref or "").strip()
+
+    if (
+        not raw_invoice
+        or not raw_invoice.isascii()
+        or not raw_invoice.isdigit()
+    ):
+        return []
+
+    invoice = int(raw_invoice)
+
+    if invoice <= 0:
+        return []
+
+    if not record.issue_date:
+        return []
+
+    sources = IssuedPartRecord.query.filter_by(
+        invoice_number=invoice,
+        part_id=record.part_id,
+        issued_to=record.issued_to,
+    ).all()
+
+    sources = [
+        src for src in sources
+        if int(src.quantity or 0) > 0
+        and src.id < record.id
+        and src.issue_date is not None
+        and src.issue_date <= record.issue_date
+    ]
+
+    if record.source_receipt_line_id is not None:
+        sources = [
+            src for src in sources
+            if src.source_receipt_line_id
+            == record.source_receipt_line_id
+        ]
+
+    if not sources:
+        return []
+
+    for src in sources:
+        if src.batch_id is None:
+            return []
+
+        original_batch = db.session.get(
+            IssuedBatch, src.batch_id
+        )
+
+        if original_batch is None:
+            return []
+
+        if original_batch.id == batch.id:
+            return []
+
+        if original_batch.work_order_id != batch.work_order_id:
+            return []
+
+    if sum(
+        int(src.quantity or 0)
+        for src in sources
+    ) < abs(int(record.quantity or 0)):
+        return []
+
+    return sources
+
+
 def safe_delete_stock_return(invoice_number, actor):
     def reject(message):
         db.session.rollback()
@@ -65,9 +135,8 @@ def safe_delete_stock_return(invoice_number, actor):
         if (
             batch is None
             or batch.invoice_number != invoice_number
-            or batch.work_order_id is not None
         ):
-            return reject("Return batch mismatch or linked Work Order.")
+            return reject("Return batch mismatch.")
 
         if (
             batch.consumed_flag
@@ -127,8 +196,13 @@ def safe_delete_stock_return(invoice_number, actor):
                 == record.source_receipt_line_id
             ]
 
+        if batch.work_order_id is not None:
+            sources = _wccr_verified_return_sources(
+                record, batch
+            )
+
         if not sources:
-            return reject("Original positive issue missing.")
+            return reject("Original positive issue missing or ownership mismatch.")
 
         source = sources[0]
 
@@ -249,6 +323,7 @@ def safe_delete_stock_return(invoice_number, actor):
                 value = value.isoformat()
             snapshot[column.name] = value
 
+        snapshot["_wccr_work_order_id"] = batch.work_order_id
         snapshot["_wccr_stock_return_source_id"] = source.id
         snapshot["_wccr_stock_return_batch_id"] = batch.id
 

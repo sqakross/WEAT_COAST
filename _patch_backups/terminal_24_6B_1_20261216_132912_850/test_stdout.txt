@@ -1,0 +1,41 @@
+PASS: Candidate Python syntax
+PASS: Actual enrollment intent schema installed
+PASS: Second slot cannot precede first slot
+PASS: Third fingerprint rejected
+PASS: Boolean slot rejected
+PASS: Boolean employee identity rejected
+PASS: Invalid admin token rejected
+PASS: Expired admin session rejected
+PASS: Admin permission required
+PASS: Enrollment permission required
+PASS: Technician rejected
+PASS: Disabled time tracking rejected
+PASS: Inactive target account rejected
+PASS: Denied requests create no enrollment intent
+PASS: Actual enrollment intent created
+PASS: Actual persisted actor and target verified
+PASS: Duplicate queued registration rejected
+PASS: Duplicate request creates no extra intent
+PASS: Outer transaction remains active
+PASS: Outer rollback removes actual queued intent
+PASS: Delegated employee registers second fingerprint
+PASS: Occupied slot on another terminal rejected
+PASS: Previously registered slot requires replacement permission
+PASS: Replacement policy enforced for historical slot
+PASS: Unfinished terminal enrollment blocks registration
+PASS: Recovery block creates no intent
+PASS: Disabled terminal rejected
+PASS: Authorized registration persists after outer commit
+PASS: Existing fingerprints remain unchanged
+PASS: SQLite integrity
+PASS: SQLite foreign keys
+============================================================================
+ENROLLMENT INTENT SERVICE: ACTUAL
+ENROLLMENT INTENT SCHEMA: ACTUAL
+SQLITE COMMIT AND ROLLBACK: ACTUAL
+FINGERPRINT SLOT PROJECTION: ACTUAL
+AUTHORIZATION BRIDGE: CONTROLLED FIXTURE
+ADMIN SESSION: CONTROLLED FIXTURE
+DATABASE: ISOLATED MEMORY ONLY
+CORE REGISTER OPERATION TESTS: PASS
+============================================================================

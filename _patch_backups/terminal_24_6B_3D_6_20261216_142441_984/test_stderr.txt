@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_6_20261216_142441_984\build_and_test.py", line 765, in <module>
+    intent_id, snapshot_id = make_intent()
+                             ~~~~~~~~~~~^^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_6B_3D_6_20261216_142441_984\build_and_test.py", line 646, in make_intent
+    db.execute(
+    ~~~~~~~~~~^
+        f"""
+        ^^^^
+    ...<28 lines>...
+        ),
+        ^^
+    )
+    ^
+sqlite3.IntegrityError: CHECK constraint failed: expires_at = created_at + 120

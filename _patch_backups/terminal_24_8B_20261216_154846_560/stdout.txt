@@ -1,0 +1,9 @@
+
+CORE 1: CHECKPOINTS
+PASS: Exact verified migration
+PASS: Exact verified HTTP candidate
+PASS: Expected Alembic source head
+PASS: Migration not previously installed
+
+CORE 2: DATABASE DISCOVERY
+DATABASE CONFIGURATION REFERENCES:

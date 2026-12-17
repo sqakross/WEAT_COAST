@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7A_20261216_151859_505\build_admin_http.py", line 378, in <module>
+    check(
+    ~~~~~^
+        len(close_args) == 3
+        ^^^^^^^^^^^^^^^^^^^^
+        and close_args[0] == "self",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "Original HTTP wrapper signature",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\administrator.WEST\PycharmProjects\WEAT_COAST\_patch_backups\terminal_24_7A_20261216_151859_505\build_admin_http.py", line 19, in check
+    raise AssertionError(label)
+AssertionError: Original HTTP wrapper signature

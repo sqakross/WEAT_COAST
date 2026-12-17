@@ -1,0 +1,179 @@
+PASS: Production checkpoint: terminal_admin_employee_operations_v1.py
+PASS: Production checkpoint: terminal_admin_employee_catalog_v1.py
+PASS: Production checkpoint: terminal_employee_delete_intent_v1.py
+PASS: Production checkpoint: terminal_employee_delete_router_v1.py
+PASS: Production checkpoint: terminal_admin_replacement_continuation_v1.py
+PASS: Production checkpoint: terminal_admin_http_v1.py
+PASS: Safety candidate checkpoint
+PASS: Operations candidate checkpoint
+PASS: Original backup checkpoint: terminal_admin_employee_operations_v1
+PASS: Original backup checkpoint: terminal_admin_employee_catalog_v1
+PASS: Actual candidate loaded: terminal_admin_scanner_safety_v1
+PASS: Actual candidate loaded: terminal_admin_employee_operations_v1
+PASS: Actual candidate loaded: terminal_admin_employee_catalog_v1
+PASS: SQLite memory only
+CORE 1: AVAILABLE TERMINAL
+PASS: Session uses isolated connection
+PASS: Catalog reports available terminal
+PASS: Correct available operation buttons
+PASS: Session uses isolated connection
+PASS: Enrollment boundary connection
+PASS: Actual operation reaches boundary: register
+PASS: Session uses isolated connection
+PASS: Delete boundary connection
+PASS: Actual operation reaches boundary: delete
+PASS: Session uses isolated connection
+PASS: Delete boundary connection
+PASS: Actual operation reaches boundary: reregister
+CORE 2: EVERY BUSY STATE
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_enrollment_intent_v1/queued
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_enrollment_intent_v1/reserved
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_enrollment_intent_v1/recovery_required
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_fingerprint_v1/pending
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_fingerprint_v1/recovery_required
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_employee_delete_intent_v1/waiting_inventory
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_maintenance_approval_v1/approved
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_maintenance_approval_v1/dispatched
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+PASS: Session uses isolated connection
+PASS: Catalog busy: wccr_terminal_maintenance_approval_v1/recovery_required
+PASS: All catalog mutation buttons disabled
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Catalog recovers after busy state clears
+CORE 3: PERMISSION CHANGES
+PASS: Session uses isolated connection
+PASS: Revoked permission reflected in catalog
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Enroll permission independently enforced
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+CORE 4: FOREIGN SLOT
+PASS: Session uses isolated connection
+PASS: Foreign occupied slot not offered
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+CORE 5: VERIFIED HISTORY
+PASS: Session uses isolated connection
+PASS: Historical slot requires replacement permission
+PASS: Session uses isolated connection
+PASS: Denied operation cannot reach mutation
+PASS: Session uses isolated connection
+PASS: Historical slot available with replacement rights
+PASS: Session uses isolated connection
+PASS: Enrollment boundary connection
+PASS: Actual operation reaches boundary: register
+CORE 6: EXPIRATION CONTRACT
+PASS: Session uses isolated connection
+EXPIRED STATE: wccr_terminal_employee_delete_intent_v1 waiting_inventory BUSY: True
+PASS: Unresolved expired operation remains fail-closed
+PASS: Session uses isolated connection
+EXPIRED STATE: wccr_terminal_maintenance_approval_v1 approved BUSY: True
+PASS: Unresolved expired operation remains fail-closed
+CORE 7: TRANSACTION AND INTEGRITY
+PASS: Outer transaction preserved
+PASS: Original fingerprint fixture unchanged
+PASS: SQLite integrity
+PASS: SQLite foreign key integrity
+PASS: Production unchanged: terminal_admin_employee_operations_v1.py
+PASS: Production unchanged: terminal_admin_employee_catalog_v1.py
+PASS: Production unchanged: terminal_employee_delete_intent_v1.py
+PASS: Production unchanged: terminal_employee_delete_router_v1.py
+PASS: Production unchanged: terminal_admin_replacement_continuation_v1.py
+PASS: Production unchanged: terminal_admin_http_v1.py
+============================================================================
+CATALOG / OPERATIONS INTEGRATION: PASS
+MUTATION BOUNDARY TESTS: PASS
+EXPIRATION HOUSEKEEPING: PENDING
+PRODUCTION INSTALLATION: PENDING
+RESULT: B4A INTEGRATED CORE PASS
